@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
-import { Input } from "./ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Search, MapPin, Mic, Calculator, Home, CreditCard, Building, Navigation } from "lucide-react";
@@ -57,9 +56,9 @@ export function HeroSection() {
                 <div className="flex gap-3 items-center">
                   <div className="relative flex-1">
                     <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500" />
-                    <Input
+                    <input
                       placeholder="Search by city, locality, or project name..."
-                      className="pl-10 h-10 text-sm bg-white border-0 text-gray-900 placeholder:text-gray-500"
+                      className="pl-10 h-10 text-sm bg-white border-0 text-gray-900 placeholder:text-gray-500 w-full rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0056D2]"
                     />
                   </div>
                   <Button 
