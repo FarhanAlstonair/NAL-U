@@ -4,11 +4,11 @@ import { Button } from "./ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Search, MapPin, Mic, Calculator, Home, CreditCard, Building, Navigation } from "lucide-react";
-import { LoginModal } from "./LoginModal";
+
 
 export function HeroSection() {
   const navigate = useNavigate();
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+
 
   const quickActions = [
     { icon: Home, label: "Post Property Free", color: "bg-[#00BFA6]" },
@@ -102,10 +102,7 @@ export function HeroSection() {
         </div>
       </div>
       
-      <LoginModal 
-        isOpen={isLoginModalOpen} 
-        onClose={() => setIsLoginModalOpen(false)} 
-      />
+
     </section>
   );
 }
