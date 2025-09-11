@@ -3,12 +3,12 @@ import { User, ChevronDown, Crown, Check, Heart, Eye, Bookmark, FileText, Settin
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "../assets/logo.jpg";
-import AuthModal from "./AuthModal";
+
 
 export function Header() {
   const [showPremiumDropdown, setShowPremiumDropdown] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
-  const [showAuthModal, setShowAuthModal] = useState(false);
+
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState(null);
   const location = useLocation();
@@ -113,10 +113,12 @@ export function Header() {
               </Button>
             </Link>
             {!isLoggedIn ? (
-              <Button variant="ghost" size="sm" onClick={() => setShowAuthModal(true)}>
-                <User className="w-4 h-4 mr-2" />
-                Login
-              </Button>
+              <Link to="/login">
+                <Button variant="ghost" size="sm">
+                  <User className="w-4 h-4 mr-2" />
+                  Login
+                </Button>
+              </Link>
             ) : (
               <div className="relative">
                 <button
@@ -190,18 +192,7 @@ export function Header() {
           </div>
         </div>
       </div>
-      
-      {/* Auth Modal */}
-      {showAuthModal && (
-        <AuthModal
-          onClose={() => setShowAuthModal(false)}
-          onSuccess={(userData) => {
-            setUser(userData);
-            setIsLoggedIn(true);
-            setShowAuthModal(false);
-          }}
-        />
-      )}
+
     </header>
   );
 }
