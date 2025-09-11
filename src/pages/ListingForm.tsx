@@ -1101,10 +1101,31 @@ export const ListingForm: React.FC = () => {
         </div>
 
         <div className="space-y-6">
-          {/* Basic Information */}
+          {/* Personal Information */}
           <div className="bg-white border border-gray-200 rounded-lg p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Basic Information</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Personal Information</h3>
+              <button
+                type="button"
+                onClick={() => setCurrentStep(0)}
+                className="text-[#0056D2] hover:text-[#0056D2]/80 flex items-center text-sm"
+              >
+                <Edit className="w-4 h-4 mr-1" />
+                Edit
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              {formData.ownerName && <div><span className="font-medium text-gray-500">Name:</span> <span className="text-gray-900">{formData.ownerName}</span></div>}
+              {formData.companyName && <div><span className="font-medium text-gray-500">Company:</span> <span className="text-gray-900">{formData.companyName}</span></div>}
+              {formData.mobile && <div><span className="font-medium text-gray-500">Mobile:</span> <span className="text-gray-900">{formData.mobile}</span></div>}
+              {formData.email && <div><span className="font-medium text-gray-500">Email:</span> <span className="text-gray-900">{formData.email}</span></div>}
+            </div>
+          </div>
+
+          {/* Property Information */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Property Information</h3>
               <button
                 type="button"
                 onClick={() => setCurrentStep(0)}
@@ -1115,17 +1136,11 @@ export const ListingForm: React.FC = () => {
               </button>
             </div>
             <div className="space-y-3">
-              <div>
-                <span className="text-sm font-medium text-gray-500">Title:</span>
-                <p className="text-gray-900">{formData.title}</p>
-              </div>
-              <div>
-                <span className="text-sm font-medium text-gray-500">Property Type:</span>
-                <p className="text-gray-900">{formData.propertyType}</p>
-              </div>
-              <div>
-                <span className="text-sm font-medium text-gray-500">Listing Type:</span>
-                <p className="text-gray-900">{formData.listingType}</p>
+              {formData.title && <div><span className="font-medium text-gray-500">Title:</span> <p className="text-gray-900">{formData.title}</p></div>}
+              {formData.description && <div><span className="font-medium text-gray-500">Description:</span> <p className="text-gray-900">{formData.description}</p></div>}
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                {formData.propertyType && <div><span className="font-medium text-gray-500">Property Type:</span> <span className="text-gray-900">{formData.propertyType}</span></div>}
+                {formData.listingType && <div><span className="font-medium text-gray-500">Listing Type:</span> <span className="text-gray-900">{formData.listingType}</span></div>}
               </div>
             </div>
           </div>
@@ -1143,25 +1158,105 @@ export const ListingForm: React.FC = () => {
                 Edit
               </button>
             </div>
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              {formData.builtUpArea && <div><span className="font-medium text-gray-500">Built-up Area:</span> <span className="text-gray-900">{formData.builtUpArea} sq ft</span></div>}
+              {formData.carpetArea && <div><span className="font-medium text-gray-500">Carpet Area:</span> <span className="text-gray-900">{formData.carpetArea} sq ft</span></div>}
+              {formData.plotArea && <div><span className="font-medium text-gray-500">Plot Area:</span> <span className="text-gray-900">{formData.plotArea} sq ft</span></div>}
+              {formData.superArea && <div><span className="font-medium text-gray-500">Super Area:</span> <span className="text-gray-900">{formData.superArea} sq ft</span></div>}
+              {formData.bedrooms && <div><span className="font-medium text-gray-500">Bedrooms:</span> <span className="text-gray-900">{formData.bedrooms}</span></div>}
+              {formData.bathrooms && <div><span className="font-medium text-gray-500">Bathrooms:</span> <span className="text-gray-900">{formData.bathrooms}</span></div>}
+              {formData.balconies && <div><span className="font-medium text-gray-500">Balconies:</span> <span className="text-gray-900">{formData.balconies}</span></div>}
+              {formData.floorNumber && <div><span className="font-medium text-gray-500">Floor Number:</span> <span className="text-gray-900">{formData.floorNumber}</span></div>}
+              {formData.totalFloors && <div><span className="font-medium text-gray-500">Total Floors:</span> <span className="text-gray-900">{formData.totalFloors}</span></div>}
+              {formData.facing && <div><span className="font-medium text-gray-500">Facing:</span> <span className="text-gray-900">{formData.facing}</span></div>}
+              {formData.furnishing && <div><span className="font-medium text-gray-500">Furnishing:</span> <span className="text-gray-900">{formData.furnishing}</span></div>}
+              {formData.propertyAge && <div><span className="font-medium text-gray-500">Property Age:</span> <span className="text-gray-900">{formData.propertyAge}</span></div>}
+              {formData.parking && <div><span className="font-medium text-gray-500">Parking:</span> <span className="text-gray-900">{formData.parking}</span></div>}
+              {formData.garden !== undefined && <div><span className="font-medium text-gray-500">Garden:</span> <span className="text-gray-900">{formData.garden ? 'Yes' : 'No'}</span></div>}
+            </div>
+            {formData.leaseTerms && <div className="mt-3"><span className="font-medium text-gray-500">Lease Terms:</span> <p className="text-gray-900">{formData.leaseTerms}</p></div>}
+            {formData.commonFacilities && <div className="mt-3"><span className="font-medium text-gray-500">Common Facilities:</span> <p className="text-gray-900">{formData.commonFacilities}</p></div>}
+          </div>
+
+          {/* Pricing Details */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Pricing Details</h3>
+              <button
+                type="button"
+                onClick={() => setCurrentStep(1)}
+                className="text-[#0056D2] hover:text-[#0056D2]/80 flex items-center text-sm"
+              >
+                <Edit className="w-4 h-4 mr-1" />
+                Edit
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              {formData.salePrice && <div><span className="font-medium text-gray-500">Sale Price:</span> <span className="text-gray-900 text-lg font-bold">₹{formData.salePrice.toLocaleString()}</span></div>}
+              {formData.monthlyRent && <div><span className="font-medium text-gray-500">Monthly Rent:</span> <span className="text-gray-900 text-lg font-bold">₹{formData.monthlyRent.toLocaleString()}/month</span></div>}
+              {formData.securityDeposit && <div><span className="font-medium text-gray-500">Security Deposit:</span> <span className="text-gray-900">₹{formData.securityDeposit.toLocaleString()}</span></div>}
+              {formData.startingBiddingPrice && <div><span className="font-medium text-gray-500">Starting Bid Price:</span> <span className="text-gray-900">₹{formData.startingBiddingPrice.toLocaleString()}</span></div>}
+              {formData.reservePrice && <div><span className="font-medium text-gray-500">Reserve Price:</span> <span className="text-gray-900">₹{formData.reservePrice.toLocaleString()}</span></div>}
+              {formData.pricePerSqFt && <div><span className="font-medium text-gray-500">Price per Sq.Ft:</span> <span className="text-gray-900">₹{formData.pricePerSqFt.toLocaleString()}</span></div>}
+              {formData.possessionStatus && <div><span className="font-medium text-gray-500">Possession Status:</span> <span className="text-gray-900">{formData.possessionStatus}</span></div>}
+              {formData.priceNegotiable !== undefined && <div><span className="font-medium text-gray-500">Price Negotiable:</span> <span className="text-gray-900">{formData.priceNegotiable ? 'Yes' : 'No'}</span></div>}
+              {formData.loanAvailability !== undefined && <div><span className="font-medium text-gray-500">Loan Available:</span> <span className="text-gray-900">{formData.loanAvailability ? 'Yes' : 'No'}</span></div>}
+            </div>
+          </div>
+
+          {/* Location Details */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Location Details</h3>
+              <button
+                type="button"
+                onClick={() => setCurrentStep(2)}
+                className="text-[#0056D2] hover:text-[#0056D2]/80 flex items-center text-sm"
+              >
+                <Edit className="w-4 h-4 mr-1" />
+                Edit
+              </button>
+            </div>
             <div className="space-y-3">
-              <div>
-                <span className="text-sm font-medium text-gray-500">Price:</span>
-                <p className="text-gray-900 text-xl font-bold">
-                  ₹{(formData.salePrice || formData.monthlyRent || formData.startingBiddingPrice || 0).toLocaleString()}
-                  {formData.monthlyRent && '/month'}
-                </p>
+              {formData.address && <div><span className="font-medium text-gray-500">Address:</span> <p className="text-gray-900">{formData.address}</p></div>}
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                {formData.city && <div><span className="font-medium text-gray-500">City:</span> <span className="text-gray-900">{formData.city}</span></div>}
+                {formData.locality && <div><span className="font-medium text-gray-500">Locality:</span> <span className="text-gray-900">{formData.locality}</span></div>}
+                {formData.pincode && <div><span className="font-medium text-gray-500">Pincode:</span> <span className="text-gray-900">{formData.pincode}</span></div>}
+                {formData.landmark && <div><span className="font-medium text-gray-500">Landmark:</span> <span className="text-gray-900">{formData.landmark}</span></div>}
               </div>
-              <div>
-                <span className="text-sm font-medium text-gray-500">Property Details:</span>
-                <div className="grid grid-cols-2 gap-2 mt-1 text-sm">
-                  {formData.bedrooms && <span>Bedrooms: {formData.bedrooms}</span>}
-                  {formData.bathrooms && <span>Bathrooms: {formData.bathrooms}</span>}
-                  {formData.builtUpArea && <span>Built-up Area: {formData.builtUpArea} sq ft</span>}
-                  {formData.carpetArea && <span>Carpet Area: {formData.carpetArea} sq ft</span>}
-                  {formData.plotArea && <span>Plot Area: {formData.plotArea} sq ft</span>}
-                  {formData.furnishing && <span>Furnishing: {formData.furnishing}</span>}
+            </div>
+          </div>
+
+          {/* Documents */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Documents</h3>
+              <button
+                type="button"
+                onClick={() => setCurrentStep(3)}
+                className="text-[#0056D2] hover:text-[#0056D2]/80 flex items-center text-sm"
+              >
+                <Edit className="w-4 h-4 mr-1" />
+                Edit
+              </button>
+            </div>
+            <div>
+              {formData.requiredDocs && formData.requiredDocs.length > 0 ? (
+                <div className="space-y-2">
+                  {formData.requiredDocs.map((doc, index) => (
+                    <div key={index} className="flex items-center p-3 bg-gray-50 rounded border">
+                      <FileText className="w-5 h-5 text-[#0056D2] mr-3" />
+                      <div>
+                        <div className="font-medium text-gray-900">{doc.file.name}</div>
+                        <div className="text-sm text-gray-600">{doc.type}</div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </div>
+              ) : (
+                <p className="text-gray-500 italic">No documents uploaded</p>
+              )}
             </div>
           </div>
         </div>
