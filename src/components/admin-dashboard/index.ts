@@ -1,0 +1,9 @@
+export { AdminDashboard } from './AdminDashboard';
+export { Sidebar } from './Sidebar';
+export { Header } from './Header';
+export { Footer } from './Footer';
+export { DashboardOverview } from './DashboardOverview';
+export { PropertyManagement } from './PropertyManagement';
+export { UserManagement } from './UserManagement';
+export { DocumentVerification } from './DocumentVerification';
+export { SystemHealth } from './SystemHealth';
