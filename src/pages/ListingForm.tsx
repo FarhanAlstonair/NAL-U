@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, CheckCircle, Edit, MapPin, FileText, Image, Video } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Edit, MapPin, FileText, Image as ImageIcon, Video, Globe, Maximize2 } from 'lucide-react';
 
 // Types
 interface ListingFormData {
@@ -37,8 +37,7 @@ interface ListingFormData {
   facing: string;
   furnishing: string;
   propertyAge: string;
-  parking?: string;
-  garden?: boolean;
+
   leaseTerms?: string;
   commonFacilities?: string[];
   
@@ -56,9 +55,18 @@ interface ListingFormData {
   minimumIncrement?: number;
   reservePrice?: number;
   auctionStartDate?: string;
+  auctionStartTime?: string;
   auctionEndDate?: string;
+  auctionEndTime?: string;
+  timezone?: string;
+  urgentSaleStartDate?: string;
+  urgentSaleStartTime?: string;
+  urgentSaleEndDate?: string;
+  urgentSaleEndTime?: string;
+  actualPrice?: number;
   depositRequirement?: number;
   bidderRegistrationFee?: number;
+  auctionEligibility?: string;
   
   // Location
   city: string;
@@ -67,6 +75,8 @@ interface ListingFormData {
   landmark?: string;
   pincode?: string;
   coordinates?: { lat: number; lng: number };
+  latitude?: number;
+  longitude?: number;
   nearbyPlaces?: string[];
   
   // Amenities & Features
@@ -79,6 +89,12 @@ interface ListingFormData {
   // Media
   images: File[];
   videos: File[];
+  activeMediaTab?: string;
+  housePlan?: File | null;
+  threeDPlan?: File | null;
+  threeSixtyView?: File | null;
+  acceptTerms?: boolean;
+  enableAlerts?: boolean;
   virtualTours?: string[];
   imageCategories: { [key: string]: File[] };
   
@@ -275,10 +291,10 @@ export const ListingForm: React.FC = () => {
                 key={type.value}
                 type="button"
                 onClick={() => setValue('listingType', type.value as any)}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`py-2 px-4 border rounded-lg text-center transition-all ${
                   selectedListingType === type.value
-                    ? 'border-[#0056D2] bg-blue-50 text-[#0056D2]'
-                    : 'border-gray-200 hover:border-gray-300 text-gray-900'
+                    ? 'border-[#0056D2] bg-[#0056D2] text-white'
+                    : 'border-gray-300 hover:border-[#0056D2] text-gray-900'
                 }`}
               >
                 <span className="font-medium">{type.label}</span>
@@ -298,10 +314,10 @@ export const ListingForm: React.FC = () => {
                 key={type.value}
                 type="button"
                 onClick={() => setValue('propertyType', type.value as any)}
-                className={`p-4 border-2 rounded-lg text-center transition-all ${
+                className={`py-2 px-4 border rounded-lg text-center transition-all ${
                   selectedPropertyType === type.value
-                    ? 'border-[#0056D2] bg-blue-50 text-[#0056D2]'
-                    : 'border-gray-200 hover:border-gray-300 text-gray-900'
+                    ? 'border-[#0056D2] bg-[#0056D2] text-white'
+                    : 'border-gray-300 hover:border-[#0056D2] text-gray-900'
                 }`}
               >
                 <span className="font-medium">{type.label}</span>
@@ -483,29 +499,63 @@ export const ListingForm: React.FC = () => {
                 </select>
                 {errors.bathrooms && <p className="mt-1 text-sm text-red-600">{errors.bathrooms.message}</p>}
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Parking</label>
-                <select
-                  {...register('parking')}
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Property Highlights</label>
+                <input
+                  type="text"
+                  placeholder="Type property highlight and press Enter"
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
-                >
-                  <option value="">Select parking</option>
-                  <option value="1">1 Car</option>
-                  <option value="2">2 Cars</option>
-                  <option value="3">3+ Cars</option>
-                  <option value="none">No Parking</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Garden</label>
-                <select
-                  {...register('garden')}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
-                >
-                  <option value="">Select</option>
-                  <option value="true">Yes</option>
-                  <option value="false">No</option>
-                </select>
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      const value = e.currentTarget.value.trim();
+                      if (value) {
+                        const currentHighlights = watch('highlights') || [];
+                        if (!currentHighlights.includes(value)) {
+                          setValue('highlights', [...currentHighlights, value]);
+                        }
+                        e.currentTarget.value = '';
+                      }
+                    }
+                  }}
+                  onBlur={(e) => {
+                    const value = e.target.value.trim();
+                    if (value) {
+                      const currentHighlights = watch('highlights') || [];
+                      if (!currentHighlights.includes(value)) {
+                        setValue('highlights', [...currentHighlights, value]);
+                      }
+                      e.target.value = '';
+                    }
+                  }}
+                />
+                <p className="mt-1 text-xs text-gray-500">e.g., Prime Location, Sea View, Newly Renovated, Gated Community</p>
+                
+                {/* Selected Highlights Display */}
+                <div className={`transition-all duration-300 overflow-hidden mt-3 ${
+                  watch('highlights')?.length > 0 ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'
+                }`}>
+                  <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border">
+                    {watch('highlights')?.map((highlight, index) => (
+                      <span
+                        key={index}
+                        className="inline-flex items-center gap-1 px-3 py-1 bg-[#0056D2] text-white text-sm rounded-full"
+                      >
+                        {highlight}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const currentHighlights = watch('highlights') || [];
+                            setValue('highlights', currentHighlights.filter(h => h !== highlight));
+                          }}
+                          className="ml-1 text-white hover:text-gray-200"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           );
@@ -543,15 +593,62 @@ export const ListingForm: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Parking</label>
-                <select
-                  {...register('parking')}
+                <label className="block text-sm font-medium text-gray-700 mb-2">Property Highlights</label>
+                <input
+                  type="text"
+                  placeholder="Type property highlight and press Enter"
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
-                >
-                  <option value="">Select parking</option>
-                  <option value="available">Available</option>
-                  <option value="not-available">Not Available</option>
-                </select>
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      const value = e.currentTarget.value.trim();
+                      if (value) {
+                        const currentHighlights = watch('highlights') || [];
+                        if (!currentHighlights.includes(value)) {
+                          setValue('highlights', [...currentHighlights, value]);
+                        }
+                        e.currentTarget.value = '';
+                      }
+                    }
+                  }}
+                  onBlur={(e) => {
+                    const value = e.target.value.trim();
+                    if (value) {
+                      const currentHighlights = watch('highlights') || [];
+                      if (!currentHighlights.includes(value)) {
+                        setValue('highlights', [...currentHighlights, value]);
+                      }
+                      e.target.value = '';
+                    }
+                  }}
+                />
+                <p className="mt-1 text-xs text-gray-500">e.g., Prime Location, Modern Amenities, Business Hub</p>
+                
+                {/* Selected Highlights Display */}
+                <div className={`transition-all duration-300 overflow-hidden mt-3 ${
+                  watch('highlights')?.length > 0 ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'
+                }`}>
+                  <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border">
+                    {watch('highlights')?.map((highlight, index) => (
+                      <span
+                        key={index}
+                        className="inline-flex items-center gap-1 px-3 py-1 bg-[#0056D2] text-white text-sm rounded-full"
+                      >
+                        {highlight}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const currentHighlights = watch('highlights') || [];
+                            setValue('highlights', currentHighlights.filter(h => h !== highlight));
+                          }}
+                          className="ml-1 text-white hover:text-gray-200"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Lease Terms</label>
@@ -626,7 +723,6 @@ export const ListingForm: React.FC = () => {
     const renderPricingDetails = () => {
       switch (listingType) {
         case 'sell':
-        case 'urgent-sale':
           return (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -651,6 +747,96 @@ export const ListingForm: React.FC = () => {
                   <option value="new-launch">New Launch</option>
                 </select>
                 {errors.possessionStatus && <p className="mt-1 text-sm text-red-600">{errors.possessionStatus.message}</p>}
+              </div>
+            </div>
+          );
+
+        case 'urgent-sale':
+          return (
+            <div className="space-y-6">
+              {/* Urgent Sale Timeline */}
+              <div>
+                <h4 className="text-lg font-semibold text-gray-900 mb-4">Urgent Sale Timeline</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale Start Date *</label>
+                    <input
+                      type="date"
+                      {...register('urgentSaleStartDate', validation.required('Sale start date is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                    />
+                    {errors.urgentSaleStartDate && <p className="mt-1 text-sm text-red-600">{errors.urgentSaleStartDate.message}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale Start Time *</label>
+                    <input
+                      type="time"
+                      {...register('urgentSaleStartTime', validation.required('Sale start time is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                    />
+                    {errors.urgentSaleStartTime && <p className="mt-1 text-sm text-red-600">{errors.urgentSaleStartTime.message}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale End Date *</label>
+                    <input
+                      type="date"
+                      {...register('urgentSaleEndDate', validation.required('Sale end date is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                    />
+                    {errors.urgentSaleEndDate && <p className="mt-1 text-sm text-red-600">{errors.urgentSaleEndDate.message}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale End Time *</label>
+                    <input
+                      type="time"
+                      {...register('urgentSaleEndTime', validation.required('Sale end time is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                    />
+                    {errors.urgentSaleEndTime && <p className="mt-1 text-sm text-red-600">{errors.urgentSaleEndTime.message}</p>}
+                  </div>
+                </div>
+              </div>
+
+              {/* Pricing Details */}
+              <div>
+                <h4 className="text-lg font-semibold text-gray-900 mb-4">Pricing Information</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Market Value Price (₹) *</label>
+                    <input
+                      type="number"
+                      {...register('actualPrice', validation.required('Market value price is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                      placeholder="Enter market value"
+                    />
+                    {errors.actualPrice && <p className="mt-1 text-sm text-red-600">{errors.actualPrice.message}</p>}
+                    <p className="mt-1 text-xs text-gray-500">Current market rate for similar properties</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Urgent Sale Price (₹) *</label>
+                    <input
+                      type="number"
+                      {...register('salePrice', validation.required('Urgent sale price is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                      placeholder="Enter your urgent sale price"
+                    />
+                    {errors.salePrice && <p className="mt-1 text-sm text-red-600">{errors.salePrice.message}</p>}
+                    <p className="mt-1 text-xs text-gray-500">Your discounted price for quick sale</p>
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Possession Status *</label>
+                    <select
+                      {...register('possessionStatus', validation.required('Possession status is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                    >
+                      <option value="">Select possession status</option>
+                      <option value="ready-to-move">Ready to Move</option>
+                      <option value="under-construction">Under Construction</option>
+                      <option value="new-launch">New Launch</option>
+                    </select>
+                    {errors.possessionStatus && <p className="mt-1 text-sm text-red-600">{errors.possessionStatus.message}</p>}
+                  </div>
+                </div>
               </div>
             </div>
           );
@@ -683,26 +869,126 @@ export const ListingForm: React.FC = () => {
 
         case 'bidding':
           return (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-6">
+              {/* Auction Schedule */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Starting Bidding Price (₹) *</label>
-                <input
-                  type="number"
-                  {...register('startingBiddingPrice', validation.required('Starting bidding price is required'))}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
-                  placeholder="Enter starting price"
-                />
-                {errors.startingBiddingPrice && <p className="mt-1 text-sm text-red-600">{errors.startingBiddingPrice.message}</p>}
+                <h4 className="text-lg font-semibold text-gray-900 mb-4">Auction Schedule</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction Start Date *</label>
+                    <input
+                      type="date"
+                      {...register('auctionStartDate', validation.required('Auction start date is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                    />
+                    {errors.auctionStartDate && <p className="mt-1 text-sm text-red-600">{errors.auctionStartDate.message}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction Start Time *</label>
+                    <input
+                      type="time"
+                      {...register('auctionStartTime', validation.required('Auction start time is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                    />
+                    {errors.auctionStartTime && <p className="mt-1 text-sm text-red-600">{errors.auctionStartTime.message}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction End Date *</label>
+                    <input
+                      type="date"
+                      {...register('auctionEndDate', validation.required('Auction end date is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                    />
+                    {errors.auctionEndDate && <p className="mt-1 text-sm text-red-600">{errors.auctionEndDate.message}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction End Time *</label>
+                    <input
+                      type="time"
+                      {...register('auctionEndTime', validation.required('Auction end time is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                    />
+                    {errors.auctionEndTime && <p className="mt-1 text-sm text-red-600">{errors.auctionEndTime.message}</p>}
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Timezone *</label>
+                    <select
+                      {...register('timezone', validation.required('Timezone is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                    >
+                      <option value="">Select Timezone</option>
+                      <option value="Asia/Kolkata">IST (Indian Standard Time)</option>
+                      <option value="America/New_York">EST (Eastern Standard Time)</option>
+                      <option value="America/Los_Angeles">PST (Pacific Standard Time)</option>
+                      <option value="Europe/London">GMT (Greenwich Mean Time)</option>
+                      <option value="Asia/Dubai">GST (Gulf Standard Time)</option>
+                      <option value="Asia/Singapore">SGT (Singapore Time)</option>
+                    </select>
+                    {errors.timezone && <p className="mt-1 text-sm text-red-600">{errors.timezone.message}</p>}
+                  </div>
+                </div>
               </div>
+
+              {/* Bidding Parameters */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Reserve Price (₹) *</label>
-                <input
-                  type="number"
-                  {...register('reservePrice', validation.required('Reserve price is required'))}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
-                  placeholder="Reserve/Acceptable price"
-                />
-                {errors.reservePrice && <p className="mt-1 text-sm text-red-600">{errors.reservePrice.message}</p>}
+                <h4 className="text-lg font-semibold text-gray-900 mb-4">Bidding Parameters</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Starting Bid Amount (₹) *</label>
+                    <input
+                      type="number"
+                      {...register('startingBiddingPrice', validation.required('Starting bid amount is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                      placeholder="Enter opening bid amount"
+                    />
+                    {errors.startingBiddingPrice && <p className="mt-1 text-sm text-red-600">{errors.startingBiddingPrice.message}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Bid Increment Amount (₹) *</label>
+                    <input
+                      type="number"
+                      {...register('minimumIncrement', validation.required('Bid increment amount is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                      placeholder="e.g., 10000"
+                    />
+                    {errors.minimumIncrement && <p className="mt-1 text-sm text-red-600">{errors.minimumIncrement.message}</p>}
+                    <p className="mt-1 text-xs text-gray-500">Amount added when bidders click the + button</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Reserve Price (₹) *</label>
+                    <input
+                      type="number"
+                      {...register('reservePrice', validation.required('Reserve price is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                      placeholder="Minimum acceptable price"
+                    />
+                    {errors.reservePrice && <p className="mt-1 text-sm text-red-600">{errors.reservePrice.message}</p>}
+                    <p className="mt-1 text-xs text-gray-500">Confidential minimum price for sale</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Bidder Registration Fee (₹)</label>
+                    <input
+                      type="number"
+                      {...register('bidderRegistrationFee')}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                      placeholder="Optional registration fee"
+                    />
+                    <p className="mt-1 text-xs text-gray-500">Fee required to participate in auction</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction Eligibility *</label>
+                    <select
+                      {...register('auctionEligibility', validation.required('Auction eligibility is required'))}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                    >
+                      <option value="">Select Eligibility Criteria</option>
+                      <option value="open-to-all">Open to All Qualified Bidders</option>
+                      <option value="experienced-bidders-only">Experienced Auction Participants Only</option>
+                    </select>
+                    {errors.auctionEligibility && <p className="mt-1 text-sm text-red-600">{errors.auctionEligibility.message}</p>}
+                    <p className="mt-1 text-xs text-gray-500">Define who can participate in this property auction</p>
+                  </div>
+                </div>
               </div>
             </div>
           );
@@ -773,6 +1059,97 @@ export const ListingForm: React.FC = () => {
                 <option value="15+">15+ Years</option>
               </select>
               {errors.propertyAge && <p className="mt-1 text-sm text-red-600">{errors.propertyAge.message}</p>}
+            </div>
+          </div>
+        </div>
+
+        {/* Amenities */}
+        <div>
+          <h3 className="text-xl font-semibold text-gray-900 mb-4">Amenities</h3>
+          <div className="space-y-4">
+            {/* Pre-defined Amenities */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">Select Amenities</label>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {['Swimming Pool', 'Gym', 'Parking', 'Security', 'Elevator', 'Garden'].map((amenity) => (
+                  <label key={amenity} className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={watch('amenities')?.includes(amenity) || false}
+                      onChange={(e) => {
+                        const currentAmenities = watch('amenities') || [];
+                        if (e.target.checked) {
+                          setValue('amenities', [...currentAmenities, amenity]);
+                        } else {
+                          setValue('amenities', currentAmenities.filter(a => a !== amenity));
+                        }
+                      }}
+                      className="w-4 h-4 text-[#0056D2] border-gray-300 rounded focus:ring-[#0056D2]"
+                    />
+                    <span className="text-sm text-gray-700">{amenity}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Custom Amenity Input */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Add Custom Amenity</label>
+              <input
+                type="text"
+                placeholder="Type amenity and press Enter"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const value = e.currentTarget.value.trim();
+                    if (value) {
+                      const currentAmenities = watch('amenities') || [];
+                      if (!currentAmenities.includes(value)) {
+                        setValue('amenities', [...currentAmenities, value]);
+                      }
+                      e.currentTarget.value = '';
+                    }
+                  }
+                }}
+                onBlur={(e) => {
+                  const value = e.target.value.trim();
+                  if (value) {
+                    const currentAmenities = watch('amenities') || [];
+                    if (!currentAmenities.includes(value)) {
+                      setValue('amenities', [...currentAmenities, value]);
+                    }
+                    e.target.value = '';
+                  }
+                }}
+              />
+            </div>
+
+            {/* Selected Amenities Display */}
+            <div className={`transition-all duration-300 overflow-hidden ${
+              watch('amenities')?.length > 0 ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'
+            }`}>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Selected Amenities</label>
+              <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border">
+                {watch('amenities')?.map((amenity, index) => (
+                  <span
+                    key={index}
+                    className="inline-flex items-center gap-1 px-3 py-1 bg-[#0056D2] text-white text-sm rounded-full"
+                  >
+                    {amenity}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const currentAmenities = watch('amenities') || [];
+                        setValue('amenities', currentAmenities.filter(a => a !== amenity));
+                      }}
+                      className="ml-1 text-white hover:text-gray-200"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -892,6 +1269,378 @@ export const ListingForm: React.FC = () => {
             </div>
           </div>
 
+          {/* Coordinates */}
+          <div>
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">Property Coordinates</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Latitude</label>
+                <input
+                  type="number"
+                  step="any"
+                  {...register('latitude')}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                  placeholder="e.g., 12.9716"
+                />
+                <p className="mt-1 text-xs text-gray-500">Decimal degrees format</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Longitude</label>
+                <input
+                  type="number"
+                  step="any"
+                  {...register('longitude')}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                  placeholder="e.g., 77.5946"
+                />
+                <p className="mt-1 text-xs text-gray-500">Decimal degrees format</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Nearby Places */}
+          <div>
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">Nearby Places</h3>
+            <div className="space-y-4">
+              {/* Pre-defined Places */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-3">Select Nearby Places</label>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {['Hospital', 'School', 'Shopping Mall', 'Metro Station', 'Airport', 'Bus Stop'].map((place) => (
+                    <label key={place} className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={watch('nearbyPlaces')?.includes(place) || false}
+                        onChange={(e) => {
+                          const currentPlaces = watch('nearbyPlaces') || [];
+                          if (e.target.checked) {
+                            setValue('nearbyPlaces', [...currentPlaces, place]);
+                          } else {
+                            setValue('nearbyPlaces', currentPlaces.filter(p => p !== place));
+                          }
+                        }}
+                        className="w-4 h-4 text-[#0056D2] border-gray-300 rounded focus:ring-[#0056D2]"
+                      />
+                      <span className="text-sm text-gray-700">{place}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Custom Place Input */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Add Custom Nearby Place</label>
+                <input
+                  type="text"
+                  placeholder="Type nearby place and press Enter"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      const value = e.currentTarget.value.trim();
+                      if (value) {
+                        const currentPlaces = watch('nearbyPlaces') || [];
+                        if (!currentPlaces.includes(value)) {
+                          setValue('nearbyPlaces', [...currentPlaces, value]);
+                        }
+                        e.currentTarget.value = '';
+                      }
+                    }
+                  }}
+                  onBlur={(e) => {
+                    const value = e.target.value.trim();
+                    if (value) {
+                      const currentPlaces = watch('nearbyPlaces') || [];
+                      if (!currentPlaces.includes(value)) {
+                        setValue('nearbyPlaces', [...currentPlaces, value]);
+                      }
+                      e.target.value = '';
+                    }
+                  }}
+                />
+              </div>
+
+              {/* Selected Places Display */}
+              <div className={`transition-all duration-300 overflow-hidden ${
+                watch('nearbyPlaces')?.length > 0 ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'
+              }`}>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Selected Nearby Places</label>
+                <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border">
+                  {watch('nearbyPlaces')?.map((place, index) => (
+                    <span
+                      key={index}
+                      className="inline-flex items-center gap-1 px-3 py-1 bg-[#0056D2] text-white text-sm rounded-full"
+                    >
+                      {place}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const currentPlaces = watch('nearbyPlaces') || [];
+                          setValue('nearbyPlaces', currentPlaces.filter(p => p !== place));
+                        }}
+                        className="ml-1 text-white hover:text-gray-200"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Media Section */}
+          <div>
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">Media</h3>
+            <div className="space-y-6">
+              {/* Images Upload */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Property Images *</label>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#0056D2] transition-colors">
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={(e) => {
+                      if (e.target.files) {
+                        const currentImages = watch('images') || [];
+                        setValue('images', [...currentImages, ...Array.from(e.target.files)]);
+                      }
+                    }}
+                    className="hidden"
+                    id="images-upload"
+                  />
+                  <label htmlFor="images-upload" className="cursor-pointer">
+                    <ImageIcon className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                    <div className="text-lg font-medium text-gray-900 mb-2">Upload Property Images</div>
+                    <div className="text-gray-600">Click to browse or drag and drop</div>
+                    <div className="text-sm text-gray-500 mt-2">JPG, PNG files up to 10MB each</div>
+                  </label>
+                </div>
+                {/* Image Previews */}
+                {watch('images')?.length > 0 && (
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                    {watch('images').map((image, index) => (
+                      <div key={index} className="relative group">
+                        <img
+                          src={URL.createObjectURL(image)}
+                          alt={`Property ${index + 1}`}
+                          className="w-full h-24 object-cover rounded-lg border"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const currentImages = watch('images') || [];
+                            setValue('images', currentImages.filter((_, i) => i !== index));
+                          }}
+                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm hover:bg-red-600"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Videos Upload */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Property Videos</label>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#0056D2] transition-colors">
+                  <input
+                    type="file"
+                    multiple
+                    accept="video/*"
+                    onChange={(e) => {
+                      if (e.target.files) {
+                        const currentVideos = watch('videos') || [];
+                        setValue('videos', [...currentVideos, ...Array.from(e.target.files)]);
+                      }
+                    }}
+                    className="hidden"
+                    id="videos-upload"
+                  />
+                  <label htmlFor="videos-upload" className="cursor-pointer">
+                    <Video className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                    <div className="text-lg font-medium text-gray-900 mb-2">Upload Property Videos</div>
+                    <div className="text-gray-600">Showcase your property with videos</div>
+                    <div className="text-sm text-gray-500 mt-2">MP4, MOV files up to 50MB each</div>
+                  </label>
+                </div>
+                {/* Video Previews */}
+                {watch('videos')?.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    {watch('videos').map((video, index) => (
+                      <div key={index} className="relative group bg-gray-900 rounded-lg overflow-hidden">
+                        <video
+                          src={URL.createObjectURL(video)}
+                          className="w-full h-32 object-cover"
+                          controls
+                        />
+                        <div className="absolute bottom-2 left-2 bg-black bg-opacity-75 text-white px-2 py-1 rounded text-xs">
+                          {video.name}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const currentVideos = watch('videos') || [];
+                            setValue('videos', currentVideos.filter((_, i) => i !== index));
+                          }}
+                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm hover:bg-red-600"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Tabbed Plans Section */}
+              <div>
+                <div className="border-b border-gray-200">
+                  <nav className="-mb-px flex space-x-8">
+                    {['House Plan', '3D Plan', '360 View'].map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => setValue('activeMediaTab', tab)}
+                        className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                          (watch('activeMediaTab') || 'House Plan') === tab
+                            ? 'border-[#0056D2] text-[#0056D2]'
+                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                        }`}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </nav>
+                </div>
+
+                <div className="mt-6">
+                  {/* House Plan Tab */}
+                  {(watch('activeMediaTab') || 'House Plan') === 'House Plan' && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Floor Plans & Blueprints</label>
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#0056D2] transition-colors">
+                        <input
+                          type="file"
+                          accept="image/*,.pdf"
+                          onChange={(e) => {
+                            if (e.target.files?.[0]) {
+                              setValue('housePlan', e.target.files[0]);
+                            }
+                          }}
+                          className="hidden"
+                          id="house-plan-upload"
+                        />
+                        <label htmlFor="house-plan-upload" className="cursor-pointer">
+                          <FileText className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                          <div className="text-lg font-medium text-gray-900 mb-2">Upload Floor Plan</div>
+                          <div className="text-gray-600">Property layout and blueprints</div>
+                          <div className="text-sm text-gray-500 mt-2">PDF, JPG, PNG files up to 10MB</div>
+                        </label>
+                      </div>
+                      {watch('housePlan') && (
+                        <div className="mt-4 p-4 bg-gray-50 rounded-lg border">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium">{watch('housePlan').name}</span>
+                            <button
+                              type="button"
+                              onClick={() => setValue('housePlan', null)}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* 3D Plan Tab */}
+                  {watch('activeMediaTab') === '3D Plan' && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">3D Architectural Plans</label>
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#0056D2] transition-colors">
+                        <input
+                          type="file"
+                          accept="image/*,.pdf,.dwg"
+                          onChange={(e) => {
+                            if (e.target.files?.[0]) {
+                              setValue('threeDPlan', e.target.files[0]);
+                            }
+                          }}
+                          className="hidden"
+                          id="3d-plan-upload"
+                        />
+                        <label htmlFor="3d-plan-upload" className="cursor-pointer">
+                          <Maximize2 className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                          <div className="text-lg font-medium text-gray-900 mb-2">Upload 3D Plan</div>
+                          <div className="text-gray-600">3D architectural drawings</div>
+                          <div className="text-sm text-gray-500 mt-2">PDF, JPG, PNG, DWG files up to 15MB</div>
+                        </label>
+                      </div>
+                      {watch('threeDPlan') && (
+                        <div className="mt-4 p-4 bg-gray-50 rounded-lg border">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium">{watch('threeDPlan').name}</span>
+                            <button
+                              type="button"
+                              onClick={() => setValue('threeDPlan', null)}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* 360 View Tab */}
+                  {watch('activeMediaTab') === '360 View' && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">360° Virtual Tour</label>
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#0056D2] transition-colors">
+                        <input
+                          type="file"
+                          accept="image/*,video/*"
+                          onChange={(e) => {
+                            if (e.target.files?.[0]) {
+                              setValue('threeSixtyView', e.target.files[0]);
+                            }
+                          }}
+                          className="hidden"
+                          id="360-view-upload"
+                        />
+                        <label htmlFor="360-view-upload" className="cursor-pointer">
+                          <Globe className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                          <div className="text-lg font-medium text-gray-900 mb-2">Upload 360° View</div>
+                          <div className="text-gray-600">Immersive virtual property tour</div>
+                          <div className="text-sm text-gray-500 mt-2">360° images or videos up to 25MB</div>
+                        </label>
+                      </div>
+                      {watch('threeSixtyView') && (
+                        <div className="mt-4 p-4 bg-gray-50 rounded-lg border">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium">{watch('threeSixtyView').name}</span>
+                            <button
+                              type="button"
+                              onClick={() => setValue('threeSixtyView', null)}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
 
         </div>
 
@@ -1228,6 +1977,132 @@ export const ListingForm: React.FC = () => {
             </div>
           </div>
 
+          {/* Amenities */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Amenities</h3>
+              <button
+                type="button"
+                onClick={() => setCurrentStep(1)}
+                className="text-[#0056D2] hover:text-[#0056D2]/80 flex items-center text-sm"
+              >
+                <Edit className="w-4 h-4 mr-1" />
+                Edit
+              </button>
+            </div>
+            <div>
+              {formData.amenities && formData.amenities.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {formData.amenities.map((amenity, index) => (
+                    <span key={index} className="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full">
+                      {amenity}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 italic">No amenities selected</p>
+              )}
+            </div>
+          </div>
+
+          {/* Property Highlights */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Property Highlights</h3>
+              <button
+                type="button"
+                onClick={() => setCurrentStep(1)}
+                className="text-[#0056D2] hover:text-[#0056D2]/80 flex items-center text-sm"
+              >
+                <Edit className="w-4 h-4 mr-1" />
+                Edit
+              </button>
+            </div>
+            <div>
+              {formData.highlights && formData.highlights.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {formData.highlights.map((highlight, index) => (
+                    <span key={index} className="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full">
+                      {highlight}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 italic">No highlights added</p>
+              )}
+            </div>
+          </div>
+
+          {/* Coordinates */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Property Coordinates</h3>
+              <button
+                type="button"
+                onClick={() => setCurrentStep(2)}
+                className="text-[#0056D2] hover:text-[#0056D2]/80 flex items-center text-sm"
+              >
+                <Edit className="w-4 h-4 mr-1" />
+                Edit
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              {formData.latitude && <div><span className="font-medium text-gray-500">Latitude:</span> <span className="text-gray-900">{formData.latitude}</span></div>}
+              {formData.longitude && <div><span className="font-medium text-gray-500">Longitude:</span> <span className="text-gray-900">{formData.longitude}</span></div>}
+              {!formData.latitude && !formData.longitude && <p className="text-gray-500 italic col-span-2">No coordinates provided</p>}
+            </div>
+          </div>
+
+          {/* Nearby Places */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Nearby Places</h3>
+              <button
+                type="button"
+                onClick={() => setCurrentStep(2)}
+                className="text-[#0056D2] hover:text-[#0056D2]/80 flex items-center text-sm"
+              >
+                <Edit className="w-4 h-4 mr-1" />
+                Edit
+              </button>
+            </div>
+            <div>
+              {formData.nearbyPlaces && formData.nearbyPlaces.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {formData.nearbyPlaces.map((place, index) => (
+                    <span key={index} className="px-3 py-1 bg-purple-100 text-purple-800 text-sm rounded-full">
+                      {place}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 italic">No nearby places selected</p>
+              )}
+            </div>
+          </div>
+
+          {/* Media */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Media</h3>
+              <button
+                type="button"
+                onClick={() => setCurrentStep(2)}
+                className="text-[#0056D2] hover:text-[#0056D2]/80 flex items-center text-sm"
+              >
+                <Edit className="w-4 h-4 mr-1" />
+                Edit
+              </button>
+            </div>
+            <div className="space-y-3">
+              <div><span className="font-medium text-gray-500">Images:</span> <span className="text-gray-900">{formData.images?.length || 0} uploaded</span></div>
+              <div><span className="font-medium text-gray-500">Videos:</span> <span className="text-gray-900">{formData.videos?.length || 0} uploaded</span></div>
+              <div><span className="font-medium text-gray-500">House Plan:</span> <span className="text-gray-900">{formData.housePlan ? 'Uploaded' : 'Not uploaded'}</span></div>
+              <div><span className="font-medium text-gray-500">3D Plan:</span> <span className="text-gray-900">{formData.threeDPlan ? 'Uploaded' : 'Not uploaded'}</span></div>
+              <div><span className="font-medium text-gray-500">360° View:</span> <span className="text-gray-900">{formData.threeSixtyView ? 'Uploaded' : 'Not uploaded'}</span></div>
+            </div>
+          </div>
+
           {/* Documents */}
           <div className="bg-white border border-gray-200 rounded-lg p-6">
             <div className="flex items-center justify-between mb-4">
@@ -1257,6 +2132,41 @@ export const ListingForm: React.FC = () => {
               ) : (
                 <p className="text-gray-500 italic">No documents uploaded</p>
               )}
+            </div>
+          </div>
+
+          {/* Terms and Conditions */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Agreement & Notifications</h3>
+            <div className="space-y-4">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  {...register('acceptTerms', validation.required('Please accept terms and conditions'))}
+                  className="w-5 h-5 text-[#0056D2] border-gray-300 rounded focus:ring-[#0056D2] mt-0.5"
+                />
+                <div>
+                  <span className="text-sm font-medium text-gray-900">I accept the Terms and Conditions *</span>
+                  <p className="text-xs text-gray-600 mt-1">
+                    By checking this box, I agree to NAL India's terms of service, privacy policy, and property listing guidelines.
+                  </p>
+                </div>
+              </label>
+              {errors.acceptTerms && <p className="text-sm text-red-600">{errors.acceptTerms.message}</p>}
+              
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  {...register('enableAlerts')}
+                  className="w-5 h-5 text-[#0056D2] border-gray-300 rounded focus:ring-[#0056D2] mt-0.5"
+                />
+                <div>
+                  <span className="text-sm font-medium text-gray-900">Enable Property Alerts</span>
+                  <p className="text-xs text-gray-600 mt-1">
+                    Receive notifications about inquiries, views, and updates related to your property listing.
+                  </p>
+                </div>
+              </label>
             </div>
           </div>
         </div>
@@ -1297,16 +2207,18 @@ export const ListingForm: React.FC = () => {
   return (
     <FormProvider {...methods}>
       <div className="min-h-screen bg-gray-50 py-8">
+        {/* Homepage Button - Fixed Position */}
+        <button
+          onClick={() => window.history.back()}
+          className="fixed top-8 right-8 px-4 py-2 bg-white border border-orange-400 text-orange-600 rounded-lg hover:bg-orange-50 transition-colors font-medium z-10"
+        >
+          Homepage
+        </button>
+        
         <div className="max-w-4xl mx-auto px-4">
           {/* Header */}
           <div className="mb-8">
-            <div className="flex items-center mb-4">
-              <button
-                onClick={() => window.history.back()}
-                className="mr-4 p-2 text-gray-600 hover:text-gray-900"
-              >
-                <ArrowLeft className="w-6 h-6" />
-              </button>
+            <div className="mb-4">
               <h1 className="text-3xl font-bold text-gray-900">List Your Property</h1>
             </div>
             

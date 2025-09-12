@@ -226,11 +226,19 @@ export function AdminDashboard() {
     <div className="min-h-screen bg-gray-50 flex">
       {/* Collapsible Sidebar */}
       <div className={`bg-white shadow-sm border-r transition-all duration-300 ${
-        isSidebarCollapsed ? 'w-16' : 'w-64'
+        isSidebarCollapsed ? 'w-16' : 'w-72'
       }`}>
         <div className="p-6">
           {!isSidebarCollapsed && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-white rounded-lg p-1 shadow-sm border">
+                <div className="w-full h-full bg-gradient-to-br from-blue-600 to-purple-700 rounded flex items-center justify-center relative overflow-hidden">
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-white font-bold text-lg transform -rotate-12">NAL</div>
+                  </div>
+                  <div className="absolute bottom-1 right-1 w-2 h-2 bg-red-500 rounded-full"></div>
+                </div>
+              </div>
               <div>
                 <h1 className="text-lg font-bold text-gray-900">New Age Land</h1>
                 <p className="text-xs text-gray-600">Admin Panel</p>
@@ -257,7 +265,7 @@ export function AdminDashboard() {
               >
                 <IconComponent className={`w-5 h-5 ${isSidebarCollapsed ? 'mx-auto' : 'mr-3'}`} />
                 {!isSidebarCollapsed && (
-                  <span className="truncate">{item.label}</span>
+                  <span className="whitespace-nowrap">{item.label}</span>
                 )}
                 {isActive && !isSidebarCollapsed && (
                   <div className="absolute right-0 top-0 bottom-0 w-1 bg-[#00BFA6] rounded-l"></div>

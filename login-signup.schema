@@ -1,0 +1,95 @@
+-- Login and Signup Database Schema for NAL India
+-- File: login-signup.schema
+
+-- Users table for storing basic user information
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_role ENUM('buyer', 'seller', 'agent') NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    mobile VARCHAR(20) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    is_verified BOOLEAN DEFAULT FALSE,
+    email_verified BOOLEAN DEFAULT FALSE,
+    mobile_verified BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    last_login TIMESTAMP NULL,
+    status ENUM('active', 'inactive', 'suspended') DEFAULT 'active'
+);
+
+-- Agent profiles table for storing agent-specific information
+CREATE TABLE agent_profiles (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    has_agency ENUM('yes', 'no') NOT NULL,
+    agency_name VARCHAR(255) NULL,
+    rera_number VARCHAR(100) NULL,
+    experience INT NULL,
+    office_address TEXT NULL,
+    areas_of_operation TEXT NULL,
+    specialization ENUM('rentals', 'sales', 'luxury') NULL,
+    website VARCHAR(255) NULL,
+    profile_photo_url VARCHAR(500) NULL,
+    documents_url TEXT NULL,
+    verification_status ENUM('pending', 'verified', 'rejected') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Agent property types table for many-to-many relationship
+CREATE TABLE agent_property_types (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    agent_profile_id INT NOT NULL,
+    property_type ENUM('residential', 'commercial', 'land') NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (agent_profile_id) REFERENCES agent_profiles(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_agent_property_type (agent_profile_id, property_type)
+);
+
+-- Social logins table for OAuth authentication
+CREATE TABLE social_logins (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    provider ENUM('google') NOT NULL,
+    provider_id VARCHAR(255) NOT NULL,
+    provider_email VARCHAR(255) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_provider_id (provider, provider_id)
+);
+
+-- Password reset tokens table
+CREATE TABLE password_reset_tokens (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    token VARCHAR(255) NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    used BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_token (token),
+    INDEX idx_expires (expires_at)
+);
+
+-- Email verification tokens table
+CREATE TABLE email_verification_tokens (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    token VARCHAR(255) NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    used BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_token (token),
+    INDEX idx_expires (expires_at)
+);
+
+-- Indexes for better performance
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_mobile ON users(mobile);
+CREATE INDEX idx_users_role ON users(user_role);
+CREATE INDEX idx_users_status ON users(status);
+CREATE INDEX idx_agent_profiles_user_id ON agent_profiles(user_id);
+CREATE INDEX idx_agent_profiles_verification ON agent_profiles(verification_status);

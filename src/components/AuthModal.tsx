@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
-import { Eye, EyeOff, Mail, Lock, User, Github, X } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, User, X } from 'lucide-react'
 
 interface AuthModalProps {
   onClose: () => void
@@ -372,7 +372,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
               </div>
             </div>
             
-            <div className="grid grid-cols-2 gap-4 mt-6">
+            <div className="mt-6">
               <Button
                 variant="outline"
                 onClick={() => handleSocialLogin('google')}
@@ -397,15 +397,6 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onSuccess }) => {
                   />
                 </svg>
                 Google
-              </Button>
-              
-              <Button
-                variant="outline"
-                onClick={() => handleSocialLogin('github')}
-                className="w-full"
-              >
-                <Github className="mr-2 h-4 w-4" />
-                GitHub
               </Button>
             </div>
           </div>
