@@ -211,14 +211,14 @@ export const ListingForm: React.FC = () => {
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Personal Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Full Name <span className="text-red-700">*</span></label>
               <input
                 type="text"
                 {...register('ownerName', validation.required('Name is required'))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                 placeholder="Enter your full name"
               />
-              {errors.ownerName && <p className="mt-1 text-sm text-red-600">{errors.ownerName.message}</p>}
+              {errors.ownerName && <p className="mt-1 text-sm text-red-700">{errors.ownerName.message}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
@@ -230,24 +230,24 @@ export const ListingForm: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Mobile Number *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Mobile Number <span className="text-red-700">*</span></label>
               <input
                 type="tel"
                 {...register('mobile', validation.required('Mobile number is required'))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                 placeholder="Enter mobile number"
               />
-              {errors.mobile && <p className="mt-1 text-sm text-red-600">{errors.mobile.message}</p>}
+              {errors.mobile && <p className="mt-1 text-sm text-red-700">{errors.mobile.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Email Address <span className="text-red-700">*</span></label>
               <input
                 type="email"
                 {...register('email', validation.required('Email is required'))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                 placeholder="Enter email address"
               />
-              {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>}
+              {errors.email && <p className="mt-1 text-sm text-red-700">{errors.email.message}</p>}
             </div>
           </div>
         </div>
@@ -256,14 +256,14 @@ export const ListingForm: React.FC = () => {
         <div>
           <h3 className="text-xl font-semibold text-gray-900 mb-4">Property Title</h3>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Property Title *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Property Title <span className="text-red-700">*</span></label>
             <input
               type="text"
               {...register('title', validation.required('Property title is required'))}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
               placeholder="e.g., Luxury 3BHK Apartment with Sea View"
             />
-            {errors.title && <p className="mt-1 text-sm text-red-600">{errors.title.message}</p>}
+            {errors.title && <p className="mt-1 text-sm text-red-700">{errors.title.message}</p>}
           </div>
         </div>
 
@@ -301,7 +301,7 @@ export const ListingForm: React.FC = () => {
               </button>
             ))}
           </div>
-          {errors.listingType && <p className="mt-2 text-sm text-red-600">{errors.listingType.message}</p>}
+          {errors.listingType && <p className="mt-2 text-sm text-red-700">{errors.listingType.message}</p>}
         </div>
 
         {/* Property Type */}
@@ -324,7 +324,7 @@ export const ListingForm: React.FC = () => {
               </button>
             ))}
           </div>
-          {errors.propertyType && <p className="mt-2 text-sm text-red-600">{errors.propertyType.message}</p>}
+          {errors.propertyType && <p className="mt-2 text-sm text-red-700">{errors.propertyType.message}</p>}
         </div>
 
         <div className="flex justify-between pt-6">
@@ -384,7 +384,7 @@ export const ListingForm: React.FC = () => {
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                   placeholder="Enter built-up area"
                 />
-                {errors.builtUpArea && <p className="mt-1 text-sm text-red-600">{errors.builtUpArea.message}</p>}
+                {errors.builtUpArea && <p className="mt-1 text-sm text-red-700">{errors.builtUpArea.message}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Carpet Area (sq ft) *</label>
@@ -394,10 +394,10 @@ export const ListingForm: React.FC = () => {
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                   placeholder="Enter carpet area"
                 />
-                {errors.carpetArea && <p className="mt-1 text-sm text-red-600">{errors.carpetArea.message}</p>}
+                {errors.carpetArea && <p className="mt-1 text-sm text-red-700">{errors.carpetArea.message}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Bedrooms *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Bedrooms <span className="text-red-600">*</span></label>
                 <select
                   {...register('bedrooms', validation.required('Number of bedrooms is required'))}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -409,10 +409,10 @@ export const ListingForm: React.FC = () => {
                   <option value="4">4 BHK</option>
                   <option value="5">5+ BHK</option>
                 </select>
-                {errors.bedrooms && <p className="mt-1 text-sm text-red-600">{errors.bedrooms.message}</p>}
+                {errors.bedrooms && <p className="mt-1 text-sm text-red-700">{errors.bedrooms.message}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Bathrooms *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Bathrooms <span className="text-red-600">*</span></label>
                 <select
                   {...register('bathrooms', validation.required('Number of bathrooms is required'))}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -423,7 +423,7 @@ export const ListingForm: React.FC = () => {
                   <option value="3">3</option>
                   <option value="4">4+</option>
                 </select>
-                {errors.bathrooms && <p className="mt-1 text-sm text-red-600">{errors.bathrooms.message}</p>}
+                {errors.bathrooms && <p className="mt-1 text-sm text-red-700">{errors.bathrooms.message}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Floor Number</label>
@@ -458,7 +458,7 @@ export const ListingForm: React.FC = () => {
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                   placeholder="Enter plot area"
                 />
-                {errors.plotArea && <p className="mt-1 text-sm text-red-600">{errors.plotArea.message}</p>}
+                {errors.plotArea && <p className="mt-1 text-sm text-red-700">{errors.plotArea.message}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Built-up Area (sq ft) *</label>
@@ -468,10 +468,10 @@ export const ListingForm: React.FC = () => {
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                   placeholder="Enter built-up area"
                 />
-                {errors.builtUpArea && <p className="mt-1 text-sm text-red-600">{errors.builtUpArea.message}</p>}
+                {errors.builtUpArea && <p className="mt-1 text-sm text-red-700">{errors.builtUpArea.message}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Bedrooms *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Bedrooms <span className="text-red-600">*</span></label>
                 <select
                   {...register('bedrooms', validation.required('Number of bedrooms is required'))}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -483,10 +483,10 @@ export const ListingForm: React.FC = () => {
                   <option value="4">4</option>
                   <option value="5">5+</option>
                 </select>
-                {errors.bedrooms && <p className="mt-1 text-sm text-red-600">{errors.bedrooms.message}</p>}
+                {errors.bedrooms && <p className="mt-1 text-sm text-red-700">{errors.bedrooms.message}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Bathrooms *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Bathrooms <span className="text-red-600">*</span></label>
                 <select
                   {...register('bathrooms', validation.required('Number of bathrooms is required'))}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -497,7 +497,7 @@ export const ListingForm: React.FC = () => {
                   <option value="3">3</option>
                   <option value="4">4+</option>
                 </select>
-                {errors.bathrooms && <p className="mt-1 text-sm text-red-600">{errors.bathrooms.message}</p>}
+                {errors.bathrooms && <p className="mt-1 text-sm text-red-700">{errors.bathrooms.message}</p>}
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Property Highlights</label>
@@ -571,7 +571,7 @@ export const ListingForm: React.FC = () => {
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                   placeholder="Enter carpet area"
                 />
-                {errors.carpetArea && <p className="mt-1 text-sm text-red-600">{errors.carpetArea.message}</p>}
+                {errors.carpetArea && <p className="mt-1 text-sm text-red-700">{errors.carpetArea.message}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Super Area (sq ft) *</label>
@@ -581,7 +581,7 @@ export const ListingForm: React.FC = () => {
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                   placeholder="Enter super area"
                 />
-                {errors.superArea && <p className="mt-1 text-sm text-red-600">{errors.superArea.message}</p>}
+                {errors.superArea && <p className="mt-1 text-sm text-red-700">{errors.superArea.message}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Number of Floors</label>
@@ -673,10 +673,10 @@ export const ListingForm: React.FC = () => {
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                   placeholder="Enter carpet area"
                 />
-                {errors.carpetArea && <p className="mt-1 text-sm text-red-600">{errors.carpetArea.message}</p>}
+                {errors.carpetArea && <p className="mt-1 text-sm text-red-700">{errors.carpetArea.message}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Bedrooms *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Bedrooms <span className="text-red-600">*</span></label>
                 <select
                   {...register('bedrooms', validation.required('Number of bedrooms is required'))}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -687,10 +687,10 @@ export const ListingForm: React.FC = () => {
                   <option value="3">3</option>
                   <option value="4">4+</option>
                 </select>
-                {errors.bedrooms && <p className="mt-1 text-sm text-red-600">{errors.bedrooms.message}</p>}
+                {errors.bedrooms && <p className="mt-1 text-sm text-red-700">{errors.bedrooms.message}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Bathrooms *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Bathrooms <span className="text-red-600">*</span></label>
                 <select
                   {...register('bathrooms', validation.required('Number of bathrooms is required'))}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -701,7 +701,7 @@ export const ListingForm: React.FC = () => {
                   <option value="3">3</option>
                   <option value="4">4+</option>
                 </select>
-                {errors.bathrooms && <p className="mt-1 text-sm text-red-600">{errors.bathrooms.message}</p>}
+                {errors.bathrooms && <p className="mt-1 text-sm text-red-700">{errors.bathrooms.message}</p>}
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Common Facilities</label>
@@ -726,17 +726,17 @@ export const ListingForm: React.FC = () => {
           return (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Sale Price (₹) *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Sale Price \(₹\) <span className="text-red-600">*</span></label>
                 <input
                   type="number"
                   {...register('salePrice', validation.required('Sale price is required'))}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                   placeholder="Enter sale price"
                 />
-                {errors.salePrice && <p className="mt-1 text-sm text-red-600">{errors.salePrice.message}</p>}
+                {errors.salePrice && <p className="mt-1 text-sm text-red-700">{errors.salePrice.message}</p>}
               </div>
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Possession Status *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Possession Status <span className="text-red-600">*</span></label>
                 <select
                   {...register('possessionStatus', validation.required('Possession status is required'))}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -746,7 +746,7 @@ export const ListingForm: React.FC = () => {
                   <option value="under-construction">Under Construction</option>
                   <option value="new-launch">New Launch</option>
                 </select>
-                {errors.possessionStatus && <p className="mt-1 text-sm text-red-600">{errors.possessionStatus.message}</p>}
+                {errors.possessionStatus && <p className="mt-1 text-sm text-red-700">{errors.possessionStatus.message}</p>}
               </div>
             </div>
           );
@@ -759,40 +759,40 @@ export const ListingForm: React.FC = () => {
                 <h4 className="text-lg font-semibold text-gray-900 mb-4">Urgent Sale Timeline</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale Start Date *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale Start Date <span className="text-red-600">*</span></label>
                     <input
                       type="date"
                       {...register('urgentSaleStartDate', validation.required('Sale start date is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                     />
-                    {errors.urgentSaleStartDate && <p className="mt-1 text-sm text-red-600">{errors.urgentSaleStartDate.message}</p>}
+                    {errors.urgentSaleStartDate && <p className="mt-1 text-sm text-red-700">{errors.urgentSaleStartDate.message}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale Start Time *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale Start Time <span className="text-red-600">*</span></label>
                     <input
                       type="time"
                       {...register('urgentSaleStartTime', validation.required('Sale start time is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                     />
-                    {errors.urgentSaleStartTime && <p className="mt-1 text-sm text-red-600">{errors.urgentSaleStartTime.message}</p>}
+                    {errors.urgentSaleStartTime && <p className="mt-1 text-sm text-red-700">{errors.urgentSaleStartTime.message}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale End Date *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale End Date <span className="text-red-600">*</span></label>
                     <input
                       type="date"
                       {...register('urgentSaleEndDate', validation.required('Sale end date is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                     />
-                    {errors.urgentSaleEndDate && <p className="mt-1 text-sm text-red-600">{errors.urgentSaleEndDate.message}</p>}
+                    {errors.urgentSaleEndDate && <p className="mt-1 text-sm text-red-700">{errors.urgentSaleEndDate.message}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale End Time *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Sale End Time <span className="text-red-600">*</span></label>
                     <input
                       type="time"
                       {...register('urgentSaleEndTime', validation.required('Sale end time is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                     />
-                    {errors.urgentSaleEndTime && <p className="mt-1 text-sm text-red-600">{errors.urgentSaleEndTime.message}</p>}
+                    {errors.urgentSaleEndTime && <p className="mt-1 text-sm text-red-700">{errors.urgentSaleEndTime.message}</p>}
                   </div>
                 </div>
               </div>
@@ -802,29 +802,29 @@ export const ListingForm: React.FC = () => {
                 <h4 className="text-lg font-semibold text-gray-900 mb-4">Pricing Information</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Market Value Price (₹) *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Market Value Price \(₹\) <span className="text-red-600">*</span></label>
                     <input
                       type="number"
                       {...register('actualPrice', validation.required('Market value price is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                       placeholder="Enter market value"
                     />
-                    {errors.actualPrice && <p className="mt-1 text-sm text-red-600">{errors.actualPrice.message}</p>}
+                    {errors.actualPrice && <p className="mt-1 text-sm text-red-700">{errors.actualPrice.message}</p>}
                     <p className="mt-1 text-xs text-gray-500">Current market rate for similar properties</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Urgent Sale Price (₹) *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Urgent Sale Price \(₹\) <span className="text-red-600">*</span></label>
                     <input
                       type="number"
                       {...register('salePrice', validation.required('Urgent sale price is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                       placeholder="Enter your urgent sale price"
                     />
-                    {errors.salePrice && <p className="mt-1 text-sm text-red-600">{errors.salePrice.message}</p>}
+                    {errors.salePrice && <p className="mt-1 text-sm text-red-700">{errors.salePrice.message}</p>}
                     <p className="mt-1 text-xs text-gray-500">Your discounted price for quick sale</p>
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Possession Status *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Possession Status <span className="text-red-600">*</span></label>
                     <select
                       {...register('possessionStatus', validation.required('Possession status is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -834,7 +834,7 @@ export const ListingForm: React.FC = () => {
                       <option value="under-construction">Under Construction</option>
                       <option value="new-launch">New Launch</option>
                     </select>
-                    {errors.possessionStatus && <p className="mt-1 text-sm text-red-600">{errors.possessionStatus.message}</p>}
+                    {errors.possessionStatus && <p className="mt-1 text-sm text-red-700">{errors.possessionStatus.message}</p>}
                   </div>
                 </div>
               </div>
@@ -845,24 +845,24 @@ export const ListingForm: React.FC = () => {
           return (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Rent (₹) *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Rent \(₹\) <span className="text-red-600">*</span></label>
                 <input
                   type="number"
                   {...register('monthlyRent', validation.required('Monthly rent is required'))}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                   placeholder="Enter monthly rent"
                 />
-                {errors.monthlyRent && <p className="mt-1 text-sm text-red-600">{errors.monthlyRent.message}</p>}
+                {errors.monthlyRent && <p className="mt-1 text-sm text-red-700">{errors.monthlyRent.message}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Security Deposit (₹) *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Security Deposit \(₹\) <span className="text-red-600">*</span></label>
                 <input
                   type="number"
                   {...register('securityDeposit', validation.required('Security deposit is required'))}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                   placeholder="Enter security deposit"
                 />
-                {errors.securityDeposit && <p className="mt-1 text-sm text-red-600">{errors.securityDeposit.message}</p>}
+                {errors.securityDeposit && <p className="mt-1 text-sm text-red-700">{errors.securityDeposit.message}</p>}
               </div>
             </div>
           );
@@ -875,43 +875,43 @@ export const ListingForm: React.FC = () => {
                 <h4 className="text-lg font-semibold text-gray-900 mb-4">Auction Schedule</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction Start Date *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction Start Date <span className="text-red-600">*</span></label>
                     <input
                       type="date"
                       {...register('auctionStartDate', validation.required('Auction start date is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                     />
-                    {errors.auctionStartDate && <p className="mt-1 text-sm text-red-600">{errors.auctionStartDate.message}</p>}
+                    {errors.auctionStartDate && <p className="mt-1 text-sm text-red-700">{errors.auctionStartDate.message}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction Start Time *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction Start Time <span className="text-red-600">*</span></label>
                     <input
                       type="time"
                       {...register('auctionStartTime', validation.required('Auction start time is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                     />
-                    {errors.auctionStartTime && <p className="mt-1 text-sm text-red-600">{errors.auctionStartTime.message}</p>}
+                    {errors.auctionStartTime && <p className="mt-1 text-sm text-red-700">{errors.auctionStartTime.message}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction End Date *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction End Date <span className="text-red-600">*</span></label>
                     <input
                       type="date"
                       {...register('auctionEndDate', validation.required('Auction end date is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                     />
-                    {errors.auctionEndDate && <p className="mt-1 text-sm text-red-600">{errors.auctionEndDate.message}</p>}
+                    {errors.auctionEndDate && <p className="mt-1 text-sm text-red-700">{errors.auctionEndDate.message}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction End Time *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction End Time <span className="text-red-600">*</span></label>
                     <input
                       type="time"
                       {...register('auctionEndTime', validation.required('Auction end time is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                     />
-                    {errors.auctionEndTime && <p className="mt-1 text-sm text-red-600">{errors.auctionEndTime.message}</p>}
+                    {errors.auctionEndTime && <p className="mt-1 text-sm text-red-700">{errors.auctionEndTime.message}</p>}
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Timezone *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Timezone <span className="text-red-600">*</span></label>
                     <select
                       {...register('timezone', validation.required('Timezone is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -924,7 +924,7 @@ export const ListingForm: React.FC = () => {
                       <option value="Asia/Dubai">GST (Gulf Standard Time)</option>
                       <option value="Asia/Singapore">SGT (Singapore Time)</option>
                     </select>
-                    {errors.timezone && <p className="mt-1 text-sm text-red-600">{errors.timezone.message}</p>}
+                    {errors.timezone && <p className="mt-1 text-sm text-red-700">{errors.timezone.message}</p>}
                   </div>
                 </div>
               </div>
@@ -934,35 +934,35 @@ export const ListingForm: React.FC = () => {
                 <h4 className="text-lg font-semibold text-gray-900 mb-4">Bidding Parameters</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Starting Bid Amount (₹) *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Starting Bid Amount \(₹\) <span className="text-red-600">*</span></label>
                     <input
                       type="number"
                       {...register('startingBiddingPrice', validation.required('Starting bid amount is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                       placeholder="Enter opening bid amount"
                     />
-                    {errors.startingBiddingPrice && <p className="mt-1 text-sm text-red-600">{errors.startingBiddingPrice.message}</p>}
+                    {errors.startingBiddingPrice && <p className="mt-1 text-sm text-red-700">{errors.startingBiddingPrice.message}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Bid Increment Amount (₹) *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Bid Increment Amount \(₹\) <span className="text-red-600">*</span></label>
                     <input
                       type="number"
                       {...register('minimumIncrement', validation.required('Bid increment amount is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                       placeholder="e.g., 10000"
                     />
-                    {errors.minimumIncrement && <p className="mt-1 text-sm text-red-600">{errors.minimumIncrement.message}</p>}
+                    {errors.minimumIncrement && <p className="mt-1 text-sm text-red-700">{errors.minimumIncrement.message}</p>}
                     <p className="mt-1 text-xs text-gray-500">Amount added when bidders click the + button</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Reserve Price (₹) *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Reserve Price \(₹\) <span className="text-red-600">*</span></label>
                     <input
                       type="number"
                       {...register('reservePrice', validation.required('Reserve price is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                       placeholder="Minimum acceptable price"
                     />
-                    {errors.reservePrice && <p className="mt-1 text-sm text-red-600">{errors.reservePrice.message}</p>}
+                    {errors.reservePrice && <p className="mt-1 text-sm text-red-700">{errors.reservePrice.message}</p>}
                     <p className="mt-1 text-xs text-gray-500">Confidential minimum price for sale</p>
                   </div>
                   <div>
@@ -976,7 +976,7 @@ export const ListingForm: React.FC = () => {
                     <p className="mt-1 text-xs text-gray-500">Fee required to participate in auction</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction Eligibility *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Auction Eligibility <span className="text-red-600">*</span></label>
                     <select
                       {...register('auctionEligibility', validation.required('Auction eligibility is required'))}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -984,8 +984,9 @@ export const ListingForm: React.FC = () => {
                       <option value="">Select Eligibility Criteria</option>
                       <option value="open-to-all">Open to All Qualified Bidders</option>
                       <option value="experienced-bidders-only">Experienced Auction Participants Only</option>
+                      <option value="premium-buyers-only">Premium Buyers Only</option>
                     </select>
-                    {errors.auctionEligibility && <p className="mt-1 text-sm text-red-600">{errors.auctionEligibility.message}</p>}
+                    {errors.auctionEligibility && <p className="mt-1 text-sm text-red-700">{errors.auctionEligibility.message}</p>}
                     <p className="mt-1 text-xs text-gray-500">Define who can participate in this property auction</p>
                   </div>
                 </div>
@@ -1015,7 +1016,7 @@ export const ListingForm: React.FC = () => {
           {/* Common Fields */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Facing *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Facing <span className="text-red-600">*</span></label>
               <select
                 {...register('facing', validation.required('Facing direction is required'))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -1030,10 +1031,10 @@ export const ListingForm: React.FC = () => {
                 <option value="south-east">South-East</option>
                 <option value="south-west">South-West</option>
               </select>
-              {errors.facing && <p className="mt-1 text-sm text-red-600">{errors.facing.message}</p>}
+              {errors.facing && <p className="mt-1 text-sm text-red-700">{errors.facing.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Furnishing *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Furnishing <span className="text-red-600">*</span></label>
               <select
                 {...register('furnishing', validation.required('Furnishing status is required'))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -1043,10 +1044,10 @@ export const ListingForm: React.FC = () => {
                 <option value="semi-furnished">Semi Furnished</option>
                 <option value="unfurnished">Unfurnished</option>
               </select>
-              {errors.furnishing && <p className="mt-1 text-sm text-red-600">{errors.furnishing.message}</p>}
+              {errors.furnishing && <p className="mt-1 text-sm text-red-700">{errors.furnishing.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Property Age *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Property Age <span className="text-red-600">*</span></label>
               <select
                 {...register('propertyAge', validation.required('Property age is required'))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -1058,7 +1059,7 @@ export const ListingForm: React.FC = () => {
                 <option value="10-15">10-15 Years</option>
                 <option value="15+">15+ Years</option>
               </select>
-              {errors.propertyAge && <p className="mt-1 text-sm text-red-600">{errors.propertyAge.message}</p>}
+              {errors.propertyAge && <p className="mt-1 text-sm text-red-700">{errors.propertyAge.message}</p>}
             </div>
           </div>
         </div>
@@ -1209,20 +1210,20 @@ export const ListingForm: React.FC = () => {
         <div className="space-y-6">
           {/* Address */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Property Address *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Property Address <span className="text-red-600">*</span></label>
             <textarea
               {...register('address', validation.required('Address is required'))}
               rows={3}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
               placeholder="Enter complete property address"
             />
-            {errors.address && <p className="mt-1 text-sm text-red-600">{errors.address.message}</p>}
+            {errors.address && <p className="mt-1 text-sm text-red-700">{errors.address.message}</p>}
           </div>
 
           {/* City and Locality */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">City *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">City <span className="text-red-600">*</span></label>
               <select
                 {...register('city', validation.required('City is required'))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
@@ -1232,31 +1233,31 @@ export const ListingForm: React.FC = () => {
                   <option key={city} value={city}>{city}</option>
                 ))}
               </select>
-              {errors.city && <p className="mt-1 text-sm text-red-600">{errors.city.message}</p>}
+              {errors.city && <p className="mt-1 text-sm text-red-700">{errors.city.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Locality *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Locality <span className="text-red-600">*</span></label>
               <input
                 type="text"
                 {...register('locality', validation.required('Locality is required'))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                 placeholder="e.g., Koramangala"
               />
-              {errors.locality && <p className="mt-1 text-sm text-red-600">{errors.locality.message}</p>}
+              {errors.locality && <p className="mt-1 text-sm text-red-700">{errors.locality.message}</p>}
             </div>
           </div>
 
           {/* Pincode and Landmark */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Pincode *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Pincode <span className="text-red-600">*</span></label>
               <input
                 type="text"
                 {...register('pincode', validation.required('Pincode is required'))}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0056D2] focus:border-transparent"
                 placeholder="e.g., 560001"
               />
-              {errors.pincode && <p className="mt-1 text-sm text-red-600">{errors.pincode.message}</p>}
+              {errors.pincode && <p className="mt-1 text-sm text-red-700">{errors.pincode.message}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Nearby Landmark</label>
@@ -1395,7 +1396,7 @@ export const ListingForm: React.FC = () => {
             <div className="space-y-6">
               {/* Images Upload */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Property Images *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Property Images <span className="text-red-600">*</span></label>
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#0056D2] transition-colors">
                   <input
                     type="file"
@@ -1548,7 +1549,7 @@ export const ListingForm: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setValue('housePlan', null)}
-                              className="text-red-600 hover:text-red-800"
+                              className="text-red-700 hover:text-red-800"
                             >
                               Remove
                             </button>
@@ -1588,7 +1589,7 @@ export const ListingForm: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setValue('threeDPlan', null)}
-                              className="text-red-600 hover:text-red-800"
+                              className="text-red-700 hover:text-red-800"
                             >
                               Remove
                             </button>
@@ -1628,7 +1629,7 @@ export const ListingForm: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setValue('threeSixtyView', null)}
-                              className="text-red-600 hover:text-red-800"
+                              className="text-red-700 hover:text-red-800"
                             >
                               Remove
                             </button>
@@ -1776,7 +1777,7 @@ export const ListingForm: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => removeDocument(index)}
-                      className="text-red-600 hover:text-red-800 p-1"
+                      className="text-red-700 hover:text-red-800 p-1"
                     >
                       ✕
                     </button>
@@ -2152,7 +2153,7 @@ export const ListingForm: React.FC = () => {
                   </p>
                 </div>
               </label>
-              {errors.acceptTerms && <p className="text-sm text-red-600">{errors.acceptTerms.message}</p>}
+              {errors.acceptTerms && <p className="text-sm text-red-700">{errors.acceptTerms.message}</p>}
               
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
