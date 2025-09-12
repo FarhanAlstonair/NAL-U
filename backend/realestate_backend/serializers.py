@@ -1,0 +1,61 @@
+from rest_framework import serializers
+from django.contrib.auth import authenticate
+from .models import User
+
+class UserRegistrationSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True)
+    confirm_password = serializers.CharField(write_only=True)
+    
+    class Meta:
+        model = User
+        fields = [
+            'username', 'email', 'password', 'confirm_password', 'first_name', 
+            'last_name', 'mobile', 'user_role', 'has_agency', 'agency_name', 
+            'rera_number', 'experience', 'specialization', 'office_address',
+            'areas_of_operation', 'property_types', 'website', 'profile_photo'
+        ]
+    
+    def validate(self, data):
+        if data['password'] != data['confirm_password']:
+            raise serializers.ValidationError("Passwords don't match")
+        return data
+    
+    def create(self, validated_data):
+        validated_data.pop('confirm_password')
+        password = validated_data.pop('password')
+        user = User.objects.create_user(**validated_data)
+        user.set_password(password)
+        user.save()
+        return user
+
+class UserLoginSerializer(serializers.Serializer):
+    email_mobile = serializers.CharField()
+    password = serializers.CharField()
+    
+    def validate(self, data):
+        email_mobile = data.get('email_mobile')
+        password = data.get('password')
+        
+        # Try to find user by email or username
+        user = None
+        if '@' in email_mobile:
+            try:
+                user = User.objects.get(email=email_mobile)
+            except User.DoesNotExist:
+                pass
+        else:
+            try:
+                user = User.objects.get(mobile=email_mobile)
+            except User.DoesNotExist:
+                pass
+        
+        if user and user.check_password(password):
+            data['user'] = user
+            return data
+        
+        raise serializers.ValidationError("Invalid credentials")
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'mobile', 'user_role']

@@ -1367,7 +1367,7 @@ export const ListingForm: React.FC = () => {
               }`}>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Selected Nearby Places</label>
                 <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border">
-                  {watch('nearbyPlaces')?.map((place, index) => (
+                  {(watch('nearbyPlaces') || []).map((place, index) => (
                     <span
                       key={index}
                       className="inline-flex items-center gap-1 px-3 py-1 bg-[#0056D2] text-white text-sm rounded-full"
@@ -1421,7 +1421,7 @@ export const ListingForm: React.FC = () => {
                 {/* Image Previews */}
                 {watch('images')?.length > 0 && (
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-                    {watch('images').map((image, index) => (
+                    {watch('images')?.map((image, index) => (
                       <div key={index} className="relative group">
                         <img
                           src={URL.createObjectURL(image)}
@@ -1471,7 +1471,7 @@ export const ListingForm: React.FC = () => {
                 {/* Video Previews */}
                 {watch('videos')?.length > 0 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                    {watch('videos').map((video, index) => (
+                    {watch('videos')?.map((video, index) => (
                       <div key={index} className="relative group bg-gray-900 rounded-lg overflow-hidden">
                         <video
                           src={URL.createObjectURL(video)}
@@ -1545,7 +1545,7 @@ export const ListingForm: React.FC = () => {
                       {watch('housePlan') && (
                         <div className="mt-4 p-4 bg-gray-50 rounded-lg border">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium">{watch('housePlan').name}</span>
+                            <span className="text-sm font-medium">{watch('housePlan')?.name}</span>
                             <button
                               type="button"
                               onClick={() => setValue('housePlan', null)}
@@ -1585,7 +1585,7 @@ export const ListingForm: React.FC = () => {
                       {watch('threeDPlan') && (
                         <div className="mt-4 p-4 bg-gray-50 rounded-lg border">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium">{watch('threeDPlan').name}</span>
+                            <span className="text-sm font-medium">{watch('threeDPlan')?.name}</span>
                             <button
                               type="button"
                               onClick={() => setValue('threeDPlan', null)}
@@ -1625,7 +1625,7 @@ export const ListingForm: React.FC = () => {
                       {watch('threeSixtyView') && (
                         <div className="mt-4 p-4 bg-gray-50 rounded-lg border">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium">{watch('threeSixtyView').name}</span>
+                            <span className="text-sm font-medium">{watch('threeSixtyView')?.name}</span>
                             <button
                               type="button"
                               onClick={() => setValue('threeSixtyView', null)}
@@ -1921,8 +1921,7 @@ export const ListingForm: React.FC = () => {
               {formData.facing && <div><span className="font-medium text-gray-500">Facing:</span> <span className="text-gray-900">{formData.facing}</span></div>}
               {formData.furnishing && <div><span className="font-medium text-gray-500">Furnishing:</span> <span className="text-gray-900">{formData.furnishing}</span></div>}
               {formData.propertyAge && <div><span className="font-medium text-gray-500">Property Age:</span> <span className="text-gray-900">{formData.propertyAge}</span></div>}
-              {formData.parking && <div><span className="font-medium text-gray-500">Parking:</span> <span className="text-gray-900">{formData.parking}</span></div>}
-              {formData.garden !== undefined && <div><span className="font-medium text-gray-500">Garden:</span> <span className="text-gray-900">{formData.garden ? 'Yes' : 'No'}</span></div>}
+
             </div>
             {formData.leaseTerms && <div className="mt-3"><span className="font-medium text-gray-500">Lease Terms:</span> <p className="text-gray-900">{formData.leaseTerms}</p></div>}
             {formData.commonFacilities && <div className="mt-3"><span className="font-medium text-gray-500">Common Facilities:</span> <p className="text-gray-900">{formData.commonFacilities}</p></div>}
@@ -2208,13 +2207,6 @@ export const ListingForm: React.FC = () => {
   return (
     <FormProvider {...methods}>
       <div className="min-h-screen bg-gray-50 py-8">
-        {/* Homepage Button - Fixed Position */}
-        <button
-          onClick={() => window.history.back()}
-          className="fixed top-8 right-8 px-4 py-2 bg-white border border-orange-400 text-orange-600 rounded-lg hover:bg-orange-50 transition-colors font-medium z-10"
-        >
-          Homepage
-        </button>
         
         <div className="max-w-4xl mx-auto px-4">
           {/* Header */}
