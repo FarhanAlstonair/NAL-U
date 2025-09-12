@@ -43,18 +43,71 @@ const LoginPage: React.FC = () => {
     }
   }
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    navigate('/')
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/login/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email_mobile: loginData.emailMobile,
+          password: loginData.password
+        })
+      })
+      const data = await response.json()
+      if (response.ok) {
+        localStorage.setItem('token', data.tokens.access)
+        localStorage.setItem('user', JSON.stringify(data.user))
+        navigate('/')
+      } else {
+        alert(data.email_mobile?.[0] || data.password?.[0] || 'Login failed')
+      }
+    } catch (error) {
+      alert('Network error. Make sure Django server is running.')
+    }
   }
 
-  const handleSignupSubmit = (e: React.FormEvent) => {
+  const handleSignupSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (signupData.password !== signupData.confirmPassword) {
       alert('Passwords do not match')
       return
     }
-    navigate('/')
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/register/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: signupData.email,
+          email: signupData.email,
+          password: signupData.password,
+          confirm_password: signupData.confirmPassword,
+          first_name: signupData.fullName.split(' ')[0],
+          last_name: signupData.fullName.split(' ').slice(1).join(' '),
+          mobile: signupData.mobile,
+          user_role: signupData.userRole,
+          has_agency: signupData.hasAgency,
+          agency_name: signupData.agencyName,
+          rera_number: signupData.reraNumber,
+          experience: signupData.experience ? parseInt(signupData.experience) : null,
+          specialization: signupData.specialization,
+          office_address: signupData.officeAddress,
+          areas_of_operation: signupData.areasOfOperation,
+          property_types: signupData.propertyTypes,
+          website: signupData.website
+        })
+      })
+      const data = await response.json()
+      if (response.ok) {
+        localStorage.setItem('token', data.tokens.access)
+        localStorage.setItem('user', JSON.stringify(data.user))
+        navigate('/')
+      } else {
+        alert(Object.values(data)[0] || 'Registration failed')
+      }
+    } catch (error) {
+      alert('Network error. Make sure Django server is running.')
+    }
   }
 
   const handleSocialLogin = (provider: string) => {
