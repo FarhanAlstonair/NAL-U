@@ -4,10 +4,13 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "../assets/logo.jpg";
 
+
 export function Header() {
   const [showPremiumDropdown, setShowPremiumDropdown] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(true); // Simulate logged in state
+
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
   const location = useLocation();
 
   const handleSamePageClick = (path: string) => {
@@ -110,10 +113,12 @@ export function Header() {
               </Button>
             </Link>
             {!isLoggedIn ? (
-              <Button variant="ghost" size="sm">
-                <User className="w-4 h-4 mr-2" />
-                Login
-              </Button>
+              <Link to="/login">
+                <Button variant="ghost" size="sm">
+                  <User className="w-4 h-4 mr-2" />
+                  Login
+                </Button>
+              </Link>
             ) : (
               <div className="relative">
                 <button
@@ -122,9 +127,9 @@ export function Header() {
                   className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors"
                 >
                   <div className="w-8 h-8 bg-[#0056D2] rounded-full flex items-center justify-center">
-                    <span className="text-white text-sm font-medium">JD</span>
+                    <span className="text-white text-sm font-medium">{user?.fullName?.charAt(0) || 'U'}</span>
                   </div>
-                  <span className="text-sm font-medium text-gray-700">John Doe</span>
+                  <span className="text-sm font-medium text-gray-700">{user?.fullName || 'User'}</span>
                   <ChevronDown className="w-4 h-4 text-gray-500" />
                 </button>
                 
@@ -137,11 +142,11 @@ export function Header() {
                     <div className="p-4 border-b border-gray-100">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-[#0056D2] rounded-full flex items-center justify-center">
-                          <span className="text-white font-medium">JD</span>
+                          <span className="text-white font-medium">{user?.fullName?.charAt(0) || 'U'}</span>
                         </div>
                         <div>
-                          <h3 className="font-semibold text-gray-900">John Doe</h3>
-                          <p className="text-sm text-gray-500">john.doe@email.com</p>
+                          <h3 className="font-semibold text-gray-900">{user?.fullName || 'User'}</h3>
+                          <p className="text-sm text-gray-500">{user?.email || 'user@email.com'}</p>
                         </div>
                       </div>
                     </div>
@@ -169,7 +174,10 @@ export function Header() {
                           Settings
                         </Link>
                         <button 
-                          onClick={() => setIsLoggedIn(false)}
+                          onClick={() => {
+                            setIsLoggedIn(false);
+                            setUser(null);
+                          }}
                           className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors"
                         >
                           <LogOut className="w-4 h-4" />
@@ -184,6 +192,7 @@ export function Header() {
           </div>
         </div>
       </div>
+
     </header>
   );
 }

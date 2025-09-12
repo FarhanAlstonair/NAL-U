@@ -14,7 +14,7 @@ export function Footer() {
     },
     {
       title: "Tools",
-      links: ["EMI Calculator", "Property Search", "Market Insights", "Mobile App"],
+      links: ["EMI Calculator", "Property Search", "Market Insights"],
     },
     {
       title: "Support",
