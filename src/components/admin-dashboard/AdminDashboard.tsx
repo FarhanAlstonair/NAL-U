@@ -1,192 +1,27 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
-import { Input } from "../ui/input";
-import { 
-  Home, Users, Building, FileText, Shield, TrendingUp, 
-  BarChart3, Settings, Bell, Search, ChevronDown,
-  UserCheck, AlertTriangle, IndianRupee, Eye,
-  CheckCircle, XCircle, Clock, MapPin, Filter,
-  BookOpen, Globe, LifeBuoy, Activity, ShieldCheck,
-  Plus, Download, Bookmark, Star, Mail, Maximize2,
-  Flag, AlertTriangle as FlagIcon, Image as ImageIcon, DollarSign,
-  ChevronLeft, ChevronRight, Grid3X3, ClipboardList, 
-  Gavel, Calendar, Scale, CreditCard, MessageSquare,
-  PieChart, BarChart, LineChart, TrendingDown, Zap,
-  Target, ShieldAlert, FileCheck, FileX, FileClock,
-  DollarSign as DollarIcon, CreditCard as CardIcon,
-  Smartphone, Monitor, Database, Server, AlertCircle,
-  CheckCircle2,   Clock2, UserPlus,
-  UserMinus, UserCheck2, Camera, Video,
-  Send, MessageCircle, Phone, Mail as EmailIcon,
-  Globe2, Map, Brain, Bot, Headphones, Gauge, Thermometer, Wifi, WifiOff
-} from "lucide-react";
+import { Sidebar } from "./Sidebar";
+import { Header } from "./Header";
+import { Footer } from "./Footer";
+import { DashboardOverview } from "./DashboardOverview";
+import { PropertyManagement } from "./PropertyManagement";
+import { UserManagement } from "./UserManagement";
+import { DocumentVerification } from "./DocumentVerification";
+import { SystemHealth } from "./SystemHealth";
+import { FinancialsPayments } from "./FinancialsPayments";
+import { CampaignsPromotions } from "./CampaignsPromotions";
+import { ReportsAnalytics } from "./ReportsAnalytics";
+import { ContentCMS } from "./ContentCMS";
+import { SecurityAudit } from "./SecurityAudit";
+import { MarketAIInsights } from "./MarketAIInsights";
+import { SupportTickets } from "./SupportTickets";
+
 
 export function AdminDashboard() {
   const [adminName, setAdminName] = useState("");
   const [activeSection, setActiveSection] = useState("Dashboard");
-  const [selectedProperties, setSelectedProperties] = useState<number[]>([]);
-  const [showFraudAlerts, setShowFraudAlerts] = useState(true);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [filters, setFilters] = useState({
-    city: '',
-    type: '',
-    minPrice: '',
-    maxPrice: '',
-    status: ''
-  });
   const navigate = useNavigate();
-
-  // Enhanced property data with fraud detection
-  const propertiesData = [
-    {
-      id: 1,
-      title: "Luxury Downtown Apartment",
-      owner: "Jane Doe",
-      city: "New York",
-      price: 1200000,
-      marketPrice: 1500000,
-      status: "Active",
-      category: "Urgent",
-      datePosted: "2023-10-26",
-      image: "/api/placeholder/300/200",
-      isSuspicious: false,
-      isDuplicate: false,
-      description: "Beautiful luxury apartment in downtown"
-    },
-    {
-      id: 2,
-      title: "Spacious Family Villa",
-      owner: "John Smith",
-      city: "Los Angeles",
-      price: 2500000,
-      marketPrice: 2800000,
-      status: "Pending",
-      category: "Premium",
-      datePosted: "2023-11-01",
-      image: "/api/placeholder/300/200",
-      isSuspicious: false,
-      isDuplicate: false,
-      description: "Spacious family villa with garden"
-    },
-    {
-      id: 3,
-      title: "Commercial Office Space",
-      owner: "Acme Corp",
-      city: "Chicago",
-      price: 850000,
-      marketPrice: 1700000, // 50% below market - fraud alert
-      status: "Suspicious",
-      category: "Suspicious",
-      datePosted: "2023-11-05",
-      image: "/api/placeholder/300/200",
-      isSuspicious: true,
-      isDuplicate: false,
-      description: "Commercial office space for rent"
-    },
-    {
-      id: 4,
-      title: "Lakeside Plot for Sale",
-      owner: "Alice Brown",
-      city: "Miami",
-      price: 450000,
-      marketPrice: 500000,
-      status: "Expired",
-      category: "Expired",
-      datePosted: "2023-09-15",
-      image: "/api/placeholder/300/200",
-      isSuspicious: false,
-      isDuplicate: true, // Duplicate description
-      description: "Beautiful luxury apartment in downtown" // Same as property 1
-    },
-    {
-      id: 5,
-      title: "Cozy Studio Apartment",
-      owner: "Bob White",
-      city: "San Francisco",
-      price: 700000,
-      marketPrice: 750000,
-      status: "Sold",
-      category: "Sold",
-      datePosted: "2023-10-01",
-      image: "/api/placeholder/300/200",
-      isSuspicious: false,
-      isDuplicate: false,
-      description: "Cozy studio in prime location"
-    }
-  ];
-
-  const handleBulkAction = (action) => {
-    if (selectedProperties.length === 0) {
-      alert('Please select properties first');
-      return;
-    }
-    console.log(`Bulk ${action} for properties:`, selectedProperties);
-    alert(`Bulk ${action} applied to ${selectedProperties.length} properties`);
-    // Implement bulk action logic
-  };
-
-  const handlePropertyAction = (propertyId, action) => {
-    console.log(`${action} property ${propertyId}`);
-    alert(`Property ${propertyId} ${action}ed successfully`);
-    // Implement individual property action logic
-  };
-
-  const handleApplyFilters = () => {
-    console.log('Applying filters:', filters);
-    alert('Filters applied successfully');
-    // Implement filter logic
-  };
-
-  const handleClearFilters = () => {
-    setFilters({city: '', type: '', minPrice: '', maxPrice: '', status: ''});
-    alert('Filters cleared');
-  };
-
-  const handleDownloadReport = () => {
-    console.log('Downloading report...');
-    alert('Report download started');
-    // Implement download logic
-  };
-
-  const handleAddNewProperty = () => {
-    console.log('Adding new property...');
-    alert('Opening add property form...');
-    // Implement add property logic
-  };
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'Active': return 'bg-green-100 text-green-800';
-      case 'Pending': return 'bg-[#0056D2] text-white';
-      case 'Suspicious': return 'bg-red-100 text-red-800';
-      case 'Expired': return 'bg-gray-100 text-gray-800';
-      case 'Sold': return 'bg-purple-600 text-white';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const isFraudDetected = (property) => {
-    return property.isSuspicious || property.isDuplicate || (property.price < property.marketPrice * 0.5);
-  };
-
-  // Navigation menu items
-  const navigationItems = [
-    { id: "Dashboard", label: "Dashboard Overview", icon: Grid3X3, active: true },
-    { id: "UserManagement", label: "User Management", icon: Users, active: false },
-    { id: "PropertyManagement", label: "Property Management", icon: Building, active: false },
-    { id: "DocumentVerification", label: "Document Verification", icon: ClipboardList, active: false },
-    { id: "FinancialsPayments", label: "Financials & Payments", icon: CreditCard, active: false },
-    { id: "CampaignsPromotions", label: "Campaigns & Promotions", icon: TrendingUp, active: false },
-    { id: "ReportsAnalytics", label: "Reports & Analytics", icon: BarChart3, active: false },
-    { id: "ContentCMS", label: "Content & CMS", icon: FileText, active: false },
-    { id: "SecurityAudit", label: "Security & Audit", icon: Shield, active: false },
-    { id: "MarketAIInsights", label: "Market & AI Insights", icon: Globe, active: false },
-    { id: "SupportTickets", label: "Support & Tickets", icon: LifeBuoy, active: false },
-    { id: "SystemHealth", label: "System Health", icon: Activity, active: false }
-  ];
 
   useEffect(() => {
     const isLoggedIn = localStorage.getItem("adminLoggedIn");
@@ -200,29 +35,63 @@ export function AdminDashboard() {
     setAdminName(name || "Admin");
   }, [navigate]);
 
-  const sidebarItems = [
-      { icon: Home, label: "Dashboard", key: "Dashboard" },
-      { icon: Users, label: "User Management", key: "User Management" },
-      { icon: Building, label: "Property Management", key: "Property Management" },
-      { icon: FileText, label: "Documents Verification", key: "Documents Verification" },
-      { icon: Shield, label: "Financial & Payments", key: "Financial & Payments" },
-      { icon: TrendingUp, label: "Campaigns & Promotions", key: "Campaigns & Promotions" },
-      { icon: BarChart3, label: "Reports & Analytics", key: "Reports & Analytics" },
-      { icon: BookOpen, label: "Content & CMS", key: "Content & CMS" },
-      { icon: Globe, label: "Market & AI Insights", key: "Market & AI Insights" },
-      { icon: LifeBuoy, label: "Support & Tickets", key: "Support & Tickets" },
-      { icon: Activity, label: "System Health", key: "System Health" },
-      { icon: ShieldCheck, label: "Security & Audit", key: "Security & Audit" }
-    ];
-  
-
   const handleLogout = () => {
     localStorage.removeItem("adminLoggedIn");
     localStorage.removeItem("adminName");
     navigate("/admin");
   };
 
+  const renderActiveSection = () => {
+    console.log('Active section:', activeSection);
+    switch (activeSection) {
+      case "Dashboard":
+        return <DashboardOverview />;
+      case "PropertyManagement":
+        return <PropertyManagement />;
+      case "UserManagement":
+        return <UserManagement />;
+      case "DocumentVerification":
+        return <DocumentVerification />;
+      case "FinancialsPayments":
+        return <FinancialsPayments />;
+      case "CampaignsPromotions":
+        return <CampaignsPromotions />;
+      case "ReportsAnalytics":
+        return <ReportsAnalytics />;
+      case "ContentCMS":
+        return <ContentCMS />;
+      case "SecurityAudit":
+        return <SecurityAudit />;
+      case "MarketAIInsights":
+        return <MarketAIInsights />;
+      case "SupportTickets":
+        return <SupportTickets />;
+      case "SystemHealth":
+        return <SystemHealth />;
+      default:
+        return <DashboardOverview />;
+    }
+  };
+
   return (
+    <div className="min-h-screen bg-gray-50">
+      <Sidebar 
+        activeSection={activeSection}
+        setActiveSection={setActiveSection}
+        isSidebarCollapsed={isSidebarCollapsed}
+        setIsSidebarCollapsed={setIsSidebarCollapsed}
+      />
+
+      <div className={`min-h-screen bg-gray-50 transition-all duration-300 ${
+        isSidebarCollapsed ? 'ml-20' : 'ml-64'
+      }`} style={{ marginLeft: isSidebarCollapsed ? '80px' : '256px' }}>
+        <Header adminName={adminName} onLogout={handleLogout} />
+
+        <main className="p-8">
+          {renderActiveSection()}
+        </main>
+
+        <Footer />
     <div className="min-h-screen bg-gray-50 flex">
       {/* Collapsible Sidebar */}
       <div className={`bg-white shadow-sm border-r transition-all duration-300 ${
