@@ -43,14 +43,14 @@ export function Sidebar({ activeSection, setActiveSection, isSidebarCollapsed, s
         <div className="flex items-center gap-3">
           {!isSidebarCollapsed ? (
             <>
-              <img src="/src/assets/logo.jpg" alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover" />
+              <img src="/logo.jpg" alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover" />
               <div>
                 <h1 className="text-lg font-bold text-gray-900">New Age Land</h1>
                 <p className="text-xs text-gray-600">Admin Panel</p>
               </div>
             </>
           ) : (
-            <img src="/src/assets/logo.jpg" alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover mx-auto" />
+            <img src="/logo.jpg" alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover mx-auto" />
           )}
         </div>
       </div>
