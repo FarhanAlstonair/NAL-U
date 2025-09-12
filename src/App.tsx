@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from "react-route
 import { Header } from "./components/Header";
 import { HeroSection } from "./components/HeroSection";
 import { FeaturedProperties } from "./components/FeaturedProperties";
+import { BiddingProperties } from "./components/BiddingProperties";
 import { MarketInsights } from "./components/MarketInsights";
 import { FinancialTools } from "./components/FinancialTools";
 import { ImmersiveExperience } from "./components/ImmersiveExperience";
@@ -11,7 +12,9 @@ import { KnowledgeHub } from "./components/KnowledgeHub";
 import { TrustTransparency } from "./components/TrustTransparency";
 import { Footer } from "./components/Footer";
 import { PropertyDetail } from "./components/PropertyDetail";
+import BiddingPropertyDetail from "./pages/BiddingPropertyDetail";
 import { PropertyListing } from "./components/PropertyListing";
+import { Properties } from "./components/Properties";
 import { AgentLogin } from "./components/AgentLogin";
 import AgentDashboard from "./components/AgentDashboard";
 import { SellerLogin } from "./components/SellerLogin";
@@ -33,6 +36,7 @@ function HomePage() {
     <>
       <HeroSection />
       <FeaturedProperties />
+      <BiddingProperties />
       <MarketInsights />
       <FinancialTools />
       <ImmersiveExperience />
@@ -59,8 +63,9 @@ function AppContent() {
           <Route path="/seller/dashboard/*" element={<SellerDashboard />} />
           <Route path="/admin" element={<AdminLogin />} />
           <Route path="/admin/dashboard/*" element={<AdminDashboard />} />
-          <Route path="/properties" element={<PropertyListing />} />
+          <Route path="/properties" element={<Properties />} />
           <Route path="/property/:id" element={<PropertyDetail />} />
+          <Route path="/bidding-property/:id" element={<BiddingPropertyDetail />} />
           <Route path="/about" element={<AboutUs />} />
           <Route path="/contact" element={<ContactUs />} />
           <Route path="/list-property" element={<ListingProvider><ListingForm /></ListingProvider>} />
