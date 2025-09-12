@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
-import { Eye, EyeOff, Mail, Lock, User, Github } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 const LoginPage: React.FC = () => {
@@ -73,7 +73,7 @@ const LoginPage: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'login' | 'signup')}>
+          <Tabs value={activeTab} onValueChange={(value: string) => setActiveTab(value as 'login' | 'signup')}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login">Sign In</TabsTrigger>
               <TabsTrigger value="signup">Sign Up</TabsTrigger>
@@ -402,7 +402,7 @@ const LoginPage: React.FC = () => {
               </div>
             </div>
             
-            <div className="grid grid-cols-2 gap-4 mt-6">
+            <div className="mt-6">
               <Button
                 variant="outline"
                 onClick={() => handleSocialLogin('google')}
@@ -427,15 +427,6 @@ const LoginPage: React.FC = () => {
                   />
                 </svg>
                 Google
-              </Button>
-              
-              <Button
-                variant="outline"
-                onClick={() => handleSocialLogin('github')}
-                className="w-full"
-              >
-                <Github className="mr-2 h-4 w-4" />
-                GitHub
               </Button>
             </div>
           </div>
