@@ -6,7 +6,7 @@ export function Footer() {
   const footerSections = [
     {
       title: "Company",
-      links: ["About Us", "Careers", "Press", "Contact"],
+      links: ["About Us","Contact"],
     },
     {
       title: "Services",
