@@ -43,20 +43,20 @@ export function Sidebar({ activeSection, setActiveSection, isSidebarCollapsed, s
         <div className="flex items-center gap-3">
           {!isSidebarCollapsed ? (
             <>
-              <img src="/logo.jpg" alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover" />
+              <img src="/src/assets/logo.jpg" alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover" />
               <div>
                 <h1 className="text-lg font-bold text-gray-900">New Age Land</h1>
                 <p className="text-xs text-gray-600">Admin Panel</p>
               </div>
             </>
           ) : (
-            <img src="/logo.jpg" alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover mx-auto" />
+            <img src="/src/assets/logo.jpg" alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover mx-auto" />
           )}
         </div>
       </div>
       
       <nav className="px-2 space-y-1 pb-6 overflow-y-auto" style={{maxHeight: 'calc(100vh - 80px)', scrollbarWidth: 'none', msOverflowStyle: 'none'}}>
-        {navigationItems.map((item) => {
+        {navigationItems.map((item, index) => {
           const IconComponent = item.icon;
           const isActive = activeSection === item.id;
           const isCampaignsItem = item.id === "CampaignsPromotions";
@@ -82,7 +82,7 @@ export function Sidebar({ activeSection, setActiveSection, isSidebarCollapsed, s
               {isCampaignsItem && (
                 <button
                   onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-                  className="ml-2 w-6 h-6 bg-[#0056D2] hover:bg-[#0041A3] rounded-full flex items-center justify-center transition-colors shadow-sm"
+                  className="ml-2 w-8 h-8 bg-[#0056D2] hover:bg-[#0041A3] rounded-full flex items-center justify-center transition-colors shadow-sm"
                 >
                   {isSidebarCollapsed ? (
                     <ChevronRight className="w-4 h-4 text-white" />
