@@ -4,13 +4,17 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "../assets/logo.jpg";
 
+interface User {
+  fullName?: string;
+  email?: string;
+}
 
 export function Header() {
   const [showPremiumDropdown, setShowPremiumDropdown] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<User | null>(null);
   const location = useLocation();
 
   const handleSamePageClick = (path: string) => {
@@ -96,9 +100,11 @@ export function Header() {
                       </div>
                     </div>
                     
-                    <Button className="w-full bg-[#0056D2] hover:bg-[#0056D2]/90 text-white text-sm h-8">
-                      Join Now
-                    </Button>
+                    <Link to="/premium">
+                      <Button className="w-full bg-[#0056D2] hover:bg-[#0056D2]/90 text-white text-sm h-8">
+                        Join Now
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               )}
@@ -174,6 +180,7 @@ export function Header() {
                           Settings
                         </Link>
                         <button 
+                          type="button"
                           onClick={() => {
                             setIsLoggedIn(false);
                             setUser(null);

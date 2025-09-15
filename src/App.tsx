@@ -27,6 +27,7 @@ import { ListingForm } from "./pages/ListingForm";
 import { SinglePageListingForm } from "./pages/SinglePageListingForm";
 import { EMICalculator } from "./pages/EMICalculator";
 import LoginPage from "./pages/LoginPage";
+import { PremiumPackages } from "./pages/PremiumPackages";
 import { ListingProvider } from "./context/ListingContext";
 import { ScrollToTop } from "./components/ScrollToTop";
 import Chatbot from "./components/chatbot.jsx";
@@ -71,6 +72,7 @@ function AppContent() {
           <Route path="/list-property" element={<ListingProvider><ListingForm /></ListingProvider>} />
           <Route path="/single-page-listing" element={<SinglePageListingForm />} />
           <Route path="/emi-calculator" element={<EMICalculator />} />
+          <Route path="/premium" element={<PremiumPackages />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/" element={<HomePage />} />
         </Routes>
