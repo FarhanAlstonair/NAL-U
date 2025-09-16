@@ -30,6 +30,7 @@ import BudgetCalculator from "./pages/BudgetCalculator";
 import AreaConverter from "./pages/AreaConverter";
 import LoginPage from "./pages/LoginPage";
 import BlogDetail from "./pages/BlogDetail";
+import { PremiumPackages } from "./pages/PremiumPackages";
 import { ListingProvider } from "./context/ListingContext";
 import { ScrollToTop } from "./components/ScrollToTop";
 import Chatbot from "./components/chatbot.jsx";
@@ -77,6 +78,7 @@ function AppContent() {
           <Route path="/emi-calculator" element={<EMICalculator />} />
           <Route path="/budget-calculator" element={<BudgetCalculator />} />
           <Route path="/area-converter" element={<AreaConverter />} />
+          <Route path="/premium" element={<PremiumPackages />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/blog/:id" element={<BlogDetail />} />
           <Route path="/" element={<HomePage />} />
