@@ -153,15 +153,15 @@ export function PremiumPackages() {
                     (e.target as HTMLButtonElement).style.color = '#2563eb';
                   }}
                   onClick={() => {
-                    if (pkg.name === 'BASIC' || pkg.name === 'PRO') {
+                    if (pkg.name === 'FREE') {
+                      window.location.href = '/login';
+                    } else {
                       localStorage.setItem('selectedPlan', JSON.stringify({
                         name: pkg.name,
                         price: pkg.price,
                         originalPrice: pkg.originalPrice
                       }));
                       window.location.href = '/login';
-                    } else {
-                      alert('Free plan is already active!');
                     }
                   }}
                 >
