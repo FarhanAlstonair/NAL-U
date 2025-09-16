@@ -1,54 +1,45 @@
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
-import { FileCheck, Palette, Truck, Sparkles, Shield, ArrowRight } from "lucide-react";
+import { Gavel, Scale, ClipboardCheck, BarChart2, ArrowRight, Compare } from "lucide-react";
 
 export function NALServices() {
   const services = [
     {
-      title: "Document Verification",
-      description: "Complete legal verification of all property documents",
-      icon: FileCheck,
+      title: "Urgent Sale Value",
+      description: "Quick valuation service for sellers needing fast deals",
+      icon: Scale,
       color: "bg-[#0056D2]",
-      features: ["Title Verification", "Legal Clearance", "Compliance Check"],
-      price: "Starting ₹2,999",
+      features: ["Instant Estimate", "Market Adjusted", "Expert Review"],
+      price: "",
       popular: true,
     },
     {
-      title: "Interiors & Design",
-      description: "End-to-end interior design and execution services",
-      icon: Palette,
+      title: "Booking Management",
+      description: "Schedule property inspections and verifications effortlessly",
+      icon: ClipboardCheck,
       color: "bg-[#00BFA6]",
-      features: ["3D Design", "Modular Interiors", "Turnkey Solutions"],
-      price: "Starting ₹1,999/sq ft",
+      features: ["Slot Booking", "Digital Reports", "Reminders"],
+      price: "",
       popular: false,
     },
     {
-      title: "Movers & Packers",
-      description: "Hassle-free relocation with trusted moving partners",
-      icon: Truck,
+      title: "Bidding Service",
+      description: "Auction-style property deals for faster closures",
+      icon: Gavel,
       color: "bg-purple-600",
-      features: ["Packing & Moving", "Insurance Cover", "Safe Delivery"],
-      price: "Starting ₹3,999",
+      features: ["Live Bids", "Transparent Rules", "Seller Controls"],
+      price: "",
       popular: false,
     },
     {
-      title: "Cleaning Services",
-      description: "Professional cleaning for your new or existing property",
-      icon: Sparkles,
+      title: "Property Comparison Tool",
+      description: "Evaluate and compare properties across listings",
+      icon: BarChart2,
       color: "bg-orange-600",
-      features: ["Deep Cleaning", "Sanitization", "Maintenance"],
-      price: "Starting ₹1,499",
+      features: ["Side-by-side", "Scores & Pros/Cons", "Save & Share"],
+      price: "",
       popular: false,
-    },
-    {
-      title: "NAL Protect Insurance",
-      description: "Comprehensive insurance coverage for your property",
-      icon: Shield,
-      color: "bg-red-600",
-      features: ["Property Cover", "Legal Protection", "24/7 Support"],
-      price: "Starting ₹999/year",
-      popular: true,
     },
   ];
 
@@ -56,13 +47,13 @@ export function NALServices() {
     <section className="py-16 bg-white">
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">NAL Services</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">Property Tools & Services</h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
             Complete real estate ecosystem with trusted services for every step of your property journey
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {services.map((service, index) => (
             <Card key={index} className={`group hover:shadow-xl transition-all duration-300 relative ${
               service.popular ? 'ring-2 ring-[#00BFA6] ring-offset-2' : ''
@@ -103,34 +94,7 @@ export function NALServices() {
           ))}
         </div>
 
-        {/* Service Process */}
-        <div className="mt-16 bg-gradient-to-br from-blue-50 to-teal-50 rounded-2xl p-8">
-          <div className="text-center mb-8">
-            <h3 className="text-2xl font-bold text-gray-900 mb-4">How NAL Services Work</h3>
-            <p className="text-gray-600">Simple 4-step process to get your service completed</p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {[
-              { step: "1", title: "Book Online", description: "Choose your service and book instantly" },
-              { step: "2", title: "Expert Assignment", description: "We assign verified professionals" },
-              { step: "3", title: "Service Delivery", description: "Get quality service at your doorstep" },
-              { step: "4", title: "Quality Assurance", description: "100% satisfaction guaranteed" },
-            ].map((item, index) => (
-              <div key={index} className="text-center">
-                <div className="w-12 h-12 bg-[#0056D2] text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold text-lg">
-                  {item.step}
-                </div>
-                <h4 className="font-semibold mb-2">{item.title}</h4>
-                <p className="text-sm text-gray-600">{item.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-
-
-
+        
       </div>
     </section>
   );

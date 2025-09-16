@@ -190,6 +190,9 @@
     line-height: inherit;
   }
 
+  /* Ensure Leaflet containers render correctly */
+  .leaflet-container { height: 100%; width: 100%; }
+
   hr {
     height: 0;
     color: inherit;

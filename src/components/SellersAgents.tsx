@@ -31,14 +31,7 @@ export function SellersAgents() {
       features: ["Rent Collection", "Maintenance", "Legal Support"],
       popular: false,
     },
-    {
-      title: "eStamp & eSign",
-      description: "Digital documentation and legal compliance",
-      icon: FileCheck,
-      price: "₹1,299",
-      features: ["Digital Stamps", "Online Signatures", "Legal Compliance"],
-      popular: false,
-    },
+    
   ];
 
   return (
@@ -97,7 +90,7 @@ export function SellersAgents() {
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((service, index) => (
             <Card key={index} className={`relative group hover:shadow-xl transition-all duration-300 ${
               service.popular ? 'ring-2 ring-[#00BFA6] ring-offset-2' : ''
@@ -113,7 +106,9 @@ export function SellersAgents() {
                   <service.icon className="w-8 h-8 text-white" />
                 </div>
                 <CardTitle className="text-lg">{service.title}</CardTitle>
-                <div className="text-2xl font-bold text-[#0056D2]">{service.price}</div>
+                {service.price && (
+                  <div className="text-2xl font-bold text-[#0056D2]">{service.price}</div>
+                )}
               </CardHeader>
               
               <CardContent>

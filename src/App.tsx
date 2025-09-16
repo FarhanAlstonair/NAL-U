@@ -1,15 +1,15 @@
+import { MarketInsights } from "./components/MarketInsights";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import { Header } from "./components/Header";
 import { HeroSection } from "./components/HeroSection";
 import { FeaturedProperties } from "./components/FeaturedProperties";
 import { BiddingProperties } from "./components/BiddingProperties";
-import { MarketInsights } from "./components/MarketInsights";
 import { FinancialTools } from "./components/FinancialTools";
 import { ImmersiveExperience } from "./components/ImmersiveExperience";
 import { SellersAgents } from "./components/SellersAgents";
 import { NALServices } from "./components/NALServices";
 import { KnowledgeHub } from "./components/KnowledgeHub";
-import { TrustTransparency } from "./components/TrustTransparency";
+import { SearchByCities } from "./components/SearchByCities";
 import { Footer } from "./components/Footer";
 import { PropertyDetail } from "./components/PropertyDetail";
 import BiddingPropertyDetail from "./pages/BiddingPropertyDetail";
@@ -26,7 +26,10 @@ import { ContactUs } from "./components/ContactUs";
 import { ListingForm } from "./pages/ListingForm";
 import { SinglePageListingForm } from "./pages/SinglePageListingForm";
 import { EMICalculator } from "./pages/EMICalculator";
+import BudgetCalculator from "./pages/BudgetCalculator";
+import AreaConverter from "./pages/AreaConverter";
 import LoginPage from "./pages/LoginPage";
+import BlogDetail from "./pages/BlogDetail";
 import { ListingProvider } from "./context/ListingContext";
 import { ScrollToTop } from "./components/ScrollToTop";
 import Chatbot from "./components/chatbot.jsx";
@@ -37,13 +40,14 @@ function HomePage() {
       <HeroSection />
       <FeaturedProperties />
       <BiddingProperties />
+      <SearchByCities />
       <MarketInsights />
       <FinancialTools />
       <ImmersiveExperience />
       <SellersAgents />
       <NALServices />
       <KnowledgeHub />
-      <TrustTransparency />
+      
     </>
   );
 }
@@ -71,7 +75,10 @@ function AppContent() {
           <Route path="/list-property" element={<ListingProvider><ListingForm /></ListingProvider>} />
           <Route path="/single-page-listing" element={<SinglePageListingForm />} />
           <Route path="/emi-calculator" element={<EMICalculator />} />
+          <Route path="/budget-calculator" element={<BudgetCalculator />} />
+          <Route path="/area-converter" element={<AreaConverter />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/blog/:id" element={<BlogDetail />} />
           <Route path="/" element={<HomePage />} />
         </Routes>
       </main>

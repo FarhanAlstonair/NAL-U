@@ -1,148 +1,217 @@
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { Button } from "./ui/button";
-import { Badge } from "./ui/badge";
-import { TrendingUp, MapPin, Shield, Thermometer, Wifi, Car } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { MapContainer, TileLayer, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import 'leaflet.heat';
+
+type HeatmapType = "demand" | "price" | "rentalYield" | "urgentSale";
+type IntensityType = "low" | "medium" | "high";
+
+const intensityWeight: Record<IntensityType, number> = {
+  low: 0.3,
+  medium: 0.6,
+  high: 1.0
+};
+
+interface HeatmapPoint {
+  lat: number;
+  lng: number;
+  intensity: IntensityType;
+}
+
+const heatmapData: Record<HeatmapType, HeatmapPoint[]> = {
+  demand: [
+    { lat: 19.076, lng: 72.8777, intensity: "high" },
+    { lat: 28.7041, lng: 77.1025, intensity: "medium" },
+    { lat: 12.9716, lng: 77.5946, intensity: "low" }
+  ],
+  price: [
+    { lat: 19.076, lng: 72.8777, intensity: "medium" },
+    { lat: 28.7041, lng: 77.1025, intensity: "high" },
+    { lat: 12.9716, lng: 77.5946, intensity: "low" }
+  ],
+  rentalYield: [
+    { lat: 19.076, lng: 72.8777, intensity: "low" },
+    { lat: 28.7041, lng: 77.1025, intensity: "medium" },
+    { lat: 12.9716, lng: 77.5946, intensity: "high" }
+  ],
+  urgentSale: [
+    { lat: 19.076, lng: 72.8777, intensity: "high" },
+    { lat: 28.7041, lng: 77.1025, intensity: "low" },
+    { lat: 12.9716, lng: 77.5946, intensity: "medium" }
+  ]
+};
+
+const HeatmapLayer = ({ points }: { points: HeatmapPoint[] }) => {
+  const map = useMap();
+  const layerRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!map) return;
+
+    const addLayerSafely = () => {
+      // Ensure the map has a valid size; otherwise leaflet.heat can crash
+      const size = map.getSize();
+      if (!size || size.y === 0 || size.x === 0) {
+        return false;
+      }
+
+      // Ensure heatLayer plugin is available
+      if (!(L as any).heatLayer) {
+        console.warn("leaflet.heat plugin not available yet");
+        return false;
+      }
+
+      const heatPoints = points.map(p => [p.lat, p.lng, intensityWeight[p.intensity]]);
+      if (layerRef.current) {
+        map.removeLayer(layerRef.current);
+        layerRef.current = null;
+      }
+      try {
+        layerRef.current = (L as any).heatLayer(heatPoints, { radius: 28, blur: 18, maxZoom: 17 });
+        layerRef.current.addTo(map);
+      } catch (e) {
+        console.error("Failed to create heat layer", e);
+        return false;
+      }
+      return true;
+    };
+
+    // Try immediately, otherwise wait for map to be ready and sized
+    if (!addLayerSafely()) {
+      // Invalidate size on next frame to ensure container dimensions are applied
+      requestAnimationFrame(() => {
+        map.invalidateSize(false);
+        // Try again after resize/ready
+        const tryAgain = () => addLayerSafely();
+        map.once('resize', tryAgain);
+        map.whenReady(tryAgain);
+        // Also schedule a delayed retry as a fallback
+        setTimeout(() => {
+          map.invalidateSize(false);
+          tryAgain();
+        }, 150);
+      });
+    }
+
+    return () => {
+      if (layerRef.current) {
+        map.removeLayer(layerRef.current);
+        layerRef.current = null;
+      }
+    };
+  }, [map, points]);
+
+  return null;
+};
 
 export function MarketInsights() {
-  const navigate = useNavigate();
-  const insights = [
-    {
-      title: "Property Valuation Tool",
-      description: "Get instant property valuations powered by AI",
-      icon: TrendingUp,
-      color: "bg-[#0056D2]",
-    },
-    {
-      title: "Locality Insights",
-      description: "Comprehensive area analysis with CFI scoring",
-      icon: MapPin,
-      color: "bg-[#00BFA6]",
-    },
-    {
-      title: "Climate Risk Assessment",
-      description: "Environmental risk factors and safety ratings",
-      icon: Thermometer,
-      color: "bg-orange-600",
-    },
-  ];
+  const [selectedHeatmap, setSelectedHeatmap] = useState<HeatmapType>("demand");
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [containerReady, setContainerReady] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
 
-  const localityFeatures = [
-    { icon: Wifi, label: "Connectivity", score: "9.2" },
-    { icon: Shield, label: "Safety", score: "8.7" },
-    { icon: Car, label: "Transport", score: "8.9" },
-    { icon: TrendingUp, label: "Growth", score: "9.1" },
-  ];
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const check = () => {
+      const { clientWidth, clientHeight } = el;
+      if (clientWidth > 0 && clientHeight > 0) {
+        setContainerReady(true);
+      }
+    };
+    check();
+    const ro = new ResizeObserver(() => check());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   return (
     <section className="py-16 bg-white">
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Market Insights</h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            Make informed decisions with our comprehensive market analysis and data-driven insights
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Heatmap</h2>
+          <p className="text-gray-600 max-w-3xl mx-auto">
+            Heatmap Integration — a colored overlay on the map that shows intensity of activity.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Interactive Price Heatmap */}
-          <div className="relative">
-            <Card className="h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <MapPin className="w-5 h-5 mr-2 text-[#0056D2]" />
-                  Price Heatmap - India
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="relative bg-gradient-to-br from-blue-50 to-teal-50 rounded-lg overflow-hidden h-80">
-                  {/* Interactive India Map */}
-                  <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15076784.85628842!2d73.7250245!3d20.750301699999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30635ff06b92b791%3A0xd78c4fa1854213a6!2sIndia!5e0!3m2!1sen!2sin!4v1640000000000!5m2!1sen!2sin"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0, position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  ></iframe>
-                  
-                  {/* Map Controls Overlay */}
-                  <div className="absolute top-4 left-4 bg-white rounded-lg p-2 shadow-lg">
-                    <div className="text-xs font-semibold text-gray-700">Interactive Map</div>
-                    <div className="text-xs text-gray-500">Zoom & Pan Available</div>
-                  </div>
-                  
-                  {/* Property Stats */}
-                  <div className="absolute bottom-4 right-4">
-                    <div className="bg-white rounded-lg p-3 shadow-lg">
-                      <div className="text-xs font-semibold mb-2">Total Properties</div>
-                      <div className="text-lg font-bold text-[#0056D2]">45+</div>
-                      <div className="text-xs text-gray-500">Across India</div>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+          <div ref={containerRef} className="relative min-h-[500px] h-[500px] w-full rounded-xl overflow-hidden border border-gray-200 bg-gray-100 shadow-sm">
+            {containerReady && (
+            <MapContainer
+              center={[20.5937, 78.9629]}
+              zoom={5}
+              scrollWheelZoom={false}
+              style={{ height: "100%", width: "100%" }}
+              className="!h-full !w-full"
+              whenReady={() => {
+                const mapInstance = (document.querySelector('.leaflet-container') as any)?._leaflet_map as L.Map | undefined;
+                if (!mapInstance) return;
+                mapInstance.invalidateSize(false);
+                setTimeout(() => mapInstance.invalidateSize(false), 50);
+                window.requestAnimationFrame(() => mapInstance.invalidateSize(false));
+                setTimeout(() => setMapReady(true), 120);
+              }}
+            >
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              {mapReady && <HeatmapLayer points={heatmapData[selectedHeatmap]} />}
+            </MapContainer>
+            )}
+            {!containerReady && (
+              <div className="absolute inset-0 flex items-center justify-center text-gray-500">Loading map…</div>
+            )}
           </div>
 
-          {/* Insights Cards */}
-          <div className="space-y-6">
-            {insights.map((insight, index) => (
-              <Card key={index} className="group hover:shadow-lg transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-start space-x-4">
-                    <div className={`${insight.color} p-3 rounded-lg`}>
-                      <insight.icon className="w-6 h-6 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-lg text-gray-900 mb-2">
-                        {insight.title}
-                      </h3>
-                      <p className="text-gray-600 mb-4">{insight.description}</p>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => {
-                          if (insight.title === "Property Valuation Tool") {
-                            navigate('/emi-calculator?tab=valuation');
-                          }
-                        }}
-                      >
-                        Try Now
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+          <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
+            <h3 className="text-2xl font-semibold mb-1">Heatmap Integration</h3>
+            <p className="text-gray-700 mb-6">Heatmap = a colored overlay on the map that shows intensity of activity.</p>
 
-            {/* Locality Features */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Locality Analysis - Bandra West</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 gap-4">
-                  {localityFeatures.map((feature, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div className="flex items-center space-x-2">
-                        <feature.icon className="w-4 h-4 text-gray-600" />
-                        <span className="text-sm font-medium">{feature.label}</span>
-                      </div>
-                      <Badge variant="secondary" className="bg-[#00BFA6] text-white">
-                        {feature.score}
-                      </Badge>
-                    </div>
-                  ))}
+            <div className="mb-6 grid grid-cols-1 gap-3">
+              <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
+              <select
+                value={selectedHeatmap}
+                onChange={(e) => setSelectedHeatmap(e.target.value as HeatmapType)}
+                className="w-full p-2 border rounded"
+              >
+                <option value="demand">Demand Heatmap</option>
+                <option value="price">Price Heatmap</option>
+                <option value="rentalYield">Rental Yield Heatmap</option>
+                <option value="urgentSale">Urgent Sale / Distress Heatmap</option>
+              </select>
+            </div>
+
+            <div>
+              <h4 className="text-lg font-semibold mb-3">Types of Heatmaps in NAL</h4>
+              <div className="space-y-3">
+                <div className="flex items-start gap-3">
+                  <span className="inline-block h-3 w-3 rounded-full bg-red-500 mt-2" />
+                  <p className="text-gray-700"><span className="font-semibold">Demand Heatmap →</span> Areas with highest buyer interest (searches, inquiries, shortlists).</p>
                 </div>
-                <div className="mt-4 flex space-x-2">
-                  <Badge className="bg-green-100 text-green-800">Low Climate Risk</Badge>
-                  <Badge className="bg-blue-100 text-blue-800">High Connectivity</Badge>
-                  <Badge className="bg-purple-100 text-purple-800">Premium Location</Badge>
+                <div className="flex items-start gap-3">
+                  <span className="inline-block h-3 w-3 rounded-full bg-rose-700 mt-2" />
+                  <p className="text-gray-700"><span className="font-semibold">Price Heatmap →</span> Average price per sq.ft color-coded (green = affordable, red = expensive).</p>
                 </div>
-              </CardContent>
-            </Card>
+                <div className="flex items-start gap-3">
+                  <span className="inline-block h-3 w-3 rounded-full bg-orange-500 mt-2" />
+                  <p className="text-gray-700"><span className="font-semibold">Rental Yield Heatmap →</span> Investment hotspots with strong ROI.</p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="inline-block h-3 w-3 rounded-full bg-yellow-600 mt-2" />
+                  <p className="text-gray-700"><span className="font-semibold">Urgent Sale / Distress Heatmap →</span> Locations with many urgent sales.</p>
+                </div>
+              </div>
+
+              <h4 className="text-lg font-semibold mt-6 mb-3">Color Logic</h4>
+              <div className="flex flex-wrap gap-3">
+                <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm"><span className="h-2.5 w-2.5 rounded-full bg-green-500" /> Low → Green/Yellow</span>
+                <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm"><span className="h-2.5 w-2.5 rounded-full bg-orange-500" /> Medium → Orange</span>
+                <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm"><span className="h-2.5 w-2.5 rounded-full bg-red-500" /> High → Red</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

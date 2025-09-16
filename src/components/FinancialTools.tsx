@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
-import { Calculator, CheckCircle, CreditCard, ArrowRight } from "lucide-react";
+import { Calculator, CheckCircle, Ruler, Wallet, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EMICalculatorModal } from "./EMICalculatorModal";
@@ -10,29 +10,37 @@ export function FinancialTools() {
   const navigate = useNavigate();
   const tools = [
     {
+      title: "Budget Calculator",
+      description: "Check your affordability range for buying home",
+      icon: Wallet,
+      color: "bg-purple-600",
+      features: ["Max EMI", "Max Loan", "Property Budget"],
+      cta: "Check Budget",
+    },
+    {
       title: "EMI Calculator",
-      description: "Calculate your monthly EMI with our advanced calculator",
+      description: "Calculate your home loan EMI",
       icon: Calculator,
       color: "bg-[#0056D2]",
-      features: ["Interest Rate Comparison", "Tax Benefits", "Prepayment Options"],
+      features: ["EMI", "Total Interest", "Breakdown"],
       cta: "Calculate EMI",
     },
     {
-      title: "Loan Eligibility Check",
-      description: "Check your loan eligibility instantly",
+      title: "Loan Eligibility",
+      description: "See what you can borrow for your home",
       icon: CheckCircle,
       color: "bg-[#00BFA6]",
-      features: ["Instant Approval", "Best Rates", "Multiple Banks"],
-      cta: "Apply Now",
+      features: ["Eligible Amount", "Max EMI", "DTI"],
+      cta: "Check Eligibility",
       highlight: true,
     },
     {
-      title: "Pay Rent with Credit Card",
-      description: "Pay your rent with credit card and earn rewards",
-      icon: CreditCard,
-      color: "bg-purple-600",
-      features: ["Earn Rewards", "Easy Payment", "Instant Transfer"],
-      cta: "Pay Rent",
+      title: "Area Converter",
+      description: "Convert one area into any other easily",
+      icon: Ruler,
+      color: "bg-orange-500",
+      features: ["Sqft", "Sqm", "Acre/Ha"],
+      cta: "Convert Area",
     },
   ];
 
@@ -46,7 +54,7 @@ export function FinancialTools() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {tools.map((tool, index) => (
             <Card 
               key={index} 
@@ -81,10 +89,14 @@ export function FinancialTools() {
                 
                 <Button 
                   onClick={() => {
-                    if (tool.title === "EMI Calculator") {
+                    if (tool.title === "Budget Calculator") {
+                      navigate('/budget-calculator');
+                    } else if (tool.title === "EMI Calculator") {
                       navigate('/emi-calculator');
-                    } else if (tool.title === "Loan Eligibility Check") {
+                    } else if (tool.title === "Loan Eligibility") {
                       navigate('/emi-calculator?tab=loan-eligibility');
+                    } else if (tool.title === "Area Converter") {
+                      navigate('/area-converter');
                     }
                   }}
                   className={`w-full group ${
