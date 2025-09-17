@@ -1,8 +1,20 @@
 import { Button } from "./ui/button";
 import { Separator } from "./ui/separator";
 import { Facebook, Twitter, Instagram, Linkedin, Youtube, Mail, Phone, MapPin } from "lucide-react";
+import logoImage from "../assets/logo.jpg";
+import { useNavigate } from "react-router-dom";
 
 export function Footer() {
+  const navigate = useNavigate();
+
+  const handleLinkClick = (link: string) => {
+    if (link === "About Us") {
+      navigate("/about");
+    } else if (link === "Contact") {
+      navigate("/contact");
+    }
+  };
+
   const footerSections = [
     {
       title: "Company",
@@ -46,7 +58,11 @@ export function Footer() {
                   <li key={linkIndex}>
                     <a
                       href="#"
-                      className="text-gray-400 hover:text-white transition-colors text-xs"
+                      className="text-gray-400 hover:text-white transition-colors text-xs cursor-pointer"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleLinkClick(link);
+                      }}
                     >
                       {link}
                     </a>
@@ -99,8 +115,8 @@ export function Footer() {
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="flex items-center space-x-3 mb-2 md:mb-0">
               <div className="flex items-center">
-                <div className="w-6 h-6 bg-[#0056D2] rounded flex items-center justify-center mr-2">
-                  <span className="text-white font-bold text-xs">N</span>
+                <div className="w-6 h-6 rounded flex items-center justify-center mr-2">
+                  <img src={logoImage} alt="NAL Logo" className="w-6 h-6 rounded object-cover" />
                 </div>
                 <span className="font-bold text-sm">NAL India</span>
               </div>
