@@ -1,130 +1,24 @@
-import { useEffect, useRef, useState } from "react";
-import { MapContainer, TileLayer, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import 'leaflet.heat';
+import { useState } from "react";
+import { MapContainer, TileLayer, CircleMarker, Tooltip } from 'react-leaflet';
 
 type HeatmapType = "demand" | "price" | "rentalYield" | "urgentSale";
-type IntensityType = "low" | "medium" | "high";
+type Level = "high" | "medium" | "low";
 
-const intensityWeight: Record<IntensityType, number> = {
-  low: 0.3,
-  medium: 0.6,
-  high: 1.0
-};
+const cityLatLng = [
+  { name: "Mumbai", lat: 19.0760, lng: 72.8777, demand: "high", price: "high", rentalYield: "low", urgentSale: "high" },
+  { name: "Delhi", lat: 28.6139, lng: 77.2090, demand: "high", price: "high", rentalYield: "medium", urgentSale: "low" },
+  { name: "Bangalore", lat: 12.9716, lng: 77.5946, demand: "medium", price: "low", rentalYield: "high", urgentSale: "medium" },
+  { name: "Chennai", lat: 13.0827, lng: 80.2707, demand: "low", price: "medium", rentalYield: "medium", urgentSale: "low" },
+  { name: "Pune", lat: 18.5204, lng: 73.8567, demand: "medium", price: "medium", rentalYield: "high", urgentSale: "medium" },
+  { name: "Kolkata", lat: 22.5726, lng: 88.3639, demand: "low", price: "low", rentalYield: "medium", urgentSale: "high" },
+] as const;
 
-interface HeatmapPoint {
-  lat: number;
-  lng: number;
-  intensity: IntensityType;
-}
-
-const heatmapData: Record<HeatmapType, HeatmapPoint[]> = {
-  demand: [
-    { lat: 19.076, lng: 72.8777, intensity: "high" },
-    { lat: 28.7041, lng: 77.1025, intensity: "medium" },
-    { lat: 12.9716, lng: 77.5946, intensity: "low" }
-  ],
-  price: [
-    { lat: 19.076, lng: 72.8777, intensity: "medium" },
-    { lat: 28.7041, lng: 77.1025, intensity: "high" },
-    { lat: 12.9716, lng: 77.5946, intensity: "low" }
-  ],
-  rentalYield: [
-    { lat: 19.076, lng: 72.8777, intensity: "low" },
-    { lat: 28.7041, lng: 77.1025, intensity: "medium" },
-    { lat: 12.9716, lng: 77.5946, intensity: "high" }
-  ],
-  urgentSale: [
-    { lat: 19.076, lng: 72.8777, intensity: "high" },
-    { lat: 28.7041, lng: 77.1025, intensity: "low" },
-    { lat: 12.9716, lng: 77.5946, intensity: "medium" }
-  ]
-};
-
-const HeatmapLayer = ({ points }: { points: HeatmapPoint[] }) => {
-  const map = useMap();
-  const layerRef = useRef<any>(null);
-
-  useEffect(() => {
-    if (!map) return;
-
-    const addLayerSafely = () => {
-      // Ensure the map has a valid size; otherwise leaflet.heat can crash
-      const size = map.getSize();
-      if (!size || size.y === 0 || size.x === 0) {
-        return false;
-      }
-
-      // Ensure heatLayer plugin is available
-      if (!(L as any).heatLayer) {
-        console.warn("leaflet.heat plugin not available yet");
-        return false;
-      }
-
-      const heatPoints = points.map(p => [p.lat, p.lng, intensityWeight[p.intensity]]);
-      if (layerRef.current) {
-        map.removeLayer(layerRef.current);
-        layerRef.current = null;
-      }
-      try {
-        layerRef.current = (L as any).heatLayer(heatPoints, { radius: 28, blur: 18, maxZoom: 17 });
-        layerRef.current.addTo(map);
-      } catch (e) {
-        console.error("Failed to create heat layer", e);
-        return false;
-      }
-      return true;
-    };
-
-    // Try immediately, otherwise wait for map to be ready and sized
-    if (!addLayerSafely()) {
-      // Invalidate size on next frame to ensure container dimensions are applied
-      requestAnimationFrame(() => {
-        map.invalidateSize(false);
-        // Try again after resize/ready
-        const tryAgain = () => addLayerSafely();
-        map.once('resize', tryAgain);
-        map.whenReady(tryAgain);
-        // Also schedule a delayed retry as a fallback
-        setTimeout(() => {
-          map.invalidateSize(false);
-          tryAgain();
-        }, 150);
-      });
-    }
-
-    return () => {
-      if (layerRef.current) {
-        map.removeLayer(layerRef.current);
-        layerRef.current = null;
-      }
-    };
-  }, [map, points]);
-
-  return null;
-};
+const color = (lvl: Level) =>
+  lvl === "high" ? "#ef4444" : lvl === "medium" ? "#f97316" : "#22c55e";
+const radius = (lvl: Level) => (lvl === "high" ? 14 : lvl === "medium" ? 9 : 6);
 
 export function MarketInsights() {
   const [selectedHeatmap, setSelectedHeatmap] = useState<HeatmapType>("demand");
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [containerReady, setContainerReady] = useState(false);
-  const [mapReady, setMapReady] = useState(false);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const check = () => {
-      const { clientWidth, clientHeight } = el;
-      if (clientWidth > 0 && clientHeight > 0) {
-        setContainerReady(true);
-      }
-    };
-    check();
-    const ro = new ResizeObserver(() => check());
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   return (
     <section className="py-16 bg-white">
@@ -137,33 +31,35 @@ export function MarketInsights() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-          <div ref={containerRef} className="relative min-h-[500px] h-[500px] w-full rounded-xl overflow-hidden border border-gray-200 bg-gray-100 shadow-sm">
-            {containerReady && (
+          <div className="w-full rounded-xl overflow-hidden border border-gray-300">
             <MapContainer
-              center={[20.5937, 78.9629]}
+              center={[21.0, 78.0]}
               zoom={5}
-              scrollWheelZoom={false}
-              style={{ height: "100%", width: "100%" }}
-              className="!h-full !w-full"
-              whenReady={() => {
-                const mapInstance = (document.querySelector('.leaflet-container') as any)?._leaflet_map as L.Map | undefined;
-                if (!mapInstance) return;
-                mapInstance.invalidateSize(false);
-                setTimeout(() => mapInstance.invalidateSize(false), 50);
-                window.requestAnimationFrame(() => mapInstance.invalidateSize(false));
-                setTimeout(() => setMapReady(true), 120);
-              }}
+              style={{ height: 500, width: "100%" }}
             >
               <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                attribution='&copy; OpenStreetMap contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
-              {mapReady && <HeatmapLayer points={heatmapData[selectedHeatmap]} />}
+              {cityLatLng.map((c) => {
+                const lvl = c[selectedHeatmap] as Level;
+                return (
+                  <CircleMarker
+                    key={c.name}
+                    center={[c.lat, c.lng]}
+                    radius={radius(lvl)}
+                    pathOptions={{ color: color(lvl), fillColor: color(lvl), fillOpacity: 0.8 }}
+                  >
+                    <Tooltip>
+                      <div style={{ fontWeight: 600 }}>{c.name}</div>
+                      <div style={{ textTransform: "capitalize" }}>
+                        {lvl} {selectedHeatmap}
+                      </div>
+                    </Tooltip>
+                  </CircleMarker>
+                );
+              })}
             </MapContainer>
-            )}
-            {!containerReady && (
-              <div className="absolute inset-0 flex items-center justify-center text-gray-500">Loading map…</div>
-            )}
           </div>
 
           <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
@@ -205,11 +101,29 @@ export function MarketInsights() {
                 </div>
               </div>
 
-              <h4 className="text-lg font-semibold mt-6 mb-3">Color Logic</h4>
-              <div className="flex flex-wrap gap-3">
-                <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm"><span className="h-2.5 w-2.5 rounded-full bg-green-500" /> Low → Green/Yellow</span>
-                <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm"><span className="h-2.5 w-2.5 rounded-full bg-orange-500" /> Medium → Orange</span>
-                <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm"><span className="h-2.5 w-2.5 rounded-full bg-red-500" /> High → Red</span>
+              <h4 className="text-lg font-semibold mt-6 mb-3">Intensity Legend</h4>
+              <div className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <div className="w-4 h-4 rounded-full bg-red-500"></div>
+                  <span className="text-sm font-medium">High Intensity</span>
+                  <span className="text-xs text-gray-500">- Large circles, red color</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-3 h-3 rounded-full bg-orange-500"></div>
+                  <span className="text-sm font-medium">Medium Intensity</span>
+                  <span className="text-xs text-gray-500">- Medium circles, orange color</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                  <span className="text-sm font-medium">Low Intensity</span>
+                  <span className="text-xs text-gray-500">- Small circles, green color</span>
+                </div>
+              </div>
+              
+              <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                <p className="text-xs text-blue-700">
+                  💡 <strong>Tip:</strong> Click on any circle to see detailed information about that location's {selectedHeatmap.replace(/([A-Z])/g, ' $1').toLowerCase()} data.
+                </p>
               </div>
             </div>
           </div>
