@@ -1,4 +1,4 @@
-import { Building, Users, BarChart3, ChevronDown, ChevronRight } from "lucide-react";
+import { Building, Users, BarChart3, ChevronDown, ChevronRight, ChevronLeft, Home, FileText, TrendingUp, DollarSign, Settings } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { cn } from "../../lib/utils";
 import { useState } from "react";
@@ -12,7 +12,7 @@ type NavigationItem = {
 };
 
   const navigation: NavigationItem[] = [
-    { name: "Dashboard", href: "/", icon: BarChart3 },
+    { name: "Dashboard", href: "/", icon: Home },
     {
       name: "My Properties",
       icon: Building,
@@ -34,23 +34,27 @@ type NavigationItem = {
   { name: "Auction / Bidding", href: "/auction-bidding", icon: BarChart3 },
   {
     name: "Marketing Tools",
-    icon: BarChart3,
+    icon: TrendingUp,
     children: [
-      { name: "Ad Campaigns", href: "/campaigns", icon: BarChart3 },
-      { name: "Promote Properties", href: "/promote", icon: BarChart3 },
+      { name: "Ad Campaigns", href: "/campaigns", icon: TrendingUp },
+      { name: "Promote Properties", href: "/promote", icon: TrendingUp },
     ],
   },
   { name: "Analytics & Market Insights", href: "/analytics", icon: BarChart3 },
   { name: "Valuation Tools", href: "/valuation", icon: Building },
-  { name: "Financials & Transactions", href: "/financials", icon: BarChart3 },
-  { name: "documents", href: "/documents", icon: BarChart3 },
-  { name: "settings", href: "/settings", icon: BarChart3 },
+  { name: "Financials & Transactions", href: "/financials", icon: DollarSign },
+  { name: "Documents", href: "/documents", icon: FileText },
+  { name: "Settings", href: "/settings", icon: Settings },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+  isCollapsed: boolean;
+  setIsCollapsed: (collapsed: boolean) => void;
+}
+
+export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
   const [location] = useLocation();
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["My Properties", "Booking & Scheduling", "Marketing Tools"]));
-  const [isCollapsed, setIsCollapsed] = useState(false);
 
   const toggleSection = (sectionName: string) => {
     const newExpanded = new Set(expandedSections);
@@ -73,12 +77,14 @@ export function Sidebar() {
             onClick={() => toggleSection(item.name)}
             data-testid={`nav-section-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
             className={cn(
-              "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left",
-              "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              "w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors text-left",
+              "text-gray-700 hover:bg-gray-100 hover:text-[#0056D2]"
             )}
           >
-            <Icon className="w-4 h-4" />
-            {!isCollapsed && item.name}
+            <Icon className={`w-5 h-5 ${isCollapsed ? 'mx-auto' : 'mr-3'}`} />
+            {!isCollapsed && (
+              <span className="whitespace-nowrap">{item.name}</span>
+            )}
             {!isCollapsed && (isExpanded ? (
               <ChevronDown className="w-4 h-4 ml-auto" />
             ) : (
@@ -86,7 +92,7 @@ export function Sidebar() {
             ))}
           </button>
           {!isCollapsed && isExpanded && (
-            <ul className="mt-2 space-y-1 ml-4">
+            <ul className="mt-2 space-y-1 ml-6">
               {item.children.map((child) => {
                 const isActive = location === child.href;
                 const ChildIcon = child.icon;
@@ -97,14 +103,17 @@ export function Sidebar() {
                       href={child.href!}
                       data-testid={`nav-link-${child.name.toLowerCase().replace(/\s+/g, '-')}`}
                       className={cn(
-                        "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors",
+                        "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors relative",
                         isActive
-                          ? "bg-primary text-primary-foreground"
-                          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                          ? "bg-[#0056D2] text-white shadow-sm"
+                          : "text-gray-700 hover:bg-gray-100 hover:text-[#0056D2]"
                       )}
                     >
-                      <ChildIcon className="w-3.5 h-3.5" />
+                      <ChildIcon className="w-4 h-4 mr-2" />
                       {!isCollapsed && child.name}
+                      {isActive && !isCollapsed && (
+                        <div className="absolute right-0 top-0 bottom-0 w-1 bg-[#00BFA6] rounded-l"></div>
+                      )}
                     </Link>
                   </li>
                 );
@@ -123,44 +132,68 @@ export function Sidebar() {
           href={item.href!}
           data-testid={`nav-link-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
           className={cn(
-            "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+            "flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors relative",
             isActive
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              ? "bg-[#0056D2] text-white shadow-sm"
+              : "text-gray-700 hover:bg-gray-100 hover:text-[#0056D2]"
           )}
         >
-          <Icon className="w-4 h-4" />
-          {!isCollapsed && item.name}
+          <Icon className={`w-5 h-5 ${isCollapsed ? 'mx-auto' : 'mr-3'}`} />
+          {!isCollapsed && (
+            <span className="whitespace-nowrap">{item.name}</span>
+          )}
+          {isActive && !isCollapsed && (
+            <div className="absolute right-0 top-0 bottom-0 w-1 bg-[#00BFA6] rounded-l"></div>
+          )}
         </Link>
       </li>
     );
   };
 
   return (
-<aside className={`${isCollapsed ? "w-16" : "w-64"} min-h-screen sticky top-0 z-10 bg-card border-r border-border shadow-sm transition-[width] flex-shrink-0`}>
-      <div className="p-4 overflow-hidden">
+<aside className={`bg-white shadow-sm border-r fixed left-0 top-0 h-screen overflow-y-auto z-[60] transition-all duration-300 ${
+      isCollapsed ? 'w-20' : 'w-64'
+    }`}>
+      <div className="p-4">
         <div className="flex items-center gap-3">
-          {!isCollapsed && (
+          {!isCollapsed ? (
             <>
-              <img src={nalLogo} alt="NAL" className="w-8 h-8 rounded object-cover" />
-              <h1 className="text-xl font-semibold text-foreground whitespace-nowrap overflow-hidden text-ellipsis">NAL</h1>
+              <img src={nalLogo} alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover" />
+              <div>
+                <h1 className="text-lg font-bold text-gray-900">New Age Land</h1>
+                <p className="text-xs text-gray-600">Seller Panel</p>
+              </div>
             </>
+          ) : (
+            <img src={nalLogo} alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover mx-auto" />
           )}
-          <div className="ml-auto" />
-          <button
-            aria-label="Toggle sidebar"
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="px-2 py-1 rounded-md hover:bg-accent text-foreground"
-            title={isCollapsed ? ">>" : "<<"}
-          >
-            {isCollapsed ? "»»" : "««"}
-          </button>
         </div>
       </div>
       
-      <nav className="px-3 pb-6">
-        <ul className="space-y-2">
-          {navigation.map(renderNavigationItem)}
+      <nav className="px-2 space-y-1 pb-6 overflow-y-auto" style={{maxHeight: 'calc(100vh - 80px)', scrollbarWidth: 'none', msOverflowStyle: 'none'}}>
+        <ul className="space-y-1">
+          {navigation.map((item, index) => {
+            const isMarketingItem = item.name === "Marketing Tools";
+            return (
+              <li key={item.name} className={isMarketingItem ? "flex items-center" : ""}>
+                <div className={isMarketingItem ? "flex-1" : "w-full"}>
+                  {renderNavigationItem(item)}
+                </div>
+                {isMarketingItem && (
+                  <button
+                    onClick={() => setIsCollapsed(!isCollapsed)}
+                    className="ml-2 w-8 h-8 bg-[#0056D2] hover:bg-[#0041A3] rounded-full flex items-center justify-center transition-colors shadow-sm"
+                  >
+                    {isCollapsed ? (
+                      <ChevronRight className="w-4 h-4 text-white" />
+                    ) : (
+                      <ChevronLeft className="w-4 h-4 text-white" />
+                    )}
+                  </button>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </aside>
