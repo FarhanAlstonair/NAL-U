@@ -12,7 +12,11 @@ export function PremiumPackages() {
         "View 5 Properties",
         "Basic Search",
         "Email Support",
-        "Standard Listings"
+        "Standard Listings",
+        "Basic Property Details",
+        "Save Favorites (Up to 5)",
+        "Property Photos Gallery"
+
       ],
       recommended: false,
       buttonText: "Join Now",
@@ -29,7 +33,9 @@ export function PremiumPackages() {
         "Priority Support",
         "Advanced Filters",
         "Property Alerts",
-        "Market Insights"
+        "Market Insights",
+        "Verified Owner Details",
+        "Price History & Trends"
       ],
       recommended: true,
       buttonText: "Join Now",
@@ -59,14 +65,18 @@ export function PremiumPackages() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <div className="bg-gray-800 text-white py-16">
+      <div style={{
+        background: 'linear-gradient(to right, #2563eb, #14b8a6)',
+        color: 'white',
+        padding: '4rem 0'
+      }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
             <Crown className="w-8 h-8 text-yellow-400" />
-            <h1 className="text-4xl font-bold text-white">NAL Premium</h1>
+            <h1 style={{ fontSize: '2.25rem', fontWeight: 'bold', color: 'white' }}>NAL Premium</h1>
           </div>
-          <p className="text-xl mb-2 text-white font-semibold">Pay Zero Commission | Save Time & Money</p>
-          <p className="text-white text-lg">Get access to premium properties and exclusive features</p>
+          <p style={{ fontSize: '1.25rem', marginBottom: '0.5rem', color: 'white', fontWeight: '600' }}>Pay Zero Commission | Save Time & Money</p>
+          <p style={{ color: 'white', fontSize: '1.125rem' }}>Get access to premium properties and exclusive features</p>
         </div>
       </div>
 
@@ -75,31 +85,31 @@ export function PremiumPackages() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold mb-3 text-gray-800">🎉 Welcome to NAL Premium Access!</h2>
           <p className="text-xl mb-6 text-gray-600">Unlock exclusive property deals and premium features</p>
-          <div className="bg-red-500 text-white px-6 py-3 rounded-full inline-block animate-pulse font-bold">
+          <div className="bg-blue-500 text-white px-6 py-3 rounded-full inline-block animate-pulse font-bold">
             ⏰ Hurry Up! Limited Time Offer - 50% OFF Ends Soon!
           </div>
         </div>
       </div>
 
       {/* Packages Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid md:grid-cols-3 gap-8">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid md:grid-cols-3 gap-6">
           {packages.map((pkg, index) => (
             <div
               key={index}
-              className={`relative bg-white rounded-lg shadow-lg p-6 flex flex-col h-full ${
+              className={`relative bg-white rounded-lg shadow-lg p-4 flex flex-col h-full ${
                 pkg.recommended ? 'ring-2 ring-blue-500 transform scale-105' : ''
               }`}
             >
               {pkg.recommended && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <span className="bg-red-500 text-white px-4 py-1 rounded-full text-sm font-medium">
+                  <span className="bg-blue-500 text-white px-4 py-1 rounded-full text-sm font-medium">
                     RECOMMENDED
                   </span>
                 </div>
               )}
               
-              <div className="text-center mb-6">
+              <div className="text-center mb-4">
                 <div className={`inline-block px-3 py-1 rounded text-sm font-medium mb-4 ${
                   pkg.name === 'FREE' ? 'bg-gray-100 text-gray-800' :
                   pkg.name === 'BASIC' ? 'bg-blue-100 text-blue-800' :
@@ -120,7 +130,7 @@ export function PremiumPackages() {
                 )}
               </div>
 
-              <ul className="space-y-3 mb-8 flex-grow">
+              <ul className="space-y-2 mb-6 flex-grow">
                 {pkg.features.map((feature, featureIndex) => (
                   <li key={featureIndex} className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
@@ -129,14 +139,14 @@ export function PremiumPackages() {
                 ))}
               </ul>
 
-              <div className="mt-auto pt-4">
+              <div className="mt-auto pt-3">
                 <button
                   type="button"
                   style={{
                     width: '100%',
                     fontWeight: 'bold',
-                    fontSize: '18px',
-                    padding: '12px 24px',
+                    fontSize: '16px',
+                    padding: '10px 20px',
                     border: '2px solid #2563eb',
                     color: '#2563eb',
                     backgroundColor: 'white',
