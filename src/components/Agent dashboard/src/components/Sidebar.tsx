@@ -1,13 +1,27 @@
 import React, { useState } from 'react';
 import logoImage from '../../../../assets/logo.jpg';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Home, Building, Users, Calendar, MessageCircle, FileText, BarChart3, Settings, Shield, TrendingUp, LogOut } from 'lucide-react';
+import { Home, Building, Users, Calendar, MessageCircle, FileText, BarChart3, Settings, Shield, TrendingUp, LogOut, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface SidebarProps {
   collapsed?: boolean;
+  activeView?: string;
+  onViewChange?: (view: string) => void;
+  onToggle?: (collapsed: boolean) => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ collapsed = false }) => {
+const Sidebar: React.FC<SidebarProps> = ({ collapsed = false, activeView = 'dashboard', onViewChange, onToggle }) => {
+  const [isCollapsed, setIsCollapsed] = useState(collapsed);
+
+  React.useEffect(() => {
+    setIsCollapsed(collapsed);
+  }, [collapsed]);
+
+  const handleToggle = () => {
+    const newState = !isCollapsed;
+    setIsCollapsed(newState);
+    if (onToggle) onToggle(newState);
+  };
   const navigate = useNavigate();
   const location = useLocation();
   const menuItems = [
@@ -29,98 +43,79 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed = false }) => {
   const currentLogo = logoCandidates[logoIdx];
 
   return (
-    <div className={`bg-white shadow-lg h-screen fixed top-0 left-0 overflow-y-auto ${collapsed ? 'w-20 p-4' : 'w-64 p-6'}`}>
-      <div className="mb-8 flex items-center justify-start">
-        {collapsed ? (
-          <img 
-            src={logoImage}
-            alt="NAL Logo" 
-            className="w-10 h-10 object-contain"
-          />
-        ) : (
-          <div className="flex items-center space-x-3">
-            {/* NAL Logo */}
-            <img 
-              src={logoImage}
-              alt="NAL Logo" 
-              className="w-10 h-10 object-contain"
-              onError={(e) => {
-                // Fallback to NAL text if logo fails to load
-                e.currentTarget.style.display = 'none';
-                e.currentTarget.nextElementSibling?.classList.remove('hidden');
-              }}
-            />
-            <div className="w-10 h-10 rounded-lg bg-[#2B256D] flex items-center justify-center hidden">
-              <span className="text-white font-bold text-sm">NAL</span>
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">NAL</h1>
-              <p className="text-sm text-gray-600 font-medium">New Age Land</p>
-            </div>
-          </div>
-        )}
+    <div className={`bg-white shadow-sm border-r fixed left-0 top-0 h-screen overflow-y-auto z-[60] transition-all duration-300 ${
+      isCollapsed ? 'w-20' : 'w-64'
+    }`}>
+      <div className="p-4">
+        <div className="flex items-center gap-3">
+          {!isCollapsed ? (
+            <>
+              <img src={logoImage} alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover" />
+              <div>
+                <h1 className="text-lg font-bold text-gray-900">New Age Land</h1>
+                <p className="text-xs text-gray-600">Agent Panel</p>
+              </div>
+            </>
+          ) : (
+            <img src={logoImage} alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover mx-auto" />
+          )}
+        </div>
       </div>
 
-      <nav className="space-y-2">
-        {menuItems.map((item) => {
+      <nav className="px-2 space-y-1 pb-6 overflow-y-auto" style={{maxHeight: 'calc(100vh - 80px)', scrollbarWidth: 'none', msOverflowStyle: 'none'}}>
+        {menuItems.map((item, index) => {
           const Icon = item.icon;
+          const isActive = location.pathname === `/agent/dashboard/${item.id === 'dashboard' ? '' : item.id}` || 
+                          (item.id === 'dashboard' && location.pathname === '/agent/dashboard');
+          const isAnalyticsItem = item.id === 'analytics';
+          
           return (
-            <button
-              key={item.id}
-              onClick={() => navigate(`/agent/dashboard/${item.id === 'dashboard' ? '' : item.id}`)}
-              className={`w-full flex items-center ${collapsed ? 'justify-center' : 'space-x-3'} px-4 py-3 rounded-lg transition-colors ${
-                location.pathname === `/agent/dashboard/${item.id === 'dashboard' ? '' : item.id}` || 
-                (item.id === 'dashboard' && location.pathname === '/agent/dashboard')
-                  ? 'bg-[#0056D2] text-white'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              {!collapsed && <span className="font-medium">{item.label}</span>}
-            </button>
+            <div key={item.id} className={isAnalyticsItem ? "flex items-center" : ""}>
+              <button
+                onClick={() => {
+                  navigate(`/agent/dashboard/${item.id === 'dashboard' ? '' : item.id}`);
+                  if (onViewChange) onViewChange(item.id);
+                }}
+                className={`${isAnalyticsItem ? 'flex-1' : 'w-full'} flex items-center px-4 py-4 text-sm font-medium rounded-lg transition-colors group relative ${
+                  isActive
+                    ? "bg-[#0056D2] text-white shadow-sm"
+                    : "text-gray-700 hover:bg-gray-100 hover:text-[#0056D2]"
+                }`}
+              >
+                <Icon className={`w-6 h-6 ${isCollapsed ? 'mx-auto' : 'mr-4'}`} />
+                {!isCollapsed && (
+                  <span className="whitespace-nowrap">{item.label}</span>
+                )}
+                {isActive && !isCollapsed && (
+                  <div className="absolute right-0 top-0 bottom-0 w-1 bg-[#00BFA6] rounded-l"></div>
+                )}
+              </button>
+              {isAnalyticsItem && !isCollapsed && (
+                <button
+                  onClick={handleToggle}
+                  className="ml-2 w-8 h-8 bg-[#0056D2] hover:bg-[#0041A3] rounded-full flex items-center justify-center transition-colors shadow-sm"
+                >
+                  <ChevronLeft className="w-4 h-4 text-white" />
+                </button>
+              )}
+            </div>
           );
         })}
+        
       </nav>
+      
+      {/* Collapse button when sidebar is collapsed */}
+      {isCollapsed && (
+        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2">
+          <button
+            onClick={handleToggle}
+            className="w-12 h-8 bg-[#0056D2] hover:bg-[#0041A3] rounded-full flex items-center justify-center transition-colors shadow-lg"
+          >
+            <ChevronRight className="w-4 h-4 text-white" />
+          </button>
+        </div>
+      )}
 
-      <div className="mt-8 pt-6 border-t border-gray-200">
-        {!collapsed ? (
-          <button 
-            onClick={() => {
-              if (window.confirm('Are you sure you want to logout?')) {
-                localStorage.removeItem('token');
-                sessionStorage.removeItem('token');
-                window.location.href = 'http://localhost:3003/';
-              }
-            }}
-            className="w-full flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition-colors group"
-          >
-            <div className="w-10 h-10 bg-[#2B256D] rounded-full flex items-center justify-center">
-              <span className="text-white font-semibold">S</span>
-            </div>
-            <div className="flex-1 text-left">
-              <p className="font-medium text-gray-900">Suresh Kumar</p>
-              <p className="text-sm text-gray-600">Real Estate Agent</p>
-            </div>
-            <LogOut className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
-          </button>
-        ) : (
-          <button 
-            onClick={() => {
-              if (window.confirm('Are you sure you want to logout?')) {
-                localStorage.removeItem('token');
-                sessionStorage.removeItem('token');
-                window.location.href = 'http://localhost:3003/';
-              }
-            }}
-            className="w-full flex justify-center p-2 rounded-lg hover:bg-gray-100 transition-colors"
-            title="Logout"
-          >
-            <div className="w-10 h-10 bg-[#2B256D] rounded-full flex items-center justify-center">
-              <span className="text-white font-semibold">S</span>
-            </div>
-          </button>
-        )}
-      </div>
     </div>
   );
 };

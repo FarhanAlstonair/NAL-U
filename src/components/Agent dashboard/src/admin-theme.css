@@ -1,0 +1,37 @@
+/* Admin Dashboard Theme Variables */
+:root {
+  /* Primary Colors */
+  --admin-primary: #0056D2;
+  --admin-primary-hover: #0041A3;
+  --admin-accent: #00BFA6;
+  
+  /* Background Colors */
+  --admin-bg-primary: #FFFFFF;
+  --admin-bg-secondary: #F9FAFB;
+  --admin-bg-gray-50: #F9FAFB;
+  --admin-bg-gray-100: #F3F4F6;
+  
+  /* Text Colors */
+  --admin-text-primary: #111827;
+  --admin-text-secondary: #374151;
+  --admin-text-muted: #6B7280;
+  --admin-text-light: #9CA3AF;
+  
+  /* Border Colors */
+  --admin-border-light: #E5E7EB;
+  --admin-border-medium: #D1D5DB;
+  
+  /* Status Colors */
+  --admin-success-bg: #DCFCE7;
+  --admin-success-text: #166534;
+  --admin-warning-bg: #FEF3C7;
+  --admin-warning-text: #92400E;
+  --admin-info-bg: #DBEAFE;
+  --admin-info-text: #1E40AF;
+  --admin-error-bg: #FEE2E2;
+  --admin-error-text: #DC2626;
+  
+  /* Shadow */
+  --admin-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --admin-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+}

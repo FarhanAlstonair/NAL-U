@@ -16,7 +16,11 @@ import { ProfileProvider } from './context/ProfileContext';
 
 const App: React.FC = () => {
   const [activeView, setActiveView] = useState('dashboard');
-  const [collapsed, setCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  const handleSidebarToggle = (collapsed: boolean) => {
+    setSidebarCollapsed(collapsed);
+  };
 
   const renderActiveView = () => {
     switch (activeView) {
@@ -49,31 +53,19 @@ const App: React.FC = () => {
     <PropertyProvider>
       <ProfileProvider>
         <div className="min-h-screen bg-gray-50">
-          <div className="flex">
-            {/* Sidebar with floating collapse/expand button */}
-            <div className={`relative sticky top-0 h-screen shrink-0 ${collapsed ? 'w-20' : 'w-64'}`}>
-              <Sidebar activeView={activeView} onViewChange={setActiveView} collapsed={collapsed} />
-              <button
-                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                onClick={() => setCollapsed(prev => !prev)}
-                className="absolute top-1/2 -right-3 transform -translate-y-1/2 w-8 h-8 rounded-full shadow-md bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50"
-              >
-                {/* Chevron changes direction based on state */}
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4 text-gray-700">
-                  {collapsed ? (
-                    <path d="M9 6l6 6-6 6" />
-                  ) : (
-                    <path d="M15 18l-6-6 6-6" />
-                  )}
-                </svg>
-              </button>
-            </div>
-            <div className="flex-1">
-              <Header />
-              <main className="p-6">
-                {renderActiveView()}
-              </main>
-            </div>
+          <Sidebar 
+            collapsed={sidebarCollapsed}
+            activeView={activeView}
+            onViewChange={setActiveView}
+            onToggle={handleSidebarToggle}
+          />
+          <div className={`min-h-screen bg-gray-50 transition-all duration-300 ${
+            sidebarCollapsed ? 'ml-20' : 'ml-64'
+          }`} style={{ marginLeft: sidebarCollapsed ? '80px' : '256px' }}>
+            <Header />
+            <main className="p-8">
+              {renderActiveView()}
+            </main>
           </div>
         </div>
       </ProfileProvider>
