@@ -63,25 +63,47 @@ export const api = {
         ) : []
       };
       
-      console.log('Submitting data:', cleanData);
-      const response = await fetch('http://localhost:80/Master-Code-NAL/api/properties.php', {
+      // Map to Django backend format
+      const backendData = {
+        title: data.title,
+        description: data.description || '',
+        listing_type: data.listingType,
+        property_type: data.propertyType,
+        address: data.address,
+        city: data.city,
+        locality: data.locality || '',
+        pincode: data.pincode,
+        built_up_area: data.builtUpArea ? parseInt(data.builtUpArea.toString()) : null,
+        carpet_area: data.carpetArea ? parseInt(data.carpetArea.toString()) : null,
+        bedrooms: data.bedrooms ? parseInt(data.bedrooms.toString()) : null,
+        bathrooms: data.bathrooms ? parseInt(data.bathrooms.toString()) : null,
+        facing: data.facing || '',
+        furnishing: data.furnishing || '',
+        property_age: data.propertyAge || '',
+        sale_price: data.salePrice ? parseFloat(data.salePrice.toString()) : null,
+        monthly_rent: data.monthlyRent ? parseFloat(data.monthlyRent.toString()) : null,
+        security_deposit: data.securityDeposit ? parseFloat(data.securityDeposit.toString()) : null,
+        possession_status: data.possessionStatus || '',
+        amenities: data.amenities || []
+      };
+      
+      console.log('Submitting data:', backendData);
+      const response = await fetch('http://localhost:8000/api/listings/', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(cleanData)
+        body: JSON.stringify(backendData)
       });
       
-      const responseText = await response.text();
-      console.log('Raw API Response:', responseText);
-      
-      try {
-        const result = JSON.parse(responseText);
-        console.log('Parsed API Response:', result);
-        return result;
-      } catch (e) {
-        console.error('JSON Parse Error:', e);
-        return { success: false, error: 'Invalid JSON response' };
+      if (response.ok) {
+        const result = await response.json();
+        console.log('Listing created:', result);
+        return { success: true, id: result.id };
+      } else {
+        const error = await response.json();
+        console.error('API Error:', error);
+        return { success: false, error: error.detail || 'Failed to create listing' };
       }
     } catch (error) {
       console.error('API Error:', error);

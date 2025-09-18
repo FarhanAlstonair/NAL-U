@@ -58,7 +58,18 @@ const LoginPage: React.FC = () => {
       if (response.ok) {
         localStorage.setItem('token', data.tokens.access)
         localStorage.setItem('user', JSON.stringify(data.user))
-        navigate('/')
+        
+        // Redirect based on user role
+        const userRole = data.user.user_role
+        if (userRole === 'agent') {
+          navigate('/agent/dashboard')
+        } else if (userRole === 'seller') {
+          navigate('/seller/dashboard')
+        } else if (userRole === 'admin') {
+          navigate('/admin/dashboard')
+        } else {
+          navigate('/') // buyer stays on landing page
+        }
       } else {
         alert(data.email_mobile?.[0] || data.password?.[0] || 'Login failed')
       }
@@ -101,7 +112,18 @@ const LoginPage: React.FC = () => {
       if (response.ok) {
         localStorage.setItem('token', data.tokens.access)
         localStorage.setItem('user', JSON.stringify(data.user))
-        navigate('/')
+        
+        // Redirect based on user role after signup
+        const userRole = signupData.userRole
+        if (userRole === 'agent') {
+          navigate('/agent/dashboard')
+        } else if (userRole === 'seller') {
+          navigate('/seller/dashboard')
+        } else if (userRole === 'admin') {
+          navigate('/admin/dashboard')
+        } else {
+          navigate('/') // buyer stays on landing page
+        }
       } else {
         alert(Object.values(data)[0] || 'Registration failed')
       }
@@ -191,8 +213,8 @@ const LoginPage: React.FC = () => {
               <form onSubmit={handleSignupSubmit} className="space-y-4">
                 <div>
                   <Label className="block text-sm font-medium mb-3">I am a</Label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {['buyer', 'seller', 'agent'].map((role) => (
+                  <div className="grid grid-cols-4 gap-2">
+                    {['buyer', 'seller', 'agent', 'admin'].map((role) => (
                       <button
                         key={role}
                         type="button"

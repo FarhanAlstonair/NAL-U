@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, CheckCircle, Edit, MapPin, FileText, Image as ImageIcon, Video, Globe, Maximize2 } from 'lucide-react';
+import { CheckCircle, Edit, FileText, Image as ImageIcon, Video, Globe, Maximize2 } from 'lucide-react';
 
 // Types
 interface ListingFormData {
@@ -726,7 +726,7 @@ export const ListingForm: React.FC = () => {
           return (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Sale Price \(₹\) <span className="text-red-600">*</span></label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Sale Price (₹) <span className="text-red-600">*</span></label>
                 <input
                   type="number"
                   {...register('salePrice', validation.required('Sale price is required'))}
@@ -802,7 +802,7 @@ export const ListingForm: React.FC = () => {
                 <h4 className="text-lg font-semibold text-gray-900 mb-4">Pricing Information</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Market Value Price \(₹\) <span className="text-red-600">*</span></label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Market Value Price (₹) <span className="text-red-600">*</span></label>
                     <input
                       type="number"
                       {...register('actualPrice', validation.required('Market value price is required'))}
@@ -813,7 +813,7 @@ export const ListingForm: React.FC = () => {
                     <p className="mt-1 text-xs text-gray-500">Current market rate for similar properties</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Urgent Sale Price \(₹\) <span className="text-red-600">*</span></label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Urgent Sale Price (₹) <span className="text-red-600">*</span></label>
                     <input
                       type="number"
                       {...register('salePrice', validation.required('Urgent sale price is required'))}
@@ -845,7 +845,7 @@ export const ListingForm: React.FC = () => {
           return (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Rent \(₹\) <span className="text-red-600">*</span></label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Rent (₹) <span className="text-red-600">*</span></label>
                 <input
                   type="number"
                   {...register('monthlyRent', validation.required('Monthly rent is required'))}
@@ -855,7 +855,7 @@ export const ListingForm: React.FC = () => {
                 {errors.monthlyRent && <p className="mt-1 text-sm text-red-700">{errors.monthlyRent.message}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Security Deposit \(₹\) <span className="text-red-600">*</span></label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Security Deposit (₹) <span className="text-red-600">*</span></label>
                 <input
                   type="number"
                   {...register('securityDeposit', validation.required('Security deposit is required'))}
@@ -934,7 +934,7 @@ export const ListingForm: React.FC = () => {
                 <h4 className="text-lg font-semibold text-gray-900 mb-4">Bidding Parameters</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Starting Bid Amount \(₹\) <span className="text-red-600">*</span></label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Starting Bid Amount (₹) <span className="text-red-600">*</span></label>
                     <input
                       type="number"
                       {...register('startingBiddingPrice', validation.required('Starting bid amount is required'))}
@@ -944,7 +944,7 @@ export const ListingForm: React.FC = () => {
                     {errors.startingBiddingPrice && <p className="mt-1 text-sm text-red-700">{errors.startingBiddingPrice.message}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Bid Increment Amount \(₹\) <span className="text-red-600">*</span></label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Bid Increment Amount (₹) <span className="text-red-600">*</span></label>
                     <input
                       type="number"
                       {...register('minimumIncrement', validation.required('Bid increment amount is required'))}
@@ -955,7 +955,7 @@ export const ListingForm: React.FC = () => {
                     <p className="mt-1 text-xs text-gray-500">Amount added when bidders click the + button</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Reserve Price \(₹\) <span className="text-red-600">*</span></label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Reserve Price (₹) <span className="text-red-600">*</span></label>
                     <input
                       type="number"
                       {...register('reservePrice', validation.required('Reserve price is required'))}
@@ -1362,9 +1362,7 @@ export const ListingForm: React.FC = () => {
               </div>
 
               {/* Selected Places Display */}
-              <div className={`transition-all duration-300 overflow-hidden ${
-                watch('nearbyPlaces')?.length > 0 ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'
-              }`}>
+              <div className={`transition-all duration-300 overflow-hidden ${(watch('nearbyPlaces')?.length || 0) > 0 ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Selected Nearby Places</label>
                 <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border">
                   {(watch('nearbyPlaces') || []).map((place, index) => (
@@ -1826,10 +1824,51 @@ export const ListingForm: React.FC = () => {
     const onSubmit = async (data: ListingFormData) => {
       setIsSubmitting(true);
       try {
-        console.log('Submitting:', data);
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        alert('Property listed successfully!');
+        console.log('Form data received:', data);
+        
+        // Map form data to backend model
+        const listingData = {
+          title: data.title,
+          description: data.description || '',
+          listing_type: data.listingType,
+          property_type: data.propertyType,
+          address: data.address,
+          city: data.city,
+          locality: data.locality || '',
+          pincode: data.pincode,
+          built_up_area: data.builtUpArea ? parseInt(data.builtUpArea.toString()) : null,
+          carpet_area: data.carpetArea ? parseInt(data.carpetArea.toString()) : null,
+          bedrooms: data.bedrooms ? parseInt(data.bedrooms.toString()) : null,
+          bathrooms: data.bathrooms ? parseInt(data.bathrooms.toString()) : null,
+          facing: data.facing || '',
+          furnishing: data.furnishing || '',
+          property_age: data.propertyAge || '',
+          sale_price: data.salePrice ? parseFloat(data.salePrice.toString()) : null,
+          monthly_rent: data.monthlyRent ? parseFloat(data.monthlyRent.toString()) : null,
+          security_deposit: data.securityDeposit ? parseFloat(data.securityDeposit.toString()) : null,
+          possession_status: data.possessionStatus || '',
+          amenities: data.amenities || []
+        };
+        
+        console.log('Mapped listing data:', listingData);
+
+        const response = await fetch('http://localhost:8000/api/listings/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(listingData)
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          alert('Property listed successfully!');
+          console.log('Listing created:', result);
+        } else {
+          const error = await response.json();
+          console.error('API Error:', error);
+          alert('Failed to submit listing. Please try again.');
+        }
       } catch (error) {
         console.error('Submission error:', error);
         alert('Failed to submit listing. Please try again.');
