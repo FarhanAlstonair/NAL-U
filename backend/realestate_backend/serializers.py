@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth import authenticate
-from .models import User
+from .models import User, Listing
+
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -28,6 +29,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         user.save()
         return user
 
+
 class UserLoginSerializer(serializers.Serializer):
     email_mobile = serializers.CharField()
     password = serializers.CharField()
@@ -36,7 +38,6 @@ class UserLoginSerializer(serializers.Serializer):
         email_mobile = data.get('email_mobile')
         password = data.get('password')
         
-        # Try to find user by email or username
         user = None
         if '@' in email_mobile:
             try:
@@ -55,7 +56,16 @@ class UserLoginSerializer(serializers.Serializer):
         
         raise serializers.ValidationError("Invalid credentials")
 
+
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['id', 'username', 'email', 'first_name', 'last_name', 'mobile', 'user_role']
+
+
+class ListingSerializer(serializers.ModelSerializer):
+    listed_by = UserSerializer(read_only=True)
+
+    class Meta:
+        model = Listing
+        fields = '__all__'

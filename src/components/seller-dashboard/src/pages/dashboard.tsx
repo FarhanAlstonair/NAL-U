@@ -3,11 +3,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 import { Button } from "@/components/ui/button";
-import { Building, Users, TrendingUp, DollarSign, Eye, MessageCircle, Award, Plus, ArrowRight } from "lucide-react";
+import { Building, Users, TrendingUp, DollarSign, Eye, MessageCircle, Award, Plus, ArrowRight, X } from "lucide-react";
 import { mockProperties, mockLeads, mockCampaigns } from "../lib/mock-data";
 import { Link } from "wouter";
+import { ListingForm } from "@/pages/ListingForm";
+import { useState } from "react";
 
 export default function Dashboard() {
+  const [showAddProperty, setShowAddProperty] = useState(false);
+  
   // Calculate metrics from mock data
   const activeProperties = mockProperties.filter(p => p.status === "available").length;
   const totalViews = mockProperties.length * 25; // Mock views calculation
@@ -15,6 +19,27 @@ export default function Dashboard() {
   const newLeadsThisWeek = mockLeads.filter(l => l.status === "new").length;
   const activeCampaigns = mockCampaigns.filter(c => c.status === "active").length;
   const totalRevenue = mockProperties.reduce((sum, p) => sum + p.price, 0);
+
+  // If showing add property form, render it
+  if (showAddProperty) {
+    return (
+      <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        {/* Header with back button */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">Add New Property</h1>
+            <p className="text-muted-foreground mt-1">Fill in the details to list your property</p>
+          </div>
+          <Button variant="outline" onClick={() => setShowAddProperty(false)}>
+            <X className="mr-2 h-4 w-4" />
+            Back to Dashboard
+          </Button>
+        </div>
+        {/* Listing Form */}
+        <ListingForm />
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -25,12 +50,10 @@ export default function Dashboard() {
             <p className="text-muted-foreground mt-1">Here's what's happening with your properties today</p>
           </div>
           <div className="flex items-center gap-3">
-            <Link to="/add-property">
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Add Property
-              </Button>
-            </Link>
+            <Button onClick={() => setShowAddProperty(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Property
+            </Button>
           </div>
         </div>
 
@@ -105,12 +128,10 @@ export default function Dashboard() {
               <CardTitle>Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Link to="/seller/dashboard/add-property">
-                <Button variant="outline" className="w-full justify-start">
-                  <Building className="mr-2 h-4 w-4" />
-                  Add New Property
-                </Button>
-              </Link>
+              <Button variant="outline" className="w-full justify-start" onClick={() => setShowAddProperty(true)}>
+                <Building className="mr-2 h-4 w-4" />
+                Add New Property
+              </Button>
               <Link href="/seller/dashboard/campaigns">
                 <Button variant="outline" className="w-full justify-start">
                   <TrendingUp className="mr-2 h-4 w-4" />

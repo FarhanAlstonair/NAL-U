@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Search, Filter, Plus, Eye, Calendar, MapPin, Building, Bed, Square, X } from 'lucide-react';
 import { Property } from '../types';
 import PropertyDetailView from './PropertyDetailView';
-import AddProperty from './AddProperty';
+
 import { usePropertyContext } from '../context/PropertyContext';
+import { ListingForm } from '@/pages/ListingForm';
 
 interface PropertyListingsProps {
   onScheduleVisit?: (property: Property) => void;
@@ -70,15 +71,24 @@ const PropertyListings: React.FC<PropertyListingsProps> = ({ onScheduleVisit }) 
   if (showAddProperty) {
     return (
       <div className="space-y-6">
-        {/* Add Property Form */}
-        <AddProperty 
-          onNavigateToDashboard={handleCloseAddProperty}
-          editingProperty={editingProperty}
-          onEditComplete={() => {
-            setEditingProperty(null);
-            setShowAddProperty(false);
-          }}
-        />
+        {/* Header with back button */}
+        <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Add New Property</h2>
+              <p className="text-gray-600">Fill in the details to list your property</p>
+            </div>
+            <button
+              onClick={handleCloseAddProperty}
+              className="flex items-center space-x-2 px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
+            >
+              <X className="w-5 h-5" />
+              <span>Back to Properties</span>
+            </button>
+          </div>
+        </div>
+        {/* Listing Form */}
+        <ListingForm />
       </div>
     );
   }

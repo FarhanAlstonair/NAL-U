@@ -1,14 +1,14 @@
 import os
 from pathlib import Path
-
+ 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
+ 
 SECRET_KEY = 'your-secret-key-here-change-in-production'
-
+ 
 DEBUG = True
-
+ 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
-
+ 
 INSTALLED_APPS = [
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -18,7 +18,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'realestate_backend',
 ]
-
+ 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
@@ -28,16 +28,15 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-
+ 
 ROOT_URLCONF = 'realestate_backend.urls'
-
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'realestate_db',
         'USER': 'root',
-        'PASSWORD': '',
-        'HOST': 'localhost',
+        'PASSWORD': '',  # leave blank if no password
+        'HOST': '127.0.0.1',
         'PORT': '3306',
     }
 }
@@ -50,16 +49,16 @@ REST_FRAMEWORK = {
         'rest_framework.renderers.JSONRenderer',
     ],
 }
-
+ 
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
+    "http://localhost:3004",
+    "http://127.0.0.1:8000",
 ]
 
 AUTH_USER_MODEL = 'realestate_backend.User'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
+ 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-
+ 
 USE_TZ = True
