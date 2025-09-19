@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm, FormProvider } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { PropertyFormData, FormStep } from '../types';
 import { api } from '../utils/api';
@@ -77,12 +78,26 @@ const AddProperty: React.FC = () => {
       setIsSubmitting(true);
       
       const result = await api.createProperty(data);
-      alert("Property created with ID: " + result.id);
+      
+      // Success toast
+      toast.success('Property created successfully!', {
+        description: `Property ID: ${result.id}`,
+        duration: 3000,
+      });
 
-      // navigate to manage list
-      navigate('/properties');
+      // Dispatch event to refresh property list
+      window.dispatchEvent(new CustomEvent('propertyAdded', { detail: result }));
+      
+      // Small delay to ensure event is processed before navigation
+      setTimeout(() => {
+        navigate('/properties');
+      }, 100);
     } catch (e: any) {
-      alert(e.message || 'Failed to create property');
+      // Error toast
+      toast.error('Failed to create property', {
+        description: e.message || 'Please try again later',
+        duration: 4000,
+      });
     } finally {
       setIsSubmitting(false);
     }
