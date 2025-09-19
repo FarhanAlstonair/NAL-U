@@ -2,7 +2,6 @@ import { Building, Users, BarChart3, ChevronDown, ChevronRight, ChevronLeft, Hom
 import { Link, useLocation } from "wouter";
 import { cn } from "../../lib/utils";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 const nalLogo = "/src/assets/logo.jpg";
 
 type NavigationItem = {
@@ -14,14 +13,7 @@ type NavigationItem = {
 
   const navigation: NavigationItem[] = [
     { name: "Dashboard", href: "/", icon: Home },
-    {
-      name: "My Properties",
-      icon: Building,
-      children: [
-        { name: "Add Property", href: "/add-property", icon: Building },
-        { name: "Manage Properties", href: "/properties", icon: Building },
-      ],
-    },
+    { name: "Manage Property", href: "/properties", icon: Building },
   {
     name: "Booking & Scheduling",
     icon: Users,
@@ -55,8 +47,7 @@ interface SidebarProps {
 
 export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
   const [location] = useLocation();
-  const navigate = useNavigate();
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["My Properties", "Booking & Scheduling", "Marketing Tools"]));
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["Booking & Scheduling", "Marketing Tools"]));
 
   const toggleSection = (sectionName: string) => {
     const newExpanded = new Set(expandedSections);
@@ -157,7 +148,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
       isCollapsed ? 'w-20' : 'w-64'
     }`}>
       <div className="p-4">
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
+        <div className="flex items-center gap-3">
           {!isCollapsed ? (
             <>
               <img src={nalLogo} alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover" />

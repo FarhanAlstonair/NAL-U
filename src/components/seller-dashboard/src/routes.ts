@@ -1,7 +1,7 @@
 import Dashboard from "./pages/dashboard";
 import Properties from "./pages/properties";
 import AddProperty from "./pages/AddProperty";
-import { ListingForm } from "../../../pages/ListingForm";
+import { ListingForm } from "@/pages/ListingForm";
 import leads from "./pages/leads";
 import bookings from "./pages/bookings";
 import documents from "./pages/documents";
