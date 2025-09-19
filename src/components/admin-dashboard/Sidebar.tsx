@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { 
   Home, Users, Building, FileText, Shield, TrendingUp, 
   BarChart3, BookOpen, Globe, LifeBuoy, Activity, ShieldCheck,
@@ -13,6 +14,8 @@ interface SidebarProps {
 }
 
 export function Sidebar({ activeSection, setActiveSection, isSidebarCollapsed, setIsSidebarCollapsed }: SidebarProps) {
+  const navigate = useNavigate();
+  
   const scrollbarHideStyle = {
     scrollbarWidth: 'none' as const,
     msOverflowStyle: 'none' as const,
@@ -40,7 +43,7 @@ export function Sidebar({ activeSection, setActiveSection, isSidebarCollapsed, s
       isSidebarCollapsed ? 'w-20' : 'w-64'
     }`}>
       <div className="p-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
           {!isSidebarCollapsed ? (
             <>
               <img src="/src/assets/logo.jpg" alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover" />

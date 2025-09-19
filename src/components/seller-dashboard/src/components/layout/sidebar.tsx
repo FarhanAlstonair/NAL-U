@@ -2,6 +2,7 @@ import { Building, Users, BarChart3, ChevronDown, ChevronRight, ChevronLeft, Hom
 import { Link, useLocation } from "wouter";
 import { cn } from "../../lib/utils";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 const nalLogo = "/src/assets/logo.jpg";
 
 type NavigationItem = {
@@ -54,6 +55,7 @@ interface SidebarProps {
 
 export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
   const [location] = useLocation();
+  const navigate = useNavigate();
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["My Properties", "Booking & Scheduling", "Marketing Tools"]));
 
   const toggleSection = (sectionName: string) => {
@@ -155,7 +157,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
       isCollapsed ? 'w-20' : 'w-64'
     }`}>
       <div className="p-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
           {!isCollapsed ? (
             <>
               <img src={nalLogo} alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover" />

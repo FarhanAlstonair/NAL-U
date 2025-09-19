@@ -13,8 +13,39 @@ export function Header() {
   const [showPremiumDropdown, setShowPremiumDropdown] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
 
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  // Check actual login status
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const token = localStorage.getItem('token');
+  const adminLoggedIn = localStorage.getItem('adminLoggedIn');
+  const adminName = localStorage.getItem('adminName');
+  
+  const isLoggedIn = token || adminLoggedIn;
+  
+  const getDashboardPath = () => {
+    if (adminLoggedIn) return '/admin/dashboard';
+    if (user.role === 'buyer') return '/buyer/dashboard';
+    if (user.role === 'seller') return '/seller/dashboard';
+    if (user.role === 'agent') return '/agent/dashboard';
+    return '/login';
+  };
+  
+  const getUserDisplayName = () => {
+    if (adminLoggedIn) return adminName || 'Admin';
+    return user.first_name || user.name || 'User';
+  };
+  
+  const getUserRole = () => {
+    if (adminLoggedIn) return 'Admin';
+    return user.role || 'User';
+  };
+  
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('adminLoggedIn');
+    localStorage.removeItem('adminName');
+    window.location.href = '/';
+  };
   const location = useLocation();
 
   const handleSamePageClick = (path: string) => {
@@ -133,9 +164,9 @@ export function Header() {
                   className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors"
                 >
                   <div className="w-8 h-8 bg-[#0056D2] rounded-full flex items-center justify-center">
-                    <span className="text-white text-sm font-medium">{user?.fullName?.charAt(0) || 'U'}</span>
+                    <span className="text-white text-sm font-medium">{getUserDisplayName().charAt(0).toUpperCase()}</span>
                   </div>
-                  <span className="text-sm font-medium text-gray-700">{user?.fullName || 'User'}</span>
+                  <span className="text-sm font-medium text-gray-700">{getUserDisplayName()}</span>
                   <ChevronDown className="w-4 h-4 text-gray-500" />
                 </button>
                 
@@ -148,43 +179,24 @@ export function Header() {
                     <div className="p-4 border-b border-gray-100">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-[#0056D2] rounded-full flex items-center justify-center">
-                          <span className="text-white font-medium">{user?.fullName?.charAt(0) || 'U'}</span>
+                          <span className="text-white font-medium">{getUserDisplayName().charAt(0).toUpperCase()}</span>
                         </div>
                         <div>
-                          <h3 className="font-semibold text-gray-900">{user?.fullName || 'User'}</h3>
-                          <p className="text-sm text-gray-500">{user?.email || 'user@email.com'}</p>
+                          <h3 className="font-semibold text-gray-900">{getUserDisplayName()}</h3>
+                          <p className="text-sm text-gray-500">{getUserRole()} Account</p>
                         </div>
                       </div>
                     </div>
                     
                     <div className="p-2">
-                      <Link to="/profile/wishlisted" className="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors">
-                        <Heart className="w-4 h-4" />
-                        Wishlisted Properties
-                      </Link>
-                      <Link to="/profile/viewed" className="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors">
-                        <Eye className="w-4 h-4" />
-                        Viewed Properties
-                      </Link>
-                      <Link to="/profile/saved" className="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors">
-                        <Bookmark className="w-4 h-4" />
-                        Saved Properties
-                      </Link>
-                      <Link to="/profile/requested" className="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors">
-                        <FileText className="w-4 h-4" />
-                        Requested Properties
-                      </Link>
+                      <a href={getDashboardPath()} className="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors">
+                        <User className="w-4 h-4" />
+                        Go to {getUserRole()} Dashboard
+                      </a>
                       <div className="border-t border-gray-100 mt-2 pt-2">
-                        <Link to="/profile/settings" className="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors">
-                          <Settings className="w-4 h-4" />
-                          Settings
-                        </Link>
                         <button 
                           type="button"
-                          onClick={() => {
-                            setIsLoggedIn(false);
-                            setUser(null);
-                          }}
+                          onClick={handleLogout}
                           className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors"
                         >
                           <LogOut className="w-4 h-4" />

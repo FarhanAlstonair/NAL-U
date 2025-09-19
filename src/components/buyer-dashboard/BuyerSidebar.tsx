@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { 
   Home, Heart, History, MessageSquare, Calendar, 
   GitCompare, User, LifeBuoy, ChevronLeft, ChevronRight
@@ -12,6 +13,8 @@ interface BuyerSidebarProps {
 }
 
 export function BuyerSidebar({ activeSection, setActiveSection, isSidebarCollapsed, setIsSidebarCollapsed }: BuyerSidebarProps) {
+  const navigate = useNavigate();
+  
   const navigationItems = [
     { id: "Dashboard", label: "Dashboard Overview", icon: Home },
     { id: "Wishlist", label: "Wishlist/Favorites", icon: Heart },
@@ -28,7 +31,7 @@ export function BuyerSidebar({ activeSection, setActiveSection, isSidebarCollaps
       isSidebarCollapsed ? 'w-20' : 'w-64'
     }`}>
       <div className="p-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
           {!isSidebarCollapsed ? (
             <>
               <img src="/src/assets/logo.jpg" alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover" />
