@@ -14,6 +14,19 @@ from .serializers import (
 )
 from .models import User, Listing, PropertyImage, PropertyVideo, PropertyDocument
 
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_root(request):
+    """API root endpoint"""
+    return Response({
+        'message': 'Real Estate API',
+        'endpoints': {
+            'register': '/api/register/',
+            'login': '/api/login/',
+            'listings': '/api/listings/',
+        }
+    })
+
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
