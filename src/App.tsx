@@ -57,10 +57,11 @@ function HomePage() {
 function AppContent() {
   const location = useLocation();
   const isDashboardRoute = location.pathname.includes('/dashboard');
+  const isLoginRoute = location.pathname === '/login';
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
-      {!isDashboardRoute && <Header />}
+      {!isDashboardRoute && !isLoginRoute && <Header />}
       <main className="flex-1">
         <Routes>
           <Route path="/agent" element={<AgentLogin />} />
@@ -86,7 +87,7 @@ function AppContent() {
           <Route path="/" element={<HomePage />} />
         </Routes>
       </main>
-      {!isDashboardRoute && <Footer />}
+      {!isDashboardRoute && !isLoginRoute && <Footer />}
       <Chatbot />
     </div>
   );

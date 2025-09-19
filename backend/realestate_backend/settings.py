@@ -51,9 +51,12 @@ REST_FRAMEWORK = {
 }
  
 CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
     "http://localhost:3005",
     "http://127.0.0.1:8000",
 ]
+
+CORS_ALLOW_ALL_ORIGINS = True  # For development only
 
 AUTH_USER_MODEL = 'realestate_backend.User'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

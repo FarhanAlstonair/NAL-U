@@ -12,6 +12,20 @@ from .serializers import (
 from .models import User, Listing
 
 
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_root(request):
+    return Response({
+        'message': 'Real Estate Backend API',
+        'version': '1.0',
+        'endpoints': {
+            'register': '/api/register/',
+            'login': '/api/login/',
+            'listings': '/api/listings/',
+        }
+    })
+
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register(request):

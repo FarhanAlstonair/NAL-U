@@ -90,31 +90,26 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed = false, activeView = 'dash
                   <div className="absolute right-0 top-0 bottom-0 w-1 bg-[#00BFA6] rounded-l"></div>
                 )}
               </button>
-              {isAnalyticsItem && !isCollapsed && (
+              {isAnalyticsItem && (
                 <button
                   onClick={handleToggle}
                   className="ml-2 w-8 h-8 bg-[#0056D2] hover:bg-[#0041A3] rounded-full flex items-center justify-center transition-colors shadow-sm"
                 >
-                  <ChevronLeft className="w-4 h-4 text-white" />
+                  {isCollapsed ? (
+                    <ChevronRight className="w-4 h-4 text-white" />
+                  ) : (
+                    <ChevronLeft className="w-4 h-4 text-white" />
+                  )}
                 </button>
               )}
             </div>
           );
         })}
-        
       </nav>
       
-      {/* Collapse button when sidebar is collapsed */}
-      {isCollapsed && (
-        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2">
-          <button
-            onClick={handleToggle}
-            className="w-12 h-8 bg-[#0056D2] hover:bg-[#0041A3] rounded-full flex items-center justify-center transition-colors shadow-lg"
-          >
-            <ChevronRight className="w-4 h-4 text-white" />
-          </button>
-        </div>
-      )}
+
+      
+
 
     </div>
   );
