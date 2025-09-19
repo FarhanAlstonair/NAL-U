@@ -65,7 +65,14 @@ class UserSerializer(serializers.ModelSerializer):
 
 class ListingSerializer(serializers.ModelSerializer):
     listed_by = UserSerializer(read_only=True)
+    photo = serializers.ImageField(required=False)
 
     class Meta:
         model = Listing
         fields = '__all__'
+        
+    def create(self, validated_data):
+        print(f"Creating listing with data: {validated_data}")
+        if 'photo' in validated_data:
+            print(f"Photo field present: {validated_data['photo']}")
+        return super().create(validated_data)

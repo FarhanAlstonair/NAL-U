@@ -67,8 +67,10 @@ const LoginPage: React.FC = () => {
           navigate('/seller/dashboard')
         } else if (userRole === 'admin') {
           navigate('/admin/dashboard')
+        } else if (userRole === 'buyer') {
+          navigate('/buyer/dashboard')
         } else {
-          navigate('/') // buyer stays on landing page
+          navigate('/')
         }
       } else {
         alert(data.email_mobile?.[0] || data.password?.[0] || 'Login failed')
@@ -121,8 +123,10 @@ const LoginPage: React.FC = () => {
           navigate('/seller/dashboard')
         } else if (userRole === 'admin') {
           navigate('/admin/dashboard')
+        } else if (userRole === 'buyer') {
+          navigate('/buyer/dashboard')
         } else {
-          navigate('/') // buyer stays on landing page
+          navigate('/')
         }
       } else {
         alert(Object.values(data)[0] || 'Registration failed')

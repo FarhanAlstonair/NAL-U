@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, Edit, FileText, Image as ImageIcon, Video, Globe, Maximize2 } from 'lucide-react';
+import { api } from '../utils/api';
 
 // Types
 interface ListingFormData {
@@ -1826,47 +1827,14 @@ export const ListingForm: React.FC = () => {
       try {
         console.log('Form data received:', data);
         
-        // Map form data to backend model
-        const listingData = {
-          title: data.title,
-          description: data.description || '',
-          listing_type: data.listingType,
-          property_type: data.propertyType,
-          address: data.address,
-          city: data.city,
-          locality: data.locality || '',
-          pincode: data.pincode,
-          built_up_area: data.builtUpArea ? parseInt(data.builtUpArea.toString()) : null,
-          carpet_area: data.carpetArea ? parseInt(data.carpetArea.toString()) : null,
-          bedrooms: data.bedrooms ? parseInt(data.bedrooms.toString()) : null,
-          bathrooms: data.bathrooms ? parseInt(data.bathrooms.toString()) : null,
-          facing: data.facing || '',
-          furnishing: data.furnishing || '',
-          property_age: data.propertyAge || '',
-          sale_price: data.salePrice ? parseFloat(data.salePrice.toString()) : null,
-          monthly_rent: data.monthlyRent ? parseFloat(data.monthlyRent.toString()) : null,
-          security_deposit: data.securityDeposit ? parseFloat(data.securityDeposit.toString()) : null,
-          possession_status: data.possessionStatus || '',
-          amenities: data.amenities || []
-        };
+        // Use the proper API method that handles images
+        const result = await api.submitListing(data);
         
-        console.log('Mapped listing data:', listingData);
-
-        const response = await fetch('http://localhost:8000/api/listings/', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(listingData)
-        });
-
-        if (response.ok) {
-          const result = await response.json();
+        if (result.success) {
           alert('Property listed successfully!');
-          console.log('Listing created:', result);
+          console.log('Listing created with ID:', result.id);
         } else {
-          const error = await response.json();
-          console.error('API Error:', error);
+          console.error('API Error:', result.error);
           alert('Failed to submit listing. Please try again.');
         }
       } catch (error) {

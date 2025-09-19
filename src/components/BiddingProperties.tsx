@@ -1,26 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../utils/api";
 
-const biddingProperties = [
-  {
-    id: 101,
-    title: "Luxury Villa in Whitefield",
-    location: "Whitefield, Bangalore",
-    imageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&h=400&fit=crop",
-    badges: ["NAL Verified", "Live"],
-    price: "Starting Bid: ₹3.5 Cr",
-    biddingEndTime: new Date(new Date().getTime() + 3600 * 1000 * 5), // 5 hours from now
-  },
-  {
-    id: 102,
-    title: "Modern Apartment in Koramangala",
-    location: "Koramangala, Bangalore",
-    imageUrl: "https://images.unsplash.com/photo-1600607681234-1a2b3c4d5e6f?w=600&h=400&fit=crop",
-    badges: ["NAL Verified", "Ending Soon"],
-    price: "Starting Bid: ₹1.8 Cr",
-    biddingEndTime: new Date(new Date().getTime() + 3600 * 1000 * 1.5), // 1.5 hours from now
-  },
-];
+interface UrgentSaleProperty {
+  id: number;
+  title: string;
+  locality: string;
+  city: string;
+  sale_price: number;
+  urgent_sale_end_date?: string;
+  urgent_sale_end_time?: string;
+  photo?: string;
+  images?: string[];
+}
 
 function formatTimeLeft(timeLeftMs: number) {
   if (timeLeftMs <= 0) return "Ended";
@@ -34,19 +26,31 @@ function formatTimeLeft(timeLeftMs: number) {
 export function BiddingProperties() {
   const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState<{ [key: number]: string }>({});
+  const [urgentSaleProperties, setUrgentSaleProperties] = useState<UrgentSaleProperty[]>([]);
+
+  useEffect(() => {
+    const loadUrgentSales = async () => {
+      const properties = await api.fetchUrgentSaleProperties();
+      setUrgentSaleProperties(properties);
+    };
+    loadUrgentSales();
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
       const newTimeLeft: { [key: number]: string } = {};
-      biddingProperties.forEach((property) => {
-        const diff = property.biddingEndTime.getTime() - new Date().getTime();
-        newTimeLeft[property.id] = formatTimeLeft(diff);
+      urgentSaleProperties.forEach((property) => {
+        if (property.urgent_sale_end_date && property.urgent_sale_end_time) {
+          const endDateTime = new Date(`${property.urgent_sale_end_date}T${property.urgent_sale_end_time}`);
+          const diff = endDateTime.getTime() - new Date().getTime();
+          newTimeLeft[property.id] = formatTimeLeft(diff);
+        }
       });
       setTimeLeft(newTimeLeft);
     }, 1000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [urgentSaleProperties]);
 
   const handleViewMore = (id: number) => {
     navigate(`/bidding-property/${id}`);
@@ -64,21 +68,21 @@ export function BiddingProperties() {
         Bid on premium properties and get the best deals through our transparent auction process
       </p>
       <div className="grid grid-cols-2 gap-8">
-        {biddingProperties.map((property) => (
+        {urgentSaleProperties.length > 0 ? urgentSaleProperties.map((property) => (
           <div key={property.id} className="bg-white rounded-lg shadow-md overflow-hidden relative">
             <div className="relative">
-              <img src={property.imageUrl} alt={property.title} className="w-full h-48 object-cover" />
+              <img 
+                src={property.photo || "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&h=400&fit=crop"} 
+                alt={property.title} 
+                className="w-full h-48 object-cover" 
+              />
               <div className="absolute top-3 left-3 flex space-x-2">
-                {property.badges.map((badge, idx) => (
-                  <span
-                    key={idx}
-                    className={`text-xs font-semibold px-3 py-1 rounded-full shadow-md ${
-                      badge === "Live" ? "bg-green-500 text-white" : badge === "Ending Soon" ? "bg-blue-600 text-white" : "bg-teal-500 text-white"
-                    }`}
-                  >
-                    {badge}
-                  </span>
-                ))}
+                <span className="text-xs font-semibold px-3 py-1 rounded-full shadow-md bg-teal-500 text-white">
+                  NAL Verified
+                </span>
+                <span className="text-xs font-semibold px-3 py-1 rounded-full shadow-md bg-green-500 text-white">
+                  Live
+                </span>
               </div>
               <div className="absolute top-3 right-3 bg-white text-xs font-semibold px-3 py-1 rounded-full shadow-md border">
                 AUCTION
@@ -100,8 +104,10 @@ export function BiddingProperties() {
             </div>
             <div className="p-4">
               <h3 className="text-lg font-semibold text-gray-900 mb-1">{property.title}</h3>
-              <p className="text-gray-600 text-sm mb-2">{property.location}</p>
-              <div className="text-base font-semibold text-orange-600 mb-2">{property.price}</div>
+              <p className="text-gray-600 text-sm mb-2">{property.locality}, {property.city}</p>
+              <div className="text-base font-semibold text-orange-600 mb-2">
+                Starting Bid: ₹{(property.sale_price / 10000000).toFixed(1)} Cr
+              </div>
               <div className="text-sm text-gray-700 mb-4">
                 Time Left: <span className="font-mono">{timeLeft[property.id] || "Loading..."}</span>
               </div>
@@ -113,7 +119,11 @@ export function BiddingProperties() {
               </button>
             </div>
           </div>
-        ))}
+        )) : (
+          <div className="col-span-2 text-center py-8">
+            <p className="text-gray-500">No urgent sale properties available at the moment.</p>
+          </div>
+        )}
       </div>
     </div>
   );

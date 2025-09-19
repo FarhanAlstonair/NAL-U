@@ -51,7 +51,7 @@ REST_FRAMEWORK = {
 }
  
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3004",
+    "http://localhost:3005",
     "http://127.0.0.1:8000",
 ]
 

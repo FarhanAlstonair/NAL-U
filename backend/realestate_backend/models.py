@@ -76,8 +76,15 @@ class Listing(models.Model):
     # Features
     amenities = models.JSONField(default=list, blank=True)
     
+    # Urgent Sale specific fields
+    urgent_sale_start_date = models.DateField(null=True, blank=True)
+    urgent_sale_start_time = models.TimeField(null=True, blank=True)
+    urgent_sale_end_date = models.DateField(null=True, blank=True)
+    urgent_sale_end_time = models.TimeField(null=True, blank=True)
+    
     # Media
     photo = models.ImageField(upload_to="listings/", blank=True, null=True)
+    images = models.JSONField(default=list, blank=True)  # Store multiple image URLs
     
     # Connect Listing with User
     listed_by = models.ForeignKey(
