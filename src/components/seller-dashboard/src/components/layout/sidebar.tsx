@@ -13,14 +13,7 @@ type NavigationItem = {
 
   const navigation: NavigationItem[] = [
     { name: "Dashboard", href: "/", icon: Home },
-    {
-      name: "My Properties",
-      icon: Building,
-      children: [
-        { name: "Add Property", href: "/add-property", icon: Building },
-        { name: "Manage Properties", href: "/properties", icon: Building },
-      ],
-    },
+    { name: "Manage Property", href: "/properties", icon: Building },
   {
     name: "Booking & Scheduling",
     icon: Users,
@@ -54,7 +47,7 @@ interface SidebarProps {
 
 export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
   const [location] = useLocation();
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["My Properties", "Booking & Scheduling", "Marketing Tools"]));
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["Booking & Scheduling", "Marketing Tools"]));
 
   const toggleSection = (sectionName: string) => {
     const newExpanded = new Set(expandedSections);

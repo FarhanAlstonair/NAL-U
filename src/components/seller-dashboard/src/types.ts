@@ -1,5 +1,7 @@
 export type FormStep = 'details' | 'documents' | 'intent' | 'location' | 'media' | 'review';
 
+
+
 export interface Property {
   id: string;
   title: string;
@@ -25,9 +27,17 @@ export interface Property {
   createdAt: string;
   updatedAt: string;
   description?: string;
-  images?: string[];
-  videos?: string[];
+  images?: (string | { url: string; image?: string; thumbnail_url?: string })[];
+  videos?: (string | { url: string; thumbnail_url?: string; title?: string })[];
   imageCategories?: Record<string, unknown>;
+  // Additional property details
+  bathrooms?: number;
+  facing?: string;
+  furnishing?: string;
+  propertyAge?: string;
+  possessionStatus?: string;
+  nearbyPlaces?: string[];
+  propertyHighlights?: string[];
 }
 
 export interface PropertyFormData {

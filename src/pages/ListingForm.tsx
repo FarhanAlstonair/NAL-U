@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, Edit, FileText, Image as ImageIcon, Video, Globe, Maximize2 } from 'lucide-react';
+import { api } from '../components/seller-dashboard/src/utils/api';
 
 // Types
 interface ListingFormData {
@@ -1830,45 +1831,43 @@ export const ListingForm: React.FC = () => {
         const listingData = {
           title: data.title,
           description: data.description || '',
-          listing_type: data.listingType,
-          property_type: data.propertyType,
+          listingType: data.listingType,
+          propertyType: data.propertyType,
           address: data.address,
           city: data.city,
           locality: data.locality || '',
+          landmark: data.landmark || '',
           pincode: data.pincode,
-          built_up_area: data.builtUpArea ? parseInt(data.builtUpArea.toString()) : null,
-          carpet_area: data.carpetArea ? parseInt(data.carpetArea.toString()) : null,
+          builtUpArea: data.builtUpArea ? parseInt(data.builtUpArea.toString()) : null,
+          carpetArea: data.carpetArea ? parseInt(data.carpetArea.toString()) : null,
           bedrooms: data.bedrooms ? parseInt(data.bedrooms.toString()) : null,
           bathrooms: data.bathrooms ? parseInt(data.bathrooms.toString()) : null,
           facing: data.facing || '',
           furnishing: data.furnishing || '',
-          property_age: data.propertyAge || '',
-          sale_price: data.salePrice ? parseFloat(data.salePrice.toString()) : null,
-          monthly_rent: data.monthlyRent ? parseFloat(data.monthlyRent.toString()) : null,
-          security_deposit: data.securityDeposit ? parseFloat(data.securityDeposit.toString()) : null,
-          possession_status: data.possessionStatus || '',
-          amenities: data.amenities || []
+          propertyAge: data.propertyAge || '',
+          salePrice: data.salePrice ? parseFloat(data.salePrice.toString()) : null,
+          monthlyRent: data.monthlyRent ? parseFloat(data.monthlyRent.toString()) : null,
+          securityDeposit: data.securityDeposit ? parseFloat(data.securityDeposit.toString()) : null,
+          possessionStatus: data.possessionStatus || '',
+          amenities: data.amenities || [],
+          nearbyPlaces: data.nearbyPlaces || [],
+          latitude: data.latitude ? parseFloat(data.latitude.toString()) : null,
+          longitude: data.longitude ? parseFloat(data.longitude.toString()) : null,
+          images: data.images || [],
+          videos: data.videos || [],
+          virtualTourUrl: data.virtualTours && data.virtualTours.length > 0 ? data.virtualTours[0] : null
         };
         
         console.log('Mapped listing data:', listingData);
 
-        const response = await fetch('http://localhost:8000/api/listings/', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(listingData)
-        });
-
-        if (response.ok) {
-          const result = await response.json();
-          alert('Property listed successfully!');
-          console.log('Listing created:', result);
-        } else {
-          const error = await response.json();
-          console.error('API Error:', error);
-          alert('Failed to submit listing. Please try again.');
-        }
+        // Use the updated API method
+        const result = await api.createProperty(listingData);
+        
+        // Dispatch event to refresh property list
+        window.dispatchEvent(new CustomEvent('propertyAdded', { detail: result }));
+        
+        // Navigate back to properties page
+        window.location.href = '/seller/dashboard/properties';
       } catch (error) {
         console.error('Submission error:', error);
         alert('Failed to submit listing. Please try again.');
