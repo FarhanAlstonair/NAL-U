@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>Backend API Test</h1>
+    <button onclick="testConnection()">Test Connection</button>
+    <button onclick="testSellProperties()">Test Sell Properties</button>
+    <button onclick="testSubmission()">Test Property Submission</button>
+    <div id="results"></div>
+
+    <script>
+        const log = (message) => {
+            document.getElementById('results').innerHTML += '<p>' + message + '</p>';
+            console.log(message);
+        };
+
+        const testConnection = async () => {
+            log('🧪 Testing backend connection...');
+            try {
+                const response = await fetch('http://localhost:8000/api/listings/');
+                if (response.ok) {
+                    const data = await response.json();
+                    log('✅ Backend connection successful');
+                    log('Total properties: ' + data.length);
+                } else {
+                    log('❌ Backend responded with error: ' + response.status);
+                }
+            } catch (error) {
+                log('❌ Backend connection failed: ' + error.message);
+            }
+        };
+
+        const testSellProperties = async () => {
+            log('🧪 Testing sell properties fetch...');
+            try {
+                const response = await fetch('http://localhost:8000/api/listings/');
+                if (response.ok) {
+                    const allProperties = await response.json();
+                    const sellProperties = allProperties.filter(property => property.listing_type === 'sell');
+                    log('✅ Sell properties fetched successfully');
+                    log('Sell properties count: ' + sellProperties.length);
+                    sellProperties.forEach(prop => {
+                        log(`- ${prop.title} (ID: ${prop.id}, Photo: ${prop.photo ? 'Yes' : 'No'})`);
+                    });
+                } else {
+                    log('❌ Failed to fetch sell properties: ' + response.status);
+                }
+            } catch (error) {
+                log('❌ Error fetching sell properties: ' + error.message);
+            }
+        };
+
+        const testSubmission = async () => {
+            log('🧪 Testing property submission...');
+            try {
+                const formData = new FormData();
+                formData.append('title', 'API Test Property');
+                formData.append('listing_type', 'sell');
+                formData.append('property_type', 'apartment');
+                formData.append('address', 'Test Address');
+                formData.append('city', 'Test City');
+                formData.append('locality', 'Test Locality');
+                formData.append('pincode', '123456');
+                formData.append('sale_price', '2000000');
+
+                const response = await fetch('http://localhost:8000/api/listings/', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    log('✅ Property submission successful');
+                    log('Created property ID: ' + result.id);
+                } else {
+                    const error = await response.json();
+                    log('❌ Property submission failed: ' + JSON.stringify(error));
+                }
+            } catch (error) {
+                log('❌ Property submission error: ' + error.message);
+            }
+        };
+    </script>
+</body>
+</html>

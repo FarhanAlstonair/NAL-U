@@ -31,6 +31,7 @@ import AreaConverter from "./pages/AreaConverter";
 import LoginPage from "./pages/LoginPage";
 import BlogDetail from "./pages/BlogDetail";
 import { PremiumPackages } from "./pages/PremiumPackages";
+import { BuyerDashboard } from "./pages/BuyerDashboard";
 import { ListingProvider } from "./context/ListingContext";
 import { ScrollToTop } from "./components/ScrollToTop";
 import Chatbot from "./components/chatbot.jsx";
@@ -68,6 +69,7 @@ function AppContent() {
           <Route path="/seller/dashboard/*" element={<SellerDashboard />} />
           <Route path="/admin" element={<AdminLogin />} />
           <Route path="/admin/dashboard/*" element={<AdminDashboard />} />
+          <Route path="/buyer/dashboard" element={<BuyerDashboard />} />
           <Route path="/properties" element={<Properties />} />
           <Route path="/property/:id" element={<PropertyDetail />} />
           <Route path="/bidding-property/:id" element={<BiddingPropertyDetail />} />
