@@ -4,6 +4,8 @@ import ListPropertyPage from "./pages/ListPropertyPage";
 import { ListingForm } from "@/pages/ListingForm";
 import leads from "./pages/leads";
 import bookings from "./pages/bookings";
+import BookingScheduling from "./pages/BookingScheduling";
+import MarketingTools from "./pages/MarketingTools";
 import documents from "./pages/documents";
 import campaigns from "./pages/campaigns";
 import analytics from "./pages/analytics";
@@ -27,6 +29,8 @@ export const routes = [
   { path: "/list-property", component: ListPropertyPage },
   { path: "/leads", component: leads },
   { path: "/bookings", component: bookings },
+  { path: "/booking-scheduling", component: BookingScheduling },
+  { path: "/marketing-tools", component: MarketingTools },
   { path: "/documents", component: documents },
   { path: "/campaigns", component: campaigns },
   { path: "/analytics", component: analytics },
