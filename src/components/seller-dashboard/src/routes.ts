@@ -23,7 +23,7 @@ import PropertyDetails from "./pages/PropertyDetails";
 import NotFound from "./pages/not-found";
 
 export const routes = [
-  { path: "/", component: PremiumPropertyDashboard },
+  { path: "/", component: Dashboard },
   { path: "/properties", component: PremiumPropertyDashboard },
   { path: "/add-property", component: ListPropertyPage },
   { path: "/list-property", component: ListPropertyPage },
