@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework import status, viewsets, permissions
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -7,9 +8,10 @@ from .serializers import (
     UserRegistrationSerializer,
     UserLoginSerializer,
     UserSerializer,
-    ListingSerializer
+    ListingSerializer,
+    ContactInquirySerializer
 )
-from .models import User, Listing
+from .models import User, Listing, PropertyDocument, ContactInquiry
 
 
 @api_view(['POST'])
@@ -50,7 +52,7 @@ def login(request):
 
 # Listings API
 class ListingViewSet(viewsets.ModelViewSet):
-    queryset = Listing.objects.all().order_by('-created_at')
+    queryset = Listing.objects.prefetch_related('documents').all().order_by('-created_at')
     serializer_class = ListingSerializer
     permission_classes = [permissions.AllowAny]
 
@@ -67,11 +69,41 @@ class ListingViewSet(viewsets.ModelViewSet):
             serializer.save(listed_by=anonymous_user)
 
     def get_queryset(self):
-        # Return all listings for anonymous users
+        # Return all listings with documents for anonymous users
         if not self.request.user.is_authenticated:
-            return Listing.objects.all().order_by('-created_at')
+            return Listing.objects.prefetch_related('documents').all().order_by('-created_at')
         # Agents, sellers, admins see only their own listings
         if self.request.user.user_role in ['agent', 'seller', 'admin']:
-            return Listing.objects.filter(listed_by=self.request.user).order_by('-created_at')
+            return Listing.objects.prefetch_related('documents').filter(listed_by=self.request.user).order_by('-created_at')
         # Buyers see all listings
-        return Listing.objects.all().order_by('-created_at')
+        return Listing.objects.prefetch_related('documents').all().order_by('-created_at')
+    
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        data = serializer.data
+        
+        # Ensure photo URL is absolute
+        if data.get('photo') and not data['photo'].startswith('http'):
+            data['photo'] = request.build_absolute_uri(data['photo'])
+            
+        # Ensure image URLs are absolute
+        if data.get('images'):
+            absolute_images = []
+            for img in data['images']:
+                if isinstance(img, str) and not img.startswith('http'):
+                    absolute_images.append(request.build_absolute_uri(settings.MEDIA_URL + img))
+                else:
+                    absolute_images.append(img)
+            data['images'] = absolute_images
+            
+        return Response(data)
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def contact_inquiry(request):
+    serializer = ContactInquirySerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        return Response({'message': 'Contact inquiry submitted successfully'}, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

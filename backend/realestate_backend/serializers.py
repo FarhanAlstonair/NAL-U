@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth import authenticate
-from .models import User, Listing
+from .models import User, Listing, PropertyDocument, ContactInquiry
 
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
@@ -63,8 +63,20 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ['id', 'username', 'email', 'first_name', 'last_name', 'mobile', 'user_role']
 
 
+class PropertyDocumentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PropertyDocument
+        fields = ['name', 'file_url', 'file_size', 'file_type', 'document_type']
+
+class ContactInquirySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ContactInquiry
+        fields = ['property', 'name', 'email', 'phone', 'message']
+
+
 class ListingSerializer(serializers.ModelSerializer):
     listed_by = UserSerializer(read_only=True)
+    documents = PropertyDocumentSerializer(many=True, read_only=True)
     photo = serializers.ImageField(required=False)
 
     class Meta:

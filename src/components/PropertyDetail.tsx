@@ -1,389 +1,724 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
-const properties = [
-  {
-    id: 1,
-    title: "Sattva Vasanta Skye",
-    location: "Devanahalli, North Bangalore",
-    beds: 3,
-    baths: 2,
-    area: "1,200 sq ft",
-    price: "₹1.2 Cr",
-    imageUrl: "/images/property1.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL A+",
-    urgent: false,
-    description: "A beautiful home with modern amenities and spacious rooms."
-  },
-  {
-    id: 2,
-    title: "Prestige Lakeside Habitat",
-    location: "Whitefield, Bangalore",
-    beds: 4,
-    baths: 3,
-    area: "2,800 sq ft",
-    price: "₹2.5 Cr",
-    imageUrl: "/images/property2.jpg",
-    badges: ["NAL Verified", "Urgent Sale"],
-    rating: "RIBL A",
-    urgent: true,
-    description: "Luxurious lakeside living with all conveniences nearby."
-  },
-  {
-    id: 3,
-    title: "Godrej Meridien",
-    location: "Sector 106, Gurgaon",
-    beds: 2,
-    baths: 2,
-    area: "1,100 sq ft",
-    price: "₹85 L",
-    imageUrl: "/images/property3.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL B+",
-    urgent: false,
-    description: "Comfortable and elegant living spaces in a prime location."
-  },
-  {
-    id: 4,
-    title: "Lodha Serenity",
-    location: "Kolshet Road, Thane West",
-    beds: 3,
-    baths: 3,
-    area: "1,800 sq ft",
-    price: "₹2.8 Cr – ₹6.5 Cr",
-    imageUrl: "/images/property4.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL A+",
-    urgent: false,
-    description: "Serene environment with top-notch facilities."
-  },
-  {
-    id: 5,
-    title: "Modern Apartment",
-    location: "Koramangala, Bangalore",
-    beds: 3,
-    baths: 2,
-    area: "1,500 sq ft",
-    price: "₹1.8 Cr",
-    imageUrl: "/images/property5.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL A",
-    urgent: false,
-    description: "Modern design with excellent connectivity."
-  },
-  {
-    id: 6,
-    title: "Elegant Villa",
-    location: "Whitefield, Bangalore",
-    beds: 4,
-    baths: 4,
-    area: "3,000 sq ft",
-    price: "₹3.5 Cr",
-    imageUrl: "/images/property6.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL A+",
-    urgent: false,
-    description: "Spacious villa with beautiful interiors."
-  },
-  {
-    id: 7,
-    title: "City Center Apartment",
-    location: "MG Road, Bangalore",
-    beds: 2,
-    baths: 2,
-    area: "1,200 sq ft",
-    price: "₹1.1 Cr",
-    imageUrl: "/images/property7.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL B+",
-    urgent: false,
-    description: "Convenient city living with modern amenities."
-  },
-  {
-    id: 8,
-    title: "Luxury Penthouse",
-    location: "Koramangala, Bangalore",
-    beds: 3,
-    baths: 3,
-    area: "2,500 sq ft",
-    price: "₹4.2 Cr",
-    imageUrl: "/images/property8.jpg",
-    badges: ["NAL Verified", "Urgent Sale"],
-    rating: "RIBL A",
-    urgent: true,
-    description: "Exclusive penthouse with panoramic views."
-  },
-  {
-    id: 9,
-    title: "Cozy Cottage",
-    location: "Indiranagar, Bangalore",
-    beds: 2,
-    baths: 1,
-    area: "900 sq ft",
-    price: "₹75 L",
-    imageUrl: "/images/property9.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL B",
-    urgent: false,
-    description: "Charming cottage in a quiet neighborhood."
-  },
-  {
-    id: 10,
-    title: "Modern Studio",
-    location: "HSR Layout, Bangalore",
-    beds: 1,
-    baths: 1,
-    area: "600 sq ft",
-    price: "₹50 L",
-    imageUrl: "/images/property10.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL A",
-    urgent: false,
-    description: "Compact and efficient studio apartment."
-  },
-];
+interface Property {
+  id: number;
+  // Personal Details
+  owner_name: string;
+  company_name?: string;
+  mobile: string;
+  email: string;
+  
+  // Property Info
+  title: string;
+  description?: string;
+  category?: string;
+  price?: number;
+  specifications?: string[];
+  
+  // Listing & Property Type
+  listing_type: 'sell' | 'rent' | 'urgent-sale' | 'bidding';
+  property_type: 'apartment' | 'villa' | 'house' | 'commercial' | 'pg-coliving';
+  
+  // Property Details
+  built_up_area?: number;
+  carpet_area?: number;
+  plot_area?: number;
+  super_area?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  balconies?: number;
+  floor_number?: string;
+  total_floors?: string;
+  facing: string;
+  furnishing: string;
+  property_age: string;
+  lease_terms?: string;
+  common_facilities?: string[];
+  
+  // Pricing
+  sale_price?: string;
+  price_per_sqft?: number;
+  monthly_rent?: string;
+  security_deposit?: string;
+  price_negotiable: boolean;
+  loan_availability: boolean;
+  possession_status: string;
+  
+  // Bidding specific
+  starting_bidding_price?: number;
+  minimum_increment?: number;
+  reserve_price?: number;
+  auction_start_date?: string;
+  auction_start_time?: string;
+  auction_end_date?: string;
+  auction_end_time?: string;
+  timezone?: string;
+  urgent_sale_start_date?: string;
+  urgent_sale_start_time?: string;
+  urgent_sale_end_date?: string;
+  urgent_sale_end_time?: string;
+  actual_price?: number;
+  deposit_requirement?: number;
+  bidder_registration_fee?: number;
+  auction_eligibility?: string;
+  
+  // Location
+  city: string;
+  locality: string;
+  address: string;
+  landmark?: string;
+  pincode?: string;
+  latitude?: number;
+  longitude?: number;
+  nearby_places?: string[];
+  
+  // Features
+  amenities: string[];
+  features: string[];
+  highlights: string[];
+  
+  // Media
+  images: string[];
+  videos?: string[];
+  house_plan?: string;
+  three_d_plan?: string;
+  three_sixty_view?: string;
+  virtual_tours?: string[];
+  
+  // Documents
+  documents?: {
+    name: string;
+    file_url: string;
+    file_size?: string;
+    file_type?: string;
+    document_type?: string;
+  }[];
+  
+  // Contact & Verification
+  contact_type: 'owner' | 'agent';
+  kyc_verified: boolean;
+  phone_verified: boolean;
+  email_verified: boolean;
+  
+  // System fields
+  photo: string;
+  state: string;
+  created_at: string;
+}
 
 export function PropertyDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const propertyId = Number(id);
-  const property = properties.find((p) => p.id === propertyId);
+  const [property, setProperty] = useState<Property | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('overview');
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    message: "I'm interested in this property..."
+  });
+
+  useEffect(() => {
+    const fetchProperty = async () => {
+      try {
+        console.log('Fetching property with ID:', id);
+        const response = await fetch(`http://localhost:8000/api/listings/${id}/`);
+        console.log('Response status:', response.status);
+        console.log('Response ok:', response.ok);
+        
+        if (response.ok) {
+          const data = await response.json();
+          console.log('Property data received:', data);
+          setProperty(data);
+        } else {
+          console.error('API response not ok:', response.status, response.statusText);
+          const errorText = await response.text();
+          console.error('Error response:', errorText);
+          setProperty(null);
+        }
+      } catch (error) {
+        console.error('Error fetching property:', error);
+        setProperty(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProperty();
+  }, [id]);
+
+  const formatPrice = (price: string) => {
+    const numPrice = parseFloat(price);
+    if (numPrice >= 10000000) return `₹${(numPrice / 10000000).toFixed(1)} Cr`;
+    if (numPrice >= 100000) return `₹${(numPrice / 100000).toFixed(0)} L`;
+    return `₹${numPrice.toLocaleString()}`;
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log('Form submitted:', formData);
+  };
+
+  const handleContactSubmit = async () => {
+    try {
+      const response = await fetch('http://localhost:8000/api/contact-inquiry/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          property: property?.id,
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          message: formData.message
+        })
+      });
+      
+      if (response.ok) {
+        alert('Contact inquiry submitted successfully!');
+        setFormData({ name: '', email: '', phone: '', message: "I'm interested in this property..." });
+      } else {
+        alert('Failed to submit inquiry. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error submitting contact inquiry:', error);
+      alert('Error submitting inquiry. Please try again.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-4xl mx-auto p-8 text-center">
+        <p className="text-gray-500">Loading property details...</p>
+      </div>
+    );
+  }
 
   if (!property) {
     return (
       <div className="max-w-4xl mx-auto p-8">
         <h2 className="text-2xl font-bold mb-4">Property Not Found</h2>
+        <p className="text-gray-600 mb-4">Property ID: {id}</p>
+        <p className="text-gray-600 mb-4">Unable to load property details. This could be due to:</p>
+        <ul className="list-disc list-inside text-gray-600 mb-4">
+          <li>Property doesn't exist</li>
+          <li>Network connection issue</li>
+          <li>Server error</li>
+        </ul>
         <button
           onClick={() => navigate(-1)}
-          className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 mr-4"
         >
           Go Back
+        </button>
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-4 bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700"
+        >
+          Retry
         </button>
       </div>
     );
   }
 
+  const allImages = (() => {
+    const images = [];
+    if (property?.photo) {
+      const photoUrl = property.photo.startsWith('http') ? property.photo : `http://localhost:8000${property.photo}`;
+      images.push(photoUrl);
+    }
+    if (property?.images && property.images.length > 0) {
+      property.images.forEach(img => {
+        const imgUrl = img.startsWith('http') ? img : `http://localhost:8000${img}`;
+        images.push(imgUrl);
+      });
+    }
+    return images.length > 0 ? images : ["https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&h=400&fit=crop"];
+  })();
+
   return (
-    <div className="max-w-7xl mx-auto p-6 bg-white rounded-lg shadow-lg space-y-8">
-      <button
-        onClick={() => navigate(-1)}
-        className="mb-4 text-gray-700 hover:text-gray-900 flex items-center space-x-2"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-        <span>Back to Properties</span>
-      </button>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="relative">
-          <img src={property.imageUrl} alt={property.title} className="w-full h-[400px] object-cover rounded-lg shadow" />
-          <div className="absolute top-4 left-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded flex items-center space-x-2 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14m0-4v4m0-4L9 9m6 1l-6 3m6-3v4m0 0L9 15" />
-            </svg>
-            <span>3D/360° Tour</span>
-          </div>
-          <div className="absolute top-4 right-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded cursor-pointer">
-            +53
-          </div>
+    <div className="bg-white min-h-screen">
+      {/* Image Gallery */}
+      <div className="relative h-96 bg-gray-200">
+        <img 
+          src={allImages[currentImageIndex]} 
+          alt={property?.title} 
+          className="w-full h-full object-cover" 
+          onError={(e) => {
+            e.currentTarget.src = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&h=400&fit=crop";
+          }}
+        />
+        <button 
+          onClick={() => setCurrentImageIndex(prev => prev > 0 ? prev - 1 : allImages.length - 1)}
+          className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/80 p-2 rounded-full hover:bg-white"
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <button 
+          onClick={() => setCurrentImageIndex(prev => prev < allImages.length - 1 ? prev + 1 : 0)}
+          className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/80 p-2 rounded-full hover:bg-white"
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Thumbnail Gallery */}
+      <div className="px-4 py-2 bg-white border-b">
+        <div className="flex space-x-2 overflow-x-auto">
+          {allImages.map((image, index) => (
+            <img
+              key={index}
+              src={image}
+              alt={`${property?.title} ${index + 1}`}
+              className={`w-20 h-16 object-cover rounded cursor-pointer border-2 ${
+                index === currentImageIndex ? 'border-blue-500' : 'border-gray-200'
+              }`}
+              onClick={() => setCurrentImageIndex(index)}
+              onError={(e) => {
+                e.currentTarget.src = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&h=400&fit=crop";
+              }}
+            />
+          ))}
         </div>
-        <div>
-          <h1 className="text-4xl font-extrabold text-gray-900">{property.title}</h1>
-          <p className="text-gray-600 mt-1">by Sattva Group</p>
-          <p className="text-gray-700 mt-4 flex items-center space-x-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 12.414a2 2 0 10-2.828 2.828l4.243 4.243a8 8 0 1111.314-11.314z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span>{property.location}</span>
-          </p>
-          <div className="mt-6 bg-gray-50 p-6 rounded-lg space-y-4">
-            <div className="flex items-center space-x-4">
-              <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">New Launch</span>
-              <button className="text-gray-700 underline text-sm">RERA</button>
-              <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold">Possession: Dec 2027</span>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-6">
+        {/* Debug Info - Remove in production */}
+        {process.env.NODE_ENV === 'development' && (
+          <div className="mb-4 p-2 bg-yellow-100 text-xs">
+            <p>Images: {property?.images?.length || 0} | Photo: {property?.photo ? 'Yes' : 'No'} | Documents: {property?.documents?.length || 0}</p>
+          </div>
+        )}
+        {/* Two Column Layout: 70% Left, 30% Right */}
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Left Column (70%) */}
+          <div className="lg:w-[70%]">
+            {/* Property Header */}
+            <div className="mb-6">
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">{property?.title}</h1>
+              <p className="text-gray-600 mb-4">{property?.locality}, {property?.city}, {property?.state}</p>
+              <span className="text-3xl font-bold text-blue-600">{formatPrice(property?.sale_price || '0')}</span>
             </div>
-            <div>
-              <p className="text-3xl font-extrabold text-gray-900">₹83.47 L – ₹2.45 Cr</p>
-              <p className="text-gray-600">₹8,500 - ₹12,000/sq.ft</p>
-              <p className="text-gray-700 font-semibold mt-2">EMI from ₹41.4K</p>
+
+            {/* Tabs */}
+            <div className="border-b border-gray-200 mb-6">
+              <nav className="flex space-x-8">
+                {['overview', 'amenities', 'location', 'documents'].map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setActiveTab(tab)}
+                    className={`py-2 px-1 border-b-2 font-medium text-sm capitalize ${
+                      activeTab === tab
+                        ? 'border-blue-500 text-blue-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </nav>
+            </div>
+
+            {/* Tab Content */}
+            {activeTab === 'overview' && (
+              <div>
+                <h2 className="text-xl font-bold mb-4">Property Details</h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                  <div className="text-center p-4 bg-gray-50 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">{property?.bedrooms || 'N/A'}</div>
+                    <div className="text-sm text-gray-600">BHK</div>
+                  </div>
+                  <div className="text-center p-4 bg-gray-50 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">{property?.bathrooms || 'N/A'}</div>
+                    <div className="text-sm text-gray-600">Bathrooms</div>
+                  </div>
+                  <div className="text-center p-4 bg-gray-50 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">{property?.built_up_area || property?.carpet_area || 'N/A'}</div>
+                    <div className="text-sm text-gray-600">sq.ft</div>
+                  </div>
+                  <div className="text-center p-4 bg-gray-50 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600 capitalize">{property?.property_type || 'Property'}</div>
+                    <div className="text-sm text-gray-600">Type</div>
+                  </div>
+                </div>
+                <div className="flex space-x-4 mb-6">
+                  <button className="bg-blue-600 text-white px-6 py-2 rounded-lg flex items-center space-x-2">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                    <span>Contact Agent</span>
+                  </button>
+                  <button className="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg flex items-center space-x-2">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3a1 1 0 011-1h6a1 1 0 011 1v4h3a1 1 0 011 1v9a1 1 0 01-1 1H5a1 1 0 01-1-1V8a1 1 0 011-1h3z" />
+                    </svg>
+                    <span>Schedule a Tour</span>
+                  </button>
+                </div>
+                {property?.description && (
+                  <div>
+                    <h3 className="text-lg font-semibold mb-3">Description</h3>
+                    <p className="text-gray-700 leading-relaxed mb-6">{property.description}</p>
+                  </div>
+                )}
+                
+                <div className="mb-6">
+                  <h3 className="text-lg font-semibold mb-3">Property Features</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {property?.facing && (
+                      <div className="flex items-center space-x-2">
+                        <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        <span>Facing: {property.facing}</span>
+                      </div>
+                    )}
+                    {property?.furnishing && (
+                      <div className="flex items-center space-x-2">
+                        <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        <span>Furnishing: {property.furnishing}</span>
+                      </div>
+                    )}
+                    {property?.property_age && (
+                      <div className="flex items-center space-x-2">
+                        <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        <span>Property Age: {property.property_age}</span>
+                      </div>
+                    )}
+                    {property?.carpet_area && (
+                      <div className="flex items-center space-x-2">
+                        <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        <span>Carpet Area: {property.carpet_area} sq.ft</span>
+                      </div>
+                    )}
+                    {property?.plot_area && (
+                      <div className="flex items-center space-x-2">
+                        <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        <span>Plot Area: {property.plot_area} sq.ft</span>
+                      </div>
+                    )}
+                    {property?.floor_number && (
+                      <div className="flex items-center space-x-2">
+                        <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        <span>Floor: {property.floor_number}</span>
+                      </div>
+                    )}
+                    {property?.total_floors && (
+                      <div className="flex items-center space-x-2">
+                        <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        <span>Total Floors: {property.total_floors}</span>
+                      </div>
+                    )}
+                    {property?.balconies && (
+                      <div className="flex items-center space-x-2">
+                        <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        <span>Balconies: {property.balconies}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                
+                {/* Property Highlights */}
+                {property?.highlights && property.highlights.length > 0 && (
+                  <div className="mb-6">
+                    <h3 className="text-lg font-semibold mb-3">Property Highlights</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {property.highlights.map((highlight, index) => (
+                        <span key={index} className="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full">
+                          {highlight}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {/* Additional Information */}
+                <div className="mb-6">
+                  <h3 className="text-lg font-semibold mb-3">Additional Information</h3>
+                  <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+                    <p><strong>Listing Type:</strong> <span className="capitalize">{property?.listing_type}</span></p>
+                    <p><strong>Possession Status:</strong> <span className="capitalize">{property?.possession_status || 'Ready to move'}</span></p>
+                    {property?.monthly_rent && (
+                      <p><strong>Monthly Rent:</strong> ₹{parseFloat(property.monthly_rent).toLocaleString()}</p>
+                    )}
+                    {property?.security_deposit && (
+                      <p><strong>Security Deposit:</strong> ₹{parseFloat(property.security_deposit).toLocaleString()}</p>
+                    )}
+                    {property?.price_negotiable !== undefined && (
+                      <p><strong>Price Negotiable:</strong> {property.price_negotiable ? 'Yes' : 'No'}</p>
+                    )}
+                    {property?.loan_availability !== undefined && (
+                      <p><strong>Loan Available:</strong> {property.loan_availability ? 'Yes' : 'No'}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'amenities' && (
+              <div>
+                <h2 className="text-xl font-bold mb-4">Amenities</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {property?.amenities?.length > 0 ? property.amenities.map((amenity, index) => (
+                    <div key={index} className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+                      <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                      <span className="text-gray-700">{amenity}</span>
+                    </div>
+                  )) : (
+                    <>
+                      <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+                        <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                        <span>24/7 Security</span>
+                      </div>
+                      <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+                        <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                        <span>Swimming Pool</span>
+                      </div>
+                      <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+                        <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                        <span>Gym</span>
+                      </div>
+                      <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+                        <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                        <span>Clubhouse</span>
+                      </div>
+                      <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+                        <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                        <span>Indoor Games</span>
+                      </div>
+                      <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+                        <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                        <span>Jogging Track</span>
+                      </div>
+                      <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+                        <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                        <span>Covered Parking</span>
+                      </div>
+                      <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+                        <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                        <span>Children's Play Area</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'location' && (
+              <div>
+                <h2 className="text-xl font-bold mb-4">Location</h2>
+                <div className="mb-4">
+                  <p className="text-gray-700 mb-2">
+                    <strong>Address:</strong> {property?.address || 'Address not available'}
+                  </p>
+                  <p className="text-gray-700 mb-2">
+                    <strong>Locality:</strong> {property?.locality}
+                  </p>
+                  <p className="text-gray-700 mb-2">
+                    <strong>City:</strong> {property?.city}, {property?.state}
+                  </p>
+                  <p className="text-gray-700 mb-2">
+                    <strong>Pincode:</strong> {property?.pincode}
+                  </p>
+                  {property?.landmark && (
+                    <p className="text-gray-700 mb-2">
+                      <strong>Landmark:</strong> {property.landmark}
+                    </p>
+                  )}
+                  {(property?.latitude && property?.longitude) && (
+                    <p className="text-gray-700 mb-4">
+                      <strong>Coordinates:</strong> {property.latitude}, {property.longitude}
+                    </p>
+                  )}
+                </div>
+                
+                {/* Nearby Places */}
+                {property?.nearby_places && property.nearby_places.length > 0 && (
+                  <div className="mb-4">
+                    <h3 className="text-lg font-semibold mb-3">Nearby Places</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {property.nearby_places.map((place, index) => (
+                        <span key={index} className="px-3 py-1 bg-purple-100 text-purple-800 text-sm rounded-full">
+                          {place}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                <div className="bg-gray-100 h-64 rounded-lg flex items-center justify-center">
+                  <p className="text-gray-500">Map integration coming soon</p>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'documents' && (
+              <div>
+                <h2 className="text-xl font-bold mb-4">Property Documents</h2>
+                {property?.documents && property.documents.length > 0 ? (
+                  <>
+                    <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+                      <div className="flex items-center space-x-2">
+                        <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span className="font-medium text-green-800">All documents verified by NAL India</span>
+                      </div>
+                      <p className="text-green-700 text-sm mt-2">Our legal experts have verified all property documents for authenticity and compliance with regulations.</p>
+                    </div>
+                    <div className="space-y-4">
+                      {property.documents.map((doc, index) => (
+                        <div key={index} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                          <div>
+                            <div className="font-medium">{doc.name}</div>
+                            <div className="text-sm text-gray-500">
+                              {doc.file_type || 'PDF'}{doc.file_size ? `, ${doc.file_size}` : ''}
+                            </div>
+                          </div>
+                          <a 
+                            href={doc.file_url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-blue-600 hover:text-blue-800"
+                          >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                          </a>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                      <div className="flex items-center space-x-2">
+                        <svg className="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                        </svg>
+                        <span className="font-medium text-yellow-800">Documents pending upload</span>
+                      </div>
+                      <p className="text-yellow-700 text-sm mt-2">Property owner needs to upload required documents for verification.</p>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg bg-gray-50">
+                        <div>
+                          <div className="font-medium text-gray-600">Property Registration</div>
+                          <div className="text-sm text-gray-500">Required document</div>
+                        </div>
+                        <span className="text-gray-400">Pending</span>
+                      </div>
+                      <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg bg-gray-50">
+                        <div>
+                          <div className="font-medium text-gray-600">NOC Certificate</div>
+                          <div className="text-sm text-gray-500">Required document</div>
+                        </div>
+                        <span className="text-gray-400">Pending</span>
+                      </div>
+                      <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg bg-gray-50">
+                        <div>
+                          <div className="font-medium text-gray-600">Tax Receipt</div>
+                          <div className="text-sm text-gray-500">Required document</div>
+                        </div>
+                        <span className="text-gray-400">Pending</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Right Column (30%) - Inquiry Form */}
+          <div className="lg:w-[30%]">
+            <div className="lg:sticky lg:top-6">
+              <div className="bg-white border border-gray-200 rounded-xl shadow-lg p-6">
+                <h3 className="text-xl font-bold mb-6">Interested in this property?</h3>
+                <form onSubmit={handleFormSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({...formData, email: e.target.value})}
+                      placeholder="example@email.com"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                    <input
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Message</label>
+                    <textarea
+                      value={formData.message}
+                      onChange={(e) => setFormData({...formData, message: e.target.value})}
+                      rows={4}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors mb-3"
+                  >
+                    Submit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleContactSubmit}
+                    className="w-full bg-[#0056D2] text-white py-3 px-6 rounded-xl font-medium hover:bg-[#0056D2]/90 transition-colors"
+                  >
+                    Contact Us
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         </div>
       </div>
-      <p className="mt-8 text-purple-800 text-lg leading-relaxed">{property.description}</p>
-
-      {/* New Sections */}
-      <section className="bg-white p-6 rounded-lg shadow-lg">
-        <h2 className="text-3xl font-bold mb-6 text-pink-700 border-b-4 border-pink-400 pb-2">Overview</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-6 text-center text-gray-700">
-          <div className="p-4 bg-gray-50 rounded-lg shadow">
-            <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-8 w-8 mb-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M3 6h18M3 14h18M3 18h18" />
-            </svg>
-            <p className="font-semibold text-lg">15.82 acres</p>
-            <p className="text-sm text-gray-500">Project Area</p>
-          </div>
-          <div className="p-4 bg-gray-50 rounded-lg shadow">
-            <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-8 w-8 mb-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-            </svg>
-            <p className="font-semibold text-lg">16 / 1077</p>
-            <p className="text-sm text-gray-500">Buildings/Units</p>
-          </div>
-          <div className="p-4 bg-gray-50 rounded-lg shadow">
-            <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-8 w-8 mb-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <rect width="20" height="12" x="2" y="6" rx="2" ry="2" />
-            </svg>
-            <p className="font-semibold text-lg">731–2254 sq.ft</p>
-            <p className="text-sm text-gray-500">Sizes (SBA)</p>
-          </div>
-          <div className="p-4 bg-gray-50 rounded-lg shadow">
-            <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-8 w-8 mb-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M3 6h18M3 14h18M3 18h18" />
-            </svg>
-            <p className="font-semibold text-lg">1/2/3/4 BHK</p>
-            <p className="text-sm text-gray-500">Configurations</p>
-          </div>
-          <div className="p-4 bg-gray-50 rounded-lg shadow">
-            <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-8 w-8 mb-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8 7v6a4 4 0 008 0V7" />
-            </svg>
-            <p className="font-semibold text-lg">Apr 2024</p>
-            <p className="text-sm text-gray-500">Launch</p>
-          </div>
-          <div className="p-4 bg-gray-50 rounded-lg shadow">
-            <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-8 w-8 mb-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <p className="font-semibold text-lg">Dec 2027</p>
-            <p className="text-sm text-gray-500">Possession</p>
-          </div>
-        </div>
-        <p className="mt-6 text-gray-700 leading-relaxed text-lg">
-          Experience luxury living in this meticulously designed residential project located strategically on Bellary Road with direct connectivity to the International Airport. This premium development offers world-class amenities, sustainable features like rainwater harvesting and solar heating, and modern living spaces designed for the discerning homebuyer seeking both comfort and convenience.
-        </p>
-      </section>
-
-      <section className="bg-white p-6 rounded-lg shadow-lg mt-8">
-        <h2 className="text-3xl font-bold mb-6 text-pink-700 border-b-4 border-pink-400 pb-2">Key Highlights</h2>
-        <ul className="list-disc list-inside text-gray-700 space-y-2">
-          <li>Prime location with excellent connectivity</li>
-          <li>Modern amenities and world-class facilities</li>
-          <li>Sustainable and eco-friendly design</li>
-          <li>High-quality construction with premium materials</li>
-          <li>24/7 security and maintenance services</li>
-        </ul>
-      </section>
-
-      <section className="bg-white p-6 rounded-lg shadow-lg mt-8">
-        <h2 className="text-3xl font-bold mb-6 text-pink-700 border-b-4 border-pink-400 pb-2">Amenities & Facilities</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          <div className="flex items-center space-x-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span className="text-gray-700">Swimming Pool</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span className="text-gray-700">Gym</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span className="text-gray-700">Garden</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span className="text-gray-700">24/7 Security</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span className="text-gray-700">Parking</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            <span className="text-gray-700">Power Backup</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white p-6 rounded-lg shadow-lg mt-8">
-        <h2 className="text-3xl font-bold mb-6 text-pink-700 border-b-4 border-pink-400 pb-2">Location & Connectivity</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <h3 className="text-xl font-semibold mb-4">Nearby Places</h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-1">
-              <li>Shopping Malls</li>
-              <li>Metro Station</li>
-              <li>Schools & Colleges</li>
-              <li>Hospitals</li>
-              <li>Restaurants</li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="text-xl font-semibold mb-4">Connectivity</h3>
-            <ul className="list-disc list-inside text-gray-700 space-y-1">
-              <li>5 km from International Airport</li>
-              <li>2 km from Metro Station</li>
-              <li>Direct access to major highways</li>
-              <li>Close to shopping malls and entertainment hubs</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white p-6 rounded-lg shadow-lg mt-8">
-        <h2 className="text-3xl font-bold mb-6 text-pink-700 border-b-4 border-pink-400 pb-2">Floor Plans</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="text-center">
-            <img src="https://via.placeholder.com/400x300?text=Floor+Plan+1" alt="Floor Plan 1" className="w-full h-48 object-cover rounded-lg shadow" />
-            <p className="mt-2 text-gray-700">Ground Floor Plan</p>
-          </div>
-          <div className="text-center">
-            <img src="https://via.placeholder.com/400x300?text=Floor+Plan+2" alt="Floor Plan 2" className="w-full h-48 object-cover rounded-lg shadow" />
-            <p className="mt-2 text-gray-700">First Floor Plan</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white p-6 rounded-lg shadow-lg mt-8">
-        <h2 className="text-3xl font-bold mb-6 text-pink-700 border-b-4 border-pink-400 pb-2">Contact Sales Team</h2>
-        <form className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-gray-700 font-semibold mb-2">Name</label>
-              <input type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" placeholder="Your Name" />
-            </div>
-            <div>
-              <label className="block text-gray-700 font-semibold mb-2">Email</label>
-              <input type="email" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" placeholder="Your Email" />
-            </div>
-          </div>
-          <div>
-            <label className="block text-gray-700 font-semibold mb-2">Phone</label>
-            <input type="tel" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" placeholder="Your Phone Number" />
-          </div>
-          <div>
-            <label className="block text-gray-700 font-semibold mb-2">Message</label>
-            <textarea className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500" rows={4} placeholder="Your Message"></textarea>
-          </div>
-          <button type="submit" className="bg-pink-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-pink-700 transition">
-            Send Message
-          </button>
-        </form>
-      </section>
     </div>
   );
 }
