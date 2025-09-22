@@ -1,19 +1,68 @@
-// src/utils/api.ts
-import { Property, PropertyFormData } from '../types';
+const API_BASE = 'http://localhost:8000/api';
 
+// Types
+interface Property {
+  id: string;
+  title: string;
+  type: string;
+  bhk?: string;
+  address: string;
+  city: string;
+  state: string;
+  pincode: string;
+  landmark: string;
+  area: number;
+  price: number;
+  listingIntent: string;
+  status: string;
+  amenities: string[];
+  customAmenities: string[];
+  virtualTour?: string;
+  sellerType: string;
+  biddingEnabled: boolean;
+  coordinates?: { lat: number; lng: number };
+  views: number;
+  inquiries: number;
+  createdAt: string;
+  updatedAt: string;
+  description: string;
+  images: Array<{ url: string; category?: string }>;
+  videos: Array<{ url: string; thumbnail_url?: string; title?: string }>;
+  imageCategories: { [key: string]: Array<{ url: string }> };
+  bathrooms?: number;
+  facing?: string;
+  furnishing?: string;
+  propertyAge?: string;
+  possessionStatus?: string;
+  nearbyPlaces?: string[];
+  propertyHighlights?: string[];
+}
 
-const API_BASE = ((import.meta as any).env?.VITE_API_BASE)
-  || ((window as any).__API_BASE)
-  || 'http://localhost:8000/api';
+interface PropertyFormData {
+  title: string;
+  description?: string;
+  type: string;
+  listingIntent: string;
+  address: string;
+  city: string;
+  state?: string;
+  pincode: string;
+  landmark?: string;
+  area: number;
+  bhk?: string;
+  price: number;
+  amenities: string[];
+}
 
-// 🧠 mapper: Django Listing model -> frontend Property
+// Helper function to map backend data to frontend format
 function mapRowToProperty(row: any): Property {
-  // Handle images - prioritize uploaded images, fallback to primary_image, then default
+  // Handle images
   let images = [];
   if (row.images && Array.isArray(row.images) && row.images.length > 0) {
-    images = row.images.map(img => img.url || img.image || img);
-  } else if (row.primary_image_url) {
-    images = [row.primary_image_url];
+    images = row.images.map(img => ({
+      url: img.image || img.url || img,
+      category: img.category || 'interior'
+    }));
   } else if (row.primary_image) {
     images = [row.primary_image];
   }
@@ -127,6 +176,8 @@ export const api = {
     }
     
     const result = await res.json();
+    console.log('Property created with ID:', result.id);
+    console.log('Form data received:', data);
     
     // Upload images if any
     if (data.images && data.images.length > 0) {
@@ -144,6 +195,27 @@ export const api = {
       } catch (error) {
         console.error('Video upload failed:', error);
       }
+    }
+    
+    // Upload documents if any
+    console.log('Checking for documents to upload...');
+    console.log('data.requiredDocs:', data.requiredDocs);
+    if (data.requiredDocs && data.requiredDocs.length > 0) {
+      try {
+        console.log('Uploading documents for property ID:', result.id);
+        console.log('Documents to upload:', data.requiredDocs);
+        await api.uploadDocuments(result.id, data.requiredDocs);
+        console.log('Documents uploaded successfully');
+        
+        // Verify documents were uploaded
+        const uploadedDocs = await api.fetchDocuments(result.id);
+        console.log('Verified uploaded documents:', uploadedDocs);
+      } catch (error) {
+        console.error('Document upload failed:', error);
+        alert('Document upload failed: ' + error.message);
+      }
+    } else {
+      console.log('No documents to upload');
     }
     
     return result;
@@ -184,6 +256,65 @@ export const api = {
     }
   },
 
+  // Upload documents for a property
+  uploadDocuments: async (propertyId: string | number, documents: { file: File; type: string }[]): Promise<void> => {
+    const formData = new FormData();
+    
+    documents.forEach((doc, index) => {
+      formData.append('documents', doc.file);
+      
+      // Map frontend document types to backend types
+      let documentType = 'other';
+      switch (doc.type) {
+        case 'Property Ownership Documents':
+          documentType = 'property_ownership';
+          break;
+        case 'Building Approvals':
+          documentType = 'building_approvals';
+          break;
+        case 'Property Tax Receipts':
+          documentType = 'tax_receipts';
+          break;
+        case 'NOC Certificates':
+          documentType = 'noc_certificates';
+          break;
+        case 'Floor Plans':
+          documentType = 'floor_plans';
+          break;
+        default:
+          documentType = 'other';
+      }
+      
+      formData.append('document_types', documentType);
+      
+      // For 'Other' type, include custom name
+      if (doc.type === 'Other') {
+        formData.append('custom_names', doc.file.name.split('.')[0]);
+      } else {
+        formData.append('custom_names', '');
+      }
+    });
+
+    const res = await fetch(`${API_BASE}/listings/${propertyId}/upload_documents/`, {
+      method: 'POST',
+      body: formData
+    });
+
+    if (!res.ok) {
+      const errorText = await res.text();
+      console.error('Document upload error:', errorText);
+      throw new Error('Failed to upload documents');
+    }
+  },
+
+  // Fetch documents for a specific property
+  fetchDocuments: async (propertyId: string | number): Promise<any[]> => {
+    const res = await fetch(`${API_BASE}/documents/?listing=${propertyId}`);
+    if (!res.ok) throw new Error('Failed to fetch documents');
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  },
+
   // Fetch properties from Django backend
   fetchProperties: async (): Promise<Property[]> => {
     const res = await fetch(`${API_BASE}/listings/`, { 
@@ -222,7 +353,7 @@ export const api = {
       bedrooms: data.bhk ? parseInt(data.bhk.replace('BHK', '')) : null,
       sale_price: data.listingIntent === 'rent' ? null : data.price,
       monthly_rent: data.listingIntent === 'rent' ? data.price : null,
-      amenities: data.amenities || [],
+      amenities: data.amenities
     };
 
     const res = await fetch(`${API_BASE}/listings/${id}/`, {
@@ -232,28 +363,20 @@ export const api = {
       },
       body: JSON.stringify(payload)
     });
-    
+
     if (!res.ok) {
-      const error = await res.json().catch(() => ({ detail: 'Failed to update property' }));
-      throw new Error(error.detail || 'Failed to update property');
+      throw new Error('Failed to update property');
     }
   },
 
   // Delete property
   deleteProperty: async (id: string): Promise<void> => {
-    try {
-      const res = await fetch(`http://localhost:8000/api/listings/${id}/`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-      if (!res.ok) {
-        const error = await res.json().catch(() => ({ detail: 'Failed to delete property' }));
-        throw new Error(error.detail || 'Failed to delete property');
-      }
-    } catch (error: any) {
-      throw new Error(error.message || 'Network error while deleting property');
+    const res = await fetch(`${API_BASE}/listings/${id}/`, {
+      method: 'DELETE'
+    });
+
+    if (!res.ok) {
+      throw new Error('Failed to delete property');
     }
-  },
+  }
 };
