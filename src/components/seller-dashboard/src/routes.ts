@@ -1,9 +1,11 @@
 import Dashboard from "./pages/dashboard";
-import Properties from "./pages/properties";
-import AddProperty from "./pages/AddProperty";
-import { ListingForm } from "../../../pages/ListingForm";
+import PremiumPropertyDashboard from "./pages/PremiumPropertyDashboard";
+import ListPropertyPage from "./pages/ListPropertyPage";
+import { ListingForm } from "@/pages/ListingForm";
 import leads from "./pages/leads";
 import bookings from "./pages/bookings";
+import BookingScheduling from "./pages/BookingScheduling";
+import MarketingTools from "./pages/MarketingTools";
 import documents from "./pages/documents";
 import campaigns from "./pages/campaigns";
 import analytics from "./pages/analytics";
@@ -22,10 +24,13 @@ import NotFound from "./pages/not-found";
 
 export const routes = [
   { path: "/", component: Dashboard },
-  { path: "/properties", component: Properties },
-  { path: "/add-property", component: ListingForm },
+  { path: "/properties", component: PremiumPropertyDashboard },
+  { path: "/add-property", component: ListPropertyPage },
+  { path: "/list-property", component: ListPropertyPage },
   { path: "/leads", component: leads },
   { path: "/bookings", component: bookings },
+  { path: "/booking-scheduling", component: BookingScheduling },
+  { path: "/marketing-tools", component: MarketingTools },
   { path: "/documents", component: documents },
   { path: "/campaigns", component: campaigns },
   { path: "/analytics", component: analytics },

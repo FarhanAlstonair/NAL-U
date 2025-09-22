@@ -13,33 +13,11 @@ type NavigationItem = {
 
   const navigation: NavigationItem[] = [
     { name: "Dashboard", href: "/", icon: Home },
-    {
-      name: "My Properties",
-      icon: Building,
-      children: [
-        { name: "Add Property", href: "/add-property", icon: Building },
-        { name: "Manage Properties", href: "/properties", icon: Building },
-      ],
-    },
-  {
-    name: "Booking & Scheduling",
-    icon: Users,
-    children: [
-      { name: "Property Visit Requests", href: "/bookings", icon: Users },
-      { name: "Auction Hold & Confirmation", href: "/auction-hold", icon: Users },
-      { name: "Urgent / Flash Sale Visits", href: "/urgent-visits", icon: Users },
-    ],
-  },
+    { name: "Manage Property", href: "/properties", icon: Building },
+  { name: "Booking & Scheduling", href: "/booking-scheduling", icon: Users },
   { name: "Leads & Inquiries", href: "/leads", icon: Users },
   { name: "Auction / Bidding", href: "/auction-bidding", icon: BarChart3 },
-  {
-    name: "Marketing Tools",
-    icon: TrendingUp,
-    children: [
-      { name: "Ad Campaigns", href: "/campaigns", icon: TrendingUp },
-      { name: "Promote Properties", href: "/promote", icon: TrendingUp },
-    ],
-  },
+  { name: "Marketing Tools", href: "/marketing-tools", icon: TrendingUp },
   { name: "Analytics & Market Insights", href: "/analytics", icon: BarChart3 },
   { name: "Valuation Tools", href: "/valuation", icon: Building },
   { name: "Financials & Transactions", href: "/financials", icon: DollarSign },
@@ -54,7 +32,7 @@ interface SidebarProps {
 
 export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
   const [location] = useLocation();
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["My Properties", "Booking & Scheduling", "Marketing Tools"]));
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["Booking & Scheduling", "Marketing Tools"]));
 
   const toggleSection = (sectionName: string) => {
     const newExpanded = new Set(expandedSections);

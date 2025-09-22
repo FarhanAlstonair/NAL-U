@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, Edit, FileText, Image as ImageIcon, Video, Globe, Maximize2 } from 'lucide-react';
-import { api } from '../utils/api';
+import { api } from '../components/seller-dashboard/src/utils/api';
 
 // Types
 interface ListingFormData {
@@ -1827,19 +1827,70 @@ export const ListingForm: React.FC = () => {
       try {
         console.log('Form data received:', data);
         
-        // Use the proper API method that handles images
-        const result = await api.submitListing(data);
-        
-        if (result.success) {
-          alert('Property listed successfully!');
-          console.log('Listing created with ID:', result.id);
-        } else {
-          console.error('API Error:', result.error);
-          alert('Failed to submit listing. Please try again.');
+        // Validate required fields
+        if (!data.title || !data.address || !data.city || !data.pincode) {
+          throw new Error('Please fill in all required fields (Title, Address, City, Pincode)');
         }
-      } catch (error) {
+        
+        if (!data.listingType || !data.propertyType) {
+          throw new Error('Please select listing type and property type');
+        }
+        
+        if (!data.facing || !data.furnishing || !data.propertyAge) {
+          throw new Error('Please fill in property details (Facing, Furnishing, Property Age)');
+        }
+        
+        // Map form data to backend model
+        const listingData = {
+          title: data.title.trim(),
+          description: data.description?.trim() || '',
+          listingType: data.listingType,
+          propertyType: data.propertyType,
+          address: data.address.trim(),
+          city: data.city,
+          locality: data.locality?.trim() || '',
+          landmark: data.landmark?.trim() || '',
+          pincode: data.pincode.trim(),
+          builtUpArea: data.builtUpArea ? parseInt(data.builtUpArea.toString()) : null,
+          carpetArea: data.carpetArea ? parseInt(data.carpetArea.toString()) : null,
+          bedrooms: data.bedrooms ? parseInt(data.bedrooms.toString()) : null,
+          bathrooms: data.bathrooms ? parseInt(data.bathrooms.toString()) : null,
+          facing: data.facing,
+          furnishing: data.furnishing,
+          propertyAge: data.propertyAge,
+          salePrice: data.salePrice ? parseFloat(data.salePrice.toString()) : null,
+          monthlyRent: data.monthlyRent ? parseFloat(data.monthlyRent.toString()) : null,
+          securityDeposit: data.securityDeposit ? parseFloat(data.securityDeposit.toString()) : null,
+          possessionStatus: data.possessionStatus || '',
+          amenities: data.amenities || [],
+          nearbyPlaces: data.nearbyPlaces || [],
+          latitude: data.latitude ? parseFloat(data.latitude.toString()) : null,
+          longitude: data.longitude ? parseFloat(data.longitude.toString()) : null,
+          images: data.images || [],
+          videos: data.videos || [],
+          virtualTourUrl: data.virtualTours && data.virtualTours.length > 0 ? data.virtualTours[0] : null
+        };
+        
+        console.log('Mapped listing data:', listingData);
+
+        // Use the updated API method
+        const result = await api.createProperty(listingData);
+        console.log('Property created successfully:', result);
+        
+        // Show success message
+        alert('Property listed successfully!');
+        
+        // Dispatch event to refresh property list
+        window.dispatchEvent(new CustomEvent('propertyAdded', { detail: result }));
+        
+        // Navigate back to properties page
+        setTimeout(() => {
+          window.location.href = '/seller/dashboard/properties';
+        }, 1000);
+      } catch (error: any) {
         console.error('Submission error:', error);
-        alert('Failed to submit listing. Please try again.');
+        const errorMessage = error.message || 'Failed to submit listing. Please try again.';
+        alert(errorMessage);
       } finally {
         setIsSubmitting(false);
       }
