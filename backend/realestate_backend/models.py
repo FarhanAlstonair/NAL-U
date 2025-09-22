@@ -156,7 +156,7 @@ class Listing(models.Model):
 class PropertyDocument(models.Model):
     property = models.ForeignKey(Listing, related_name='documents', on_delete=models.CASCADE)
     name = models.CharField(max_length=255)
-    file_url = models.URLField()
+    file_url = models.URLField(default='')
     file_size = models.CharField(max_length=50, blank=True, null=True)
     file_type = models.CharField(max_length=50, blank=True, null=True)
     document_type = models.CharField(max_length=100, blank=True, null=True)

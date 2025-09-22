@@ -7,7 +7,6 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('realestate_backend', '0004_listing_images_listing_urgent_sale_end_date_and_more'),
-        ('realestate_backend', '0004_propertydocument_propertyimage_propertyvideo_and_more'),
     ]
 
     operations = [
