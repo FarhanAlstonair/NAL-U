@@ -1,230 +1,254 @@
-from rest_framework import status, viewsets, permissions
-from rest_framework.decorators import api_view, permission_classes, action
-from rest_framework.permissions import AllowAny
+from rest_framework import generics, status, permissions
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
+from django.http import HttpResponse, Http404
+from django.db.models import Q
+from .models import Listing, PropertyDocument
 from .serializers import (
-    UserRegistrationSerializer,
-    UserLoginSerializer,
-    UserSerializer,
-    ListingDetailSerializer,
-    ListingCreateUpdateSerializer,
-    ListingListSerializer
+    ListingSerializer, 
+    ListingCreateSerializer, 
+    PropertyDocumentSerializer,
+    UserSerializer
 )
-from .models import User, Listing, PropertyImage, PropertyVideo, PropertyDocument
 
-@api_view(['GET'])
-@permission_classes([AllowAny])
-def api_root(request):
-    """API root endpoint"""
-    return Response({
-        'message': 'Real Estate API',
-        'endpoints': {
-            'register': '/api/register/',
-            'login': '/api/login/',
-            'listings': '/api/listings/',
-        }
-    })
-
-
-@api_view(['POST'])
-@permission_classes([AllowAny])
-def register(request):
-    serializer = UserRegistrationSerializer(data=request.data)
-    if serializer.is_valid():
-        user = serializer.save()
-        refresh = RefreshToken.for_user(user)
-        return Response({
-            'message': 'User registered successfully',
-            'user': UserSerializer(user).data,
-            'tokens': {
-                'refresh': str(refresh),
-                'access': str(refresh.access_token),
-            }
-        }, status=status.HTTP_201_CREATED)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-@api_view(['POST'])
-@permission_classes([AllowAny])
-def login(request):
-    serializer = UserLoginSerializer(data=request.data)
-    if serializer.is_valid():
-        user = serializer.validated_data['user']
-        refresh = RefreshToken.for_user(user)
-        return Response({
-            'message': 'Login successful',
-            'user': UserSerializer(user).data,
-            'tokens': {
-                'refresh': str(refresh),
-                'access': str(refresh.access_token),
-            }
-        }, status=status.HTTP_200_OK)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-# Listings API
-class ListingViewSet(viewsets.ModelViewSet):
-    permission_classes = [permissions.AllowAny]
+class ListingListCreateView(generics.ListCreateAPIView):
+    permission_classes = []
     
     def get_serializer_class(self):
-        if self.action == 'retrieve':
-            return ListingDetailSerializer
-        elif self.action in ['create', 'update', 'partial_update']:
-            return ListingCreateUpdateSerializer
-        else:
-            return ListingListSerializer
+        if self.request.method == 'POST':
+            return ListingCreateSerializer
+        return ListingSerializer
     
     def get_queryset(self):
-        queryset = Listing.objects.select_related('listed_by').prefetch_related(
-            'images', 'videos', 'documents'
-        ).order_by('-created_at')
+        return Listing.objects.all().order_by('-created_at')
+    
+    def perform_create(self, serializer):
+        # For now, use first user or create a default user
+        from .models import User
+        user = User.objects.first()
+        if user:
+            serializer.save(listed_by=user)
+        else:
+            serializer.save()
+
+class ListingDetailView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = ListingSerializer
+    permission_classes = []
+    
+    def get_queryset(self):
+        return Listing.objects.all()
+
+class DocumentListView(generics.ListAPIView):
+    serializer_class = PropertyDocumentSerializer
+    permission_classes = []
+    
+    def get_queryset(self):
+        queryset = PropertyDocument.objects.all().select_related('listing').order_by('-uploaded_at')
         
-        # Filter by authenticated user for seller dashboard
-        if self.request.user.is_authenticated and self.request.user.user_role in ['seller', 'agent']:
-            return queryset.filter(listed_by=self.request.user)
+        # Filter by listing ID
+        listing_id = self.request.query_params.get('listing')
+        if listing_id:
+            queryset = queryset.filter(listing_id=listing_id)
+        
+        # Filter by document type
+        doc_type = self.request.query_params.get('type')
+        if doc_type and doc_type != 'all':
+            queryset = queryset.filter(document_type=doc_type)
+        
+        # Filter by status
+        status_filter = self.request.query_params.get('status')
+        if status_filter and status_filter != 'all':
+            queryset = queryset.filter(status=status_filter)
+        
+        # Search functionality
+        search = self.request.query_params.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(original_filename__icontains=search) |
+                Q(custom_name__icontains=search) |
+                Q(listing__title__icontains=search)
+            )
         
         return queryset
     
-    def retrieve(self, request, *args, **kwargs):
-        """Get detailed property information"""
-        instance = self.get_object()
+    def list(self, request, *args, **kwargs):
+        queryset = self.get_queryset()
+        serializer = self.get_serializer(queryset, many=True)
         
-        # Increment view count
-        instance.views += 1
-        instance.save(update_fields=['views'])
+        # If filtering by specific listing, return simple array
+        listing_id = self.request.query_params.get('listing')
+        if listing_id:
+            return Response(serializer.data)
         
-        serializer = self.get_serializer(instance)
-        return Response(serializer.data)
-    
-    def create(self, request, *args, **kwargs):
-        print(f"POST data received: {dict(request.data)}")
-        print(f"Content-Type: {request.content_type}")
-        print(f"User authenticated: {request.user.is_authenticated}")
-        print(f"Files received: {list(request.FILES.keys())}")
-        
-        # Handle primary image if uploaded
-        if 'primary_image' in request.FILES:
-            print(f"Primary image received: {request.FILES['primary_image'].name}")
-        
-        serializer = self.get_serializer(data=request.data)
-        if not serializer.is_valid():
-            print(f"Validation errors: {serializer.errors}")
-            return Response({
-                'error': 'Validation failed',
-                'details': serializer.errors
-            }, status=status.HTTP_400_BAD_REQUEST)
-        
-        try:
-            self.perform_create(serializer)
-            headers = self.get_success_headers(serializer.data)
-            print(f"Property created successfully: {serializer.data.get('id')}")
-            return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
-        except Exception as e:
-            print(f"Error during creation: {str(e)}")
-            import traceback
-            traceback.print_exc()
-            return Response({
-                'error': 'Creation failed',
-                'details': str(e)
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
-    def perform_create(self, serializer):
-        if self.request.user.is_authenticated:
-            serializer.save(listed_by=self.request.user)
-        else:
-            # Create or get anonymous user for testing
-            anonymous_user, created = User.objects.get_or_create(
-                username='anonymous',
-                defaults={
-                    'user_role': 'seller',
-                    'email': 'anonymous@example.com',
-                    'first_name': 'Anonymous',
-                    'last_name': 'User'
+        # Group documents by property for general listing
+        grouped_data = {}
+        for doc in serializer.data:
+            # Get property info
+            property_doc = queryset.get(id=doc['id'])
+            property_key = f"{property_doc.listing.title} - {property_doc.listing.city}"
+            
+            if property_key not in grouped_data:
+                grouped_data[property_key] = {
+                    'property_title': property_doc.listing.title,
+                    'property_location': property_doc.listing.city,
+                    'property_id': property_doc.listing.id,
+                    'documents': []
                 }
-            )
-            serializer.save(listed_by=anonymous_user)
-    
-    @action(detail=True, methods=['post'])
-    def upload_images(self, request, pk=None):
-        """Upload multiple images for a property"""
-        listing = self.get_object()
-        images = request.FILES.getlist('images')
-        categories = request.data.getlist('categories', [])
-        
-        created_images = []
-        for i, image in enumerate(images):
-            category = categories[i] if i < len(categories) else 'interior'
-            property_image = PropertyImage.objects.create(
-                listing=listing,
-                image=image,
-                category=category,
-                order=i,
-                is_primary=(i == 0)  # First image is primary
-            )
-            created_images.append(property_image)
-        
-        # Update listing's primary_image field with first uploaded image
-        if created_images:
-            listing.primary_image = created_images[0].image
-            listing.save(update_fields=['primary_image'])
+            
+            # Add property info to document
+            doc['property_title'] = property_doc.listing.title
+            doc['property_location'] = property_doc.listing.city
+            grouped_data[property_key]['documents'].append(doc)
         
         return Response({
-            'message': f'{len(created_images)} images uploaded successfully',
-            'image_count': len(created_images)
+            'grouped_documents': grouped_data,
+            'total_documents': len(serializer.data)
         })
-    
-    @action(detail=True, methods=['post'])
-    def upload_videos(self, request, pk=None):
-        """Upload videos for a property"""
-        listing = self.get_object()
-        videos = request.FILES.getlist('videos')
+
+@api_view(['GET'])
+@permission_classes([])
+def download_document(request, document_id):
+    """Download a document file"""
+    try:
+        document = PropertyDocument.objects.get(id=document_id)
         
-        created_videos = []
-        for i, video in enumerate(videos):
-            property_video = PropertyVideo.objects.create(
-                listing=listing,
-                video=video,
-                title=f"Property Video {i+1}",
-                order=i
+        if not document.document:
+            raise Http404("Document file not found")
+        
+        response = HttpResponse(
+            document.document.read(),
+            content_type='application/octet-stream'
+        )
+        response['Content-Disposition'] = f'attachment; filename="{document.original_filename}"'
+        return response
+        
+    except PropertyDocument.DoesNotExist:
+        raise Http404("Document not found")
+
+@api_view(['GET'])
+@permission_classes([])
+def document_stats(request):
+    """Get document statistics for dashboard"""
+    user_documents = PropertyDocument.objects.all()
+    
+    stats = {
+        'total_documents': user_documents.count(),
+        'verified_documents': user_documents.filter(status='verified').count(),
+        'pending_documents': user_documents.filter(status='pending_review').count(),
+        'uploaded_documents': user_documents.filter(status='uploaded').count(),
+        'rejected_documents': user_documents.filter(status='rejected').count(),
+        'documents_by_type': {}
+    }
+    
+    # Count by document type
+    for doc_type, display_name in PropertyDocument.DOCUMENT_TYPES:
+        count = user_documents.filter(document_type=doc_type).count()
+        stats['documents_by_type'][doc_type] = {
+            'count': count,
+            'display_name': display_name
+        }
+    
+    return Response(stats)
+
+@api_view(['PATCH'])
+@permission_classes([])
+def update_document_status(request, document_id):
+    """Update document verification status (admin only)"""
+    if not request.user.is_staff:
+        return Response(
+            {'error': 'Permission denied'}, 
+            status=status.HTTP_403_FORBIDDEN
+        )
+    
+    try:
+        document = get_object_or_404(PropertyDocument, id=document_id)
+        new_status = request.data.get('status')
+        
+        if new_status not in ['verified', 'rejected', 'pending_review']:
+            return Response(
+                {'error': 'Invalid status'}, 
+                status=status.HTTP_400_BAD_REQUEST
             )
-            created_videos.append(property_video)
         
-        return Response({
-            'message': f'{len(created_videos)} videos uploaded successfully',
-            'video_count': len(created_videos)
-        })
-    
-    @action(detail=True, methods=['post'])
-    def upload_documents(self, request, pk=None):
-        """Upload documents for a property"""
-        listing = self.get_object()
+        document.status = new_status
+        if new_status == 'verified':
+            from django.utils import timezone
+            document.verified_at = timezone.now()
+            document.verified_by = request.user
+        
+        document.save()
+        
+        serializer = PropertyDocumentSerializer(document)
+        return Response(serializer.data)
+        
+    except PropertyDocument.DoesNotExist:
+        return Response(
+            {'error': 'Document not found'}, 
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+@api_view(['POST'])
+@permission_classes([])
+def upload_documents(request, listing_id):
+    """Upload documents for a property listing"""
+    try:
+        listing = get_object_or_404(Listing, id=listing_id)
+        
         documents = request.FILES.getlist('documents')
-        document_types = request.data.getlist('document_types', [])
+        document_types = request.POST.getlist('document_types')
+        custom_names = request.POST.getlist('custom_names')
         
-        created_docs = []
-        for i, document in enumerate(documents):
-            doc_type = document_types[i] if i < len(document_types) else 'other'
-            property_doc = PropertyDocument.objects.create(
-                listing=listing,
-                document=document,
-                document_type=doc_type,
-                file_name=document.name,
-                file_size=document.size
+        if not documents:
+            return Response(
+                {'error': 'No documents provided'}, 
+                status=status.HTTP_400_BAD_REQUEST
             )
-            created_docs.append(property_doc)
+        
+        if len(documents) != len(document_types):
+            return Response(
+                {'error': 'Document types count mismatch'}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        uploaded_documents = []
+        
+        for i, document_file in enumerate(documents):
+            doc_type = document_types[i] if i < len(document_types) else 'other'
+            custom_name = custom_names[i] if i < len(custom_names) and custom_names[i] else None
+            
+            # Create PropertyDocument instance
+            property_document = PropertyDocument.objects.create(
+                listing=listing,
+                document_type=doc_type,
+                custom_name=custom_name,
+                document=document_file,
+                original_filename=document_file.name,
+                file_size=document_file.size,
+                status='uploaded'
+            )
+            
+            uploaded_documents.append({
+                'id': str(property_document.id),
+                'filename': property_document.original_filename,
+                'type': property_document.document_type,
+                'custom_name': property_document.custom_name,
+                'status': property_document.status
+            })
         
         return Response({
-            'message': f'{len(created_docs)} documents uploaded successfully',
-            'document_count': len(created_docs)
+            'message': f'Successfully uploaded {len(uploaded_documents)} documents',
+            'documents': uploaded_documents
         })
-    
-    @action(detail=True, methods=['post'])
-    def increment_inquiries(self, request, pk=None):
-        """Increment inquiry count when someone contacts about property"""
-        listing = self.get_object()
-        listing.inquiries += 1
-        listing.save(update_fields=['inquiries'])
         
-        return Response({'inquiries': listing.inquiries})
+    except Listing.DoesNotExist:
+        return Response(
+            {'error': 'Property listing not found'}, 
+            status=status.HTTP_404_NOT_FOUND
+        )
+    except Exception as e:
+        return Response(
+            {'error': f'Upload failed: {str(e)}'}, 
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )

@@ -1,19 +1,15 @@
-from django.urls import path, include
-from django.conf import settings
-from django.conf.urls.static import static
-from rest_framework.routers import DefaultRouter
-from .views import register, login, ListingViewSet, api_root
-
-router = DefaultRouter()
-router.register(r'listings', ListingViewSet, basename='listing')
+from django.urls import path
+from . import views
 
 urlpatterns = [
-    path('', api_root, name='api_root'),
-    path('api/register/', register, name='register'),
-    path('api/login/', login, name='login'),
-    path('api/', include(router.urls)),  # adds /api/listings/ endpoints
+    # Listing endpoints
+    path('listings/', views.ListingListCreateView.as_view(), name='listing-list-create'),
+    path('listings/<int:pk>/', views.ListingDetailView.as_view(), name='listing-detail'),
+    
+    # Document endpoints
+    path('documents/', views.DocumentListView.as_view(), name='document-list'),
+    path('documents/<uuid:document_id>/download/', views.download_document, name='document-download'),
+    path('documents/<uuid:document_id>/status/', views.update_document_status, name='document-status-update'),
+    path('documents/stats/', views.document_stats, name='document-stats'),
+    path('listings/<int:listing_id>/upload_documents/', views.upload_documents, name='upload-documents'),
 ]
-
-# Serve media files during development
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

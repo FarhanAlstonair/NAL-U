@@ -209,22 +209,47 @@ class PropertyVideo(models.Model):
 
 class PropertyDocument(models.Model):
     DOCUMENT_TYPES = [
-        ('ownership', 'Property Ownership Documents'),
-        ('approval', 'Building Approvals'),
-        ('tax', 'Property Tax Receipts'),
-        ('noc', 'NOC Certificates'),
-        ('floor_plan', 'Floor Plans'),
-        ('legal', 'Legal Documents'),
+        ('property_ownership', 'Property Ownership Documents'),
+        ('building_approvals', 'Building Approvals'),
+        ('tax_receipts', 'Property Tax Receipts'),
+        ('noc_certificates', 'NOC Certificates'),
+        ('floor_plans', 'Floor Plans'),
         ('other', 'Other'),
+    ]
+    
+    STATUS_CHOICES = [
+        ('uploaded', 'Uploaded'),
+        ('pending_review', 'Pending Review'),
+        ('verified', 'Verified'),
+        ('rejected', 'Rejected'),
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name='documents')
-    document = models.FileField(upload_to='listings/documents/')
-    document_type = models.CharField(max_length=20, choices=DOCUMENT_TYPES)
-    file_name = models.CharField(max_length=200)
-    file_size = models.PositiveBigIntegerField(null=True, blank=True)  # in bytes
-    created_at = models.DateTimeField(auto_now_add=True)
+    document_type = models.CharField(max_length=50, choices=DOCUMENT_TYPES)
+    custom_name = models.CharField(max_length=100, blank=True, null=True)
+    document = models.FileField(upload_to='documents/%Y/%m/')
+    original_filename = models.CharField(max_length=255, default='document.pdf')
+    file_size = models.PositiveBigIntegerField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='uploaded')
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    verified_at = models.DateTimeField(null=True, blank=True)
+    verified_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='verified_documents')
+    
+    class Meta:
+        unique_together = ['listing', 'document_type', 'custom_name']
+        ordering = ['-uploaded_at']
 
     def __str__(self):
-        return f"{self.listing.title} - {self.get_document_type_display()}"
+        display_name = self.custom_name if self.document_type == 'other' and self.custom_name else self.get_document_type_display()
+        return f"{self.listing.title} - {display_name}"
+    
+    @property
+    def display_name(self):
+        return self.custom_name if self.document_type == 'other' and self.custom_name else self.get_document_type_display()
+    
+    @property
+    def file_size_mb(self):
+        if self.file_size:
+            return round(self.file_size / (1024 * 1024), 2)
+        return 0
