@@ -33,9 +33,9 @@ ROOT_URLCONF = 'realestate_backend.urls'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'nal',
+        'NAME': 'realestate_db',
         'USER': 'root',
-        'PASSWORD': '8858',  # leave blank if no password
+        'PASSWORD': '',  # leave blank if no password
         'HOST': '127.0.0.1',
         'PORT': '3306',
     }
@@ -52,18 +52,21 @@ REST_FRAMEWORK = {
  
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
-    "http://localhost:3001",
-    "http://localhost:3005",
     "http://127.0.0.1:8000",
+    "http://localhost:5173",
 ]
 
+CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOW_ALL_ORIGINS = False  # Must be False when using credentials
 
 AUTH_USER_MODEL = 'realestate_backend.User'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
  
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# Static files
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'static')
  
 USE_TZ = True

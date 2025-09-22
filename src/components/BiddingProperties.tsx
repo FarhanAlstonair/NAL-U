@@ -27,6 +27,7 @@ export function BiddingProperties() {
   const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState<{ [key: number]: string }>({});
   const [urgentSaleProperties, setUrgentSaleProperties] = useState<UrgentSaleProperty[]>([]);
+  const [clickedHearts, setClickedHearts] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     const loadUrgentSales = async () => {
@@ -53,7 +54,7 @@ export function BiddingProperties() {
   }, [urgentSaleProperties]);
 
   const handleViewMore = (id: number) => {
-    navigate(`/bidding-property/${id}`);
+    navigate(`/property/${id}`);
   };
 
   return (
@@ -67,60 +68,86 @@ export function BiddingProperties() {
       <p className="text-center text-gray-600 mb-8">
         Bid on premium properties and get the best deals through our transparent auction process
       </p>
-      <div className="grid grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {urgentSaleProperties.length > 0 ? urgentSaleProperties.map((property) => (
-          <div key={property.id} className="bg-white rounded-lg shadow-md overflow-hidden relative">
+          <div key={property.id} className="bg-white rounded-2xl shadow-sm overflow-hidden relative border border-gray-100 flex flex-col h-[480px]">
             <div className="relative">
               <img 
                 src={property.photo || "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&h=400&fit=crop"} 
                 alt={property.title} 
                 className="w-full h-48 object-cover" 
               />
-              <div className="absolute top-3 left-3 flex space-x-2">
-                <span className="text-xs font-semibold px-3 py-1 rounded-full shadow-md bg-teal-500 text-white">
-                  NAL Verified
-                </span>
-                <span className="text-xs font-semibold px-3 py-1 rounded-full shadow-md bg-green-500 text-white">
-                  Live
-                </span>
+              <div className="absolute top-3 left-3 bg-white text-black text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm">
+                NAL Verified
               </div>
-              <div className="absolute top-3 right-3 bg-white text-xs font-semibold px-3 py-1 rounded-full shadow-md border">
-                AUCTION
+              <div className="absolute top-3 right-3 bg-red-500 text-white text-xs font-semibold px-3 py-1.5 rounded-full">
+                Urgent Sale
               </div>
               <button
-                className="absolute bottom-3 right-3 bg-white p-2 rounded-full shadow-lg hover:bg-red-50 hover:shadow-xl transition-all duration-200"
+                onClick={() => {
+                  setClickedHearts(prev => new Set(prev).add(property.id));
+                  setTimeout(() => navigate('/login'), 300);
+                }}
+                className="absolute bottom-3 right-3 bg-white p-2.5 rounded-full shadow-sm hover:scale-110 transition-transform group"
                 aria-label="Favorite"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 text-gray-600 hover:text-red-500 transition-colors duration-200"
-                  fill="none"
+                  className={`h-5 w-5 transition-all duration-300 ${
+                    clickedHearts.has(property.id) ? 'text-red-500 scale-125' : 'text-gray-400 hover:text-red-500'
+                  }`}
+                  fill={clickedHearts.has(property.id) ? '#ef4444' : 'none'}
                   viewBox="0 0 24 24"
                   stroke="currentColor"
+                  strokeWidth={1.5}
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
               </button>
             </div>
-            <div className="p-4">
-              <h3 className="text-lg font-semibold text-gray-900 mb-1">{property.title}</h3>
-              <p className="text-gray-600 text-sm mb-2">{property.locality}, {property.city}</p>
-              <div className="text-base font-semibold text-orange-600 mb-2">
-                Starting Bid: ₹{(property.sale_price / 10000000).toFixed(1)} Cr
+            <div className="p-4 flex-1 flex flex-col">
+              <div className="flex justify-between items-start mb-1">
+                <h3 className="text-xl font-bold text-gray-900">{property.title}</h3>
+                <div className="text-xl font-bold text-orange-600">₹{(property.sale_price / 10000000).toFixed(1)} Cr</div>
               </div>
-              <div className="text-sm text-gray-700 mb-4">
-                Time Left: <span className="font-mono">{timeLeft[property.id] || "Loading..."}</span>
+              <p className="text-gray-500 text-sm mb-3 flex items-center">
+                <svg className="w-4 h-4 mr-1.5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                </svg>
+                {property.locality}, {property.city}
+              </p>
+              
+              <div className="flex items-center space-x-5 text-gray-500 text-sm mb-3">
+                <div className="flex items-center space-x-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 21V3h18v18H3zm16-2V5H5v14h14zM7 7h2v2H7V7zm4 0h2v2h-2V7zm4 0h2v2h-2V7zM7 11h2v2H7v-2zm4 0h2v2h-2v-2zm4 0h2v2h-2v-2zM7 15h10v2H7v-2z"/>
+                  </svg>
+                  <span>2 Beds</span>
+                </div>
+                <div className="flex items-center space-x-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm2 2h10v10H7V7z"/>
+                  </svg>
+                  <span>1,100 sq ft</span>
+                </div>
               </div>
-              <button
-                onClick={() => handleViewMore(property.id)}
-                className="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white py-2 rounded font-semibold hover:from-orange-600 hover:to-orange-700 transition-all duration-300 shadow hover:shadow-lg transform hover:-translate-y-1"
-              >
-                View More
-              </button>
+              
+              <div className="text-xs text-gray-600 bg-orange-50 px-3 py-2 rounded-lg mb-4">
+                <span className="text-orange-600 font-medium">Time Left:</span> <span className="font-mono">{timeLeft[property.id] || "Loading..."}</span>
+              </div>
+              
+              <div className="mt-auto pt-2">
+                <button 
+                  onClick={() => handleViewMore(property.id)} 
+                  className="bg-[#0056D2] hover:bg-[#0056D2]/90 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors w-full" 
+                >
+                  View More
+                </button>
+              </div>
             </div>
           </div>
         )) : (
-          <div className="col-span-2 text-center py-8">
+          <div className="col-span-full text-center py-8">
             <p className="text-gray-500">No urgent sale properties available at the moment.</p>
           </div>
         )}
