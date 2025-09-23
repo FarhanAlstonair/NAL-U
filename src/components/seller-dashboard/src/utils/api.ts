@@ -122,40 +122,49 @@ function mapRowToProperty(row: any): Property {
 export const api = {
   // Create property with files
   createProperty: async (data: any): Promise<{ id: number }> => {
+    // Validate required fields
+    if (!data.title) throw new Error('Title is required');
+    if (!data.address) throw new Error('Address is required');
+    if (!data.city) throw new Error('City is required');
+    if (!data.pincode) throw new Error('Pincode is required');
+    
     const payload = {
-      title: data.title || 'Untitled Property',
+      title: data.title,
       description: data.description || '',
-      property_type: data.propertyType || 'apartment',
-      listing_type: data.listingType || 'sell',
-      address: data.address || 'Address not provided',
-      city: data.city || 'Bangalore',
+      property_type: data.propertyType || data.type || 'apartment',
+      listing_type: data.listingType || data.listingIntent || 'sell',
+      address: data.address,
+      city: data.city,
       state: data.state || 'Karnataka',
-      pincode: data.pincode || '560001',
-      locality: data.locality || '',
+      pincode: String(data.pincode),
+      locality: data.locality || data.landmark || '',
       landmark: data.landmark || '',
-      built_up_area: data.builtUpArea || null,
+      built_up_area: data.builtUpArea || data.area || null,
       carpet_area: data.carpetArea || null,
-      bedrooms: data.bedrooms || null,
+      bedrooms: data.bedrooms || (data.bhk ? parseInt(data.bhk.replace('BHK', '')) : null),
       bathrooms: data.bathrooms || null,
       facing: data.facing || '',
       furnishing: data.furnishing || '',
       property_age: data.propertyAge || '',
       possession_status: data.possessionStatus || '',
-      sale_price: data.salePrice || null,
-      monthly_rent: data.monthlyRent || null,
+      sale_price: (data.listingIntent === 'rent' || data.listingType === 'rent') ? null : (data.salePrice || data.price || null),
+      monthly_rent: (data.listingIntent === 'rent' || data.listingType === 'rent') ? (data.monthlyRent || data.price || null) : null,
       security_deposit: data.securityDeposit || null,
-      amenities: data.amenities || [],
-      nearby_places: data.nearbyPlaces || [],
-      latitude: data.latitude || null,
-      longitude: data.longitude || null,
-      virtual_tour_url: data.virtualTourUrl || '',
+      amenities: Array.isArray(data.amenities) ? data.amenities : [],
+      nearby_places: Array.isArray(data.nearbyPlaces) ? data.nearbyPlaces : [],
+      latitude: data.latitude ? parseFloat(data.latitude) : null,
+      longitude: data.longitude ? parseFloat(data.longitude) : null,
+      virtual_tour_url: data.virtualTourUrl || data.virtualTour || '',
       status: 'active'
     };
+    
+    console.log('Sending payload:', payload);
 
     const res = await fetch(`${API_BASE}/listings/`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Accept': 'application/json',
       },
       body: JSON.stringify(payload)
     });
