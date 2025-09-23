@@ -1,76 +1,60 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../utils/api";
 
-const properties = [
-  {
-    id: 6,
-    title: "Elegant Villa",
-    location: "Whitefield, Bangalore",
-    beds: 4,
-    baths: 4,
-    area: "3,000 sq ft",
-    price: "₹3.5 Cr",
-    imageUrl: "/images/property6.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL A+",
-    urgent: false,
-  },
-  {
-    id: 7,
-    title: "City Center Apartment",
-    location: "MG Road, Bangalore",
-    beds: 2,
-    baths: 2,
-    area: "1,200 sq ft",
-    price: "₹1.1 Cr",
-    imageUrl: "/images/property7.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL B+",
-    urgent: false,
-  },
-  {
-    id: 8,
-    title: "Luxury Penthouse",
-    location: "Koramangala, Bangalore",
-    beds: 3,
-    baths: 3,
-    area: "2,500 sq ft",
-    price: "₹4.2 Cr",
-    imageUrl: "/images/property8.jpg",
-    badges: ["NAL Verified", "Urgent Sale"],
-    rating: "RIBL A",
-    urgent: true,
-  },
-  {
-    id: 9,
-    title: "Cozy Cottage",
-    location: "Indiranagar, Bangalore",
-    beds: 2,
-    baths: 1,
-    area: "900 sq ft",
-    price: "₹75 L",
-    imageUrl: "/images/property9.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL B",
-    urgent: false,
-  },
-  {
-    id: 10,
-    title: "Modern Studio",
-    location: "HSR Layout, Bangalore",
-    beds: 1,
-    baths: 1,
-    area: "600 sq ft",
-    price: "₹50 L",
-    imageUrl: "/images/property10.jpg",
-    badges: ["NAL Verified"],
-    rating: "RIBL A",
-    urgent: false,
-  },
-];
+interface Property {
+  id: number;
+  title: string;
+  location: string;
+  beds: string | number;
+  baths: string | number;
+  area: string;
+  price: string;
+  imageUrl: string;
+  urgent: boolean;
+}
 
 export function Properties() {
   const navigate = useNavigate();
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadProperties = async () => {
+      try {
+        setLoading(true);
+        const [sellProperties, urgentSaleProperties] = await Promise.all([
+          api.fetchSellProperties(),
+          api.fetchUrgentSaleProperties()
+        ]);
+        const allProperties = [...sellProperties, ...urgentSaleProperties];
+        const formattedProperties = allProperties.map((property: any) => ({
+          id: property.id,
+          title: property.title,
+          location: `${property.locality}, ${property.city}`,
+          beds: property.bedrooms || 'N/A',
+          baths: property.bathrooms || 'N/A',
+          area: property.built_up_area ? `${property.built_up_area} sq ft` : 'N/A',
+          price: formatPrice(parseFloat(property.sale_price || property.starting_bidding_price)),
+          imageUrl: property.photo || "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400&h=300&fit=crop",
+          urgent: property.listing_type === 'urgent-sale'
+        }));
+        setProperties(formattedProperties);
+      } catch (error) {
+        console.error('Error loading properties:', error);
+        setProperties([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadProperties();
+  }, []);
+
+  const formatPrice = (price: number) => {
+    if (price >= 10000000) return `₹${(price / 10000000).toFixed(1)} Cr`;
+    if (price >= 100000) return `₹${(price / 100000).toFixed(0)} L`;
+    return `₹${price.toLocaleString()}`;
+  };
 
   const handleViewMore = (id: number) => {
     navigate(`/property/${id}`);
@@ -80,21 +64,25 @@ export function Properties() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <h2 className="text-3xl font-bold mb-6">Properties</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-        {properties.map((property) => (
+        {loading ? (
+          <div className="col-span-full text-center py-8">
+            <p className="text-gray-500">Loading properties...</p>
+          </div>
+        ) : properties.length > 0 ? properties.map((property) => (
           <div key={property.id} className="bg-white rounded-lg shadow-md overflow-hidden relative">
             <div className="relative">
               <img src={property.imageUrl} alt={property.title} className="w-full h-48 object-cover" />
-              <div className="absolute top-2 left-2 bg-teal-500 text-white text-xs px-2 py-1 rounded">
-                {property.badges[0]}
+              <div className="absolute top-3 left-3 bg-white text-black text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm">
+                NAL Verified
+              </div>
+              <div className="absolute top-3 right-3 bg-white text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm">
+                RIBL B+
               </div>
               {property.urgent && (
-                <div className="absolute top-2 left-20 bg-red-600 text-white text-xs px-2 py-1 rounded">
+                <div className="absolute top-12 left-3 bg-red-600 text-white text-xs px-2 py-1 rounded">
                   Urgent Sale
                 </div>
               )}
-              <div className="absolute top-2 right-2 bg-white text-xs px-2 py-1 rounded shadow">
-                {property.rating}
-              </div>
               <button
                 className="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow hover:bg-gray-100 z-50"
                 aria-label="Favorite"
@@ -160,7 +148,11 @@ export function Properties() {
               </button>
             </div>
           </div>
-        ))}
+        )) : (
+          <div className="col-span-full text-center py-8">
+            <p className="text-gray-500">No properties available at the moment.</p>
+          </div>
+        )}
       </div>
     </div>
   );

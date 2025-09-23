@@ -5,6 +5,10 @@ import { Eye, Camera, Smartphone, Play, ArrowRight } from "lucide-react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 
 export function ImmersiveExperience() {
+  const handleVirtualTourClick = () => {
+    window.open('https://momento360.com/e/u/da0fdbd2a76b4437be1c76d7ee3ff7b9?utm_campaign=embed&utm_source=other&heading=-383.89&pitch=-22.25&field-of-view=75&size=medium&display-plan=true', '_blank');
+  };
+
   const experiences = [
     {
       title: "360° Virtual Tours",
@@ -72,7 +76,11 @@ export function ImmersiveExperience() {
                 </div>
                 
                 <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Button size="lg" className="bg-white text-gray-900 hover:bg-white/90">
+                  <Button 
+                    size="lg" 
+                    className="bg-white text-gray-900 hover:bg-white/90"
+                    onClick={index === 0 ? handleVirtualTourClick : undefined}
+                  >
                     <Play className="w-5 h-5 mr-2" />
                     Experience Now
                   </Button>
