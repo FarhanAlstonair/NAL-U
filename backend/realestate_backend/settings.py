@@ -29,11 +29,11 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
  
-ROOT_URLCONF = 'realestate_backend.urls'
+ROOT_URLCONF = 'main_urls'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'realestate_db',
+        'NAME': 'realstate_db',
         'USER': 'root',
         'PASSWORD': '',  # leave blank if no password
         'HOST': '127.0.0.1',

@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('realestate_backend', '0006_alter_propertydocument_options_and_more'),
+        ('realestate_backend', '0008_alter_propertydocument_file_url'),
     ]
 
     operations = [
