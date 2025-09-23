@@ -9,22 +9,59 @@ import { formatIndianPrice } from '../utils/priceFormatter';
 const PropertyDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { properties, selectedProperty, setSelectedProperty, deleteProperty } = useApp();
+  const { deleteProperty } = useApp();
+  const [property, setProperty] = useState(null);
+  const [videos, setVideos] = useState([]);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (id) {
-      const property = properties.find(p => p.id === id);
-      if (property) {
-        setSelectedProperty(property);
+      fetchProperty(id);
+    }
+  }, [id]);
+
+  const fetchProperty = async (propertyId: string) => {
+    try {
+      const response = await fetch(`http://localhost:8000/api/listings/${propertyId}/`);
+      if (response.ok) {
+        const propertyData = await response.json();
+        setProperty(propertyData);
+        fetchVideos(propertyId);
       } else {
         navigate('/');
       }
+    } catch (error) {
+      console.error('Error fetching property:', error);
+      navigate('/');
+    } finally {
+      setLoading(false);
     }
-  }, [id, properties, setSelectedProperty, navigate]);
+  };
 
-  if (!selectedProperty) {
+  const fetchVideos = async (propertyId: string) => {
+    try {
+      const response = await fetch(`http://localhost:8000/api/listings/${propertyId}/media/`);
+      if (response.ok) {
+        const media = await response.json();
+        console.log('Media data:', media);
+        setVideos(media.videos || []);
+      }
+    } catch (error) {
+      console.error('Error fetching videos:', error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!property) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -85,48 +122,53 @@ const PropertyDetails: React.FC = () => {
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-6">
             {/* Image Carousel */}
-            <ImageCarousel images={selectedProperty.images} title={selectedProperty.title} />
+            <div className="bg-white rounded-lg border border-gray-200 p-6">
+              <h3 className="text-lg font-semibold text-text-primary mb-4">Property Images</h3>
+              <div className="aspect-video bg-gray-100 rounded-lg flex items-center justify-center">
+                <p className="text-gray-500">No images available</p>
+              </div>
+            </div>
 
             {/* Property Info */}
             <div className="bg-white rounded-lg border border-gray-200 p-6">
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h1 className="text-3xl font-bold text-text-primary mb-2">
-                    {selectedProperty.title}
+                    {property.title}
                   </h1>
                   <div className="flex items-center text-text-muted">
                     <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
-                    <span>{selectedProperty.address}, {selectedProperty.city}</span>
+                    <span>{property.address}, {property.city}</span>
                   </div>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(selectedProperty.status)}`}>
-                  {selectedProperty.status.charAt(0).toUpperCase() + selectedProperty.status.slice(1)}
+                <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor('active')}`}>
+                  Active
                 </span>
               </div>
 
               {/* Property Details Grid */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
                 <div className="text-center p-4 bg-background-light rounded-lg">
-                  <div className="text-2xl font-bold text-primary">{selectedProperty.bhk}</div>
+                  <div className="text-2xl font-bold text-primary">{property.bedrooms || 'N/A'}</div>
                   <div className="text-sm text-text-muted">Configuration</div>
                 </div>
                 <div className="text-center p-4 bg-background-light rounded-lg">
-                  <div className="text-2xl font-bold text-primary">{selectedProperty.area}</div>
+                  <div className="text-2xl font-bold text-primary">{property.built_up_area || property.carpet_area || 'N/A'}</div>
                   <div className="text-sm text-text-muted">Sq Ft</div>
                 </div>
                 <div className="text-center p-4 bg-background-light rounded-lg">
-                  <div className="text-2xl font-bold text-primary capitalize">{selectedProperty.type}</div>
+                  <div className="text-2xl font-bold text-primary capitalize">{property.property_type}</div>
                   <div className="text-sm text-text-muted">Property Type</div>
                 </div>
                 <div className="text-center p-4 bg-background-light rounded-lg">
-                  <div className="text-2xl font-bold text-primary capitalize">{selectedProperty.listingIntent}</div>
+                  <div className="text-2xl font-bold text-primary capitalize">{property.listing_type}</div>
                   <div className="text-sm text-text-muted">Listing Type</div>
                 </div>
                 <div className="text-center p-4 bg-background-light rounded-lg">
-                  <div className="text-2xl font-bold text-primary capitalize">{selectedProperty.sellerType || 'Owner'}</div>
+                  <div className="text-2xl font-bold text-primary capitalize">Owner</div>
                   <div className="text-sm text-text-muted">Seller Type</div>
                 </div>
               </div>
@@ -135,21 +177,21 @@ const PropertyDetails: React.FC = () => {
               <div>
                 <h3 className="text-lg font-semibold text-text-primary mb-3">Description</h3>
                 <p className="text-text-secondary leading-relaxed">
-                  {selectedProperty.description}
+                  {property.description || 'No description available'}
                 </p>
               </div>
             </div>
 
             {/* Amenities */}
-            {(selectedProperty.amenities.length > 0 || (selectedProperty.customAmenities && selectedProperty.customAmenities.length > 0)) && (
+            {(property.amenities && property.amenities.length > 0) && (
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h3 className="text-lg font-semibold text-text-primary mb-4">Amenities</h3>
                 <div className="space-y-4">
-                  {selectedProperty.amenities.length > 0 && (
+                  {property.amenities && property.amenities.length > 0 && (
                     <div>
                       <h4 className="text-sm font-medium text-text-secondary mb-3">Standard Amenities</h4>
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                        {selectedProperty.amenities.map((amenity, index) => (
+                        {property.amenities.map((amenity, index) => (
                           <div key={index} className="flex items-center">
                             <svg className="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -160,7 +202,7 @@ const PropertyDetails: React.FC = () => {
                       </div>
                     </div>
                   )}
-                  {selectedProperty.customAmenities && selectedProperty.customAmenities.length > 0 && (
+                  {false && (
                     <div>
                       <h4 className="text-sm font-medium text-text-secondary mb-3">Custom Amenities</h4>
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -180,7 +222,7 @@ const PropertyDetails: React.FC = () => {
             )}
 
             {/* Virtual Tour */}
-            {selectedProperty.virtualTour && (
+            {false && (
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h3 className="text-lg font-semibold text-text-primary mb-4">360° Virtual Tour</h3>
                 <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center">
@@ -200,7 +242,7 @@ const PropertyDetails: React.FC = () => {
             )}
 
             {/* Premium Image Gallery */}
-            {selectedProperty.imageCategories && Object.keys(selectedProperty.imageCategories).length > 0 && (
+            {false && (
               <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                 <div className="bg-gradient-to-r from-primary/5 to-primary/10 px-6 py-4 border-b border-gray-100">
                   <h3 className="text-xl font-bold text-text-primary flex items-center">
@@ -271,24 +313,27 @@ const PropertyDetails: React.FC = () => {
             )}
 
             {/* Property Video */}
-            {selectedProperty.videos && selectedProperty.videos.length > 0 && (
-              <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-text-primary mb-4">Property Video Tour</h3>
+            <div className="bg-white rounded-lg border border-gray-200 p-6">
+              <h3 className="text-lg font-semibold text-text-primary mb-4">Property Video Tour</h3>
+              {videos.length > 0 ? (
                 <div className="aspect-video bg-gray-900 rounded-lg overflow-hidden">
                   <video
                     controls
                     className="w-full h-full object-cover"
-                    src={selectedProperty.videos[0]}
-                    poster={selectedProperty.images[0]}
+                    src={`http://localhost:8000${videos[0].url}`}
                   >
                     Your browser does not support the video tag.
                   </video>
                 </div>
-                <div className="mt-3 text-sm text-text-muted">
-                  Take a virtual tour of this property
+              ) : (
+                <div className="aspect-video bg-gray-100 rounded-lg flex items-center justify-center">
+                  <p className="text-gray-500">No video available</p>
                 </div>
+              )}
+              <div className="mt-3 text-sm text-text-muted">
+                Videos found: {videos.length}
               </div>
-            )}
+            </div>
           </div>
 
           {/* Sidebar */}
@@ -296,19 +341,19 @@ const PropertyDetails: React.FC = () => {
             {/* Google Maps - Premium Container */}
             <div className="border border-gray-200 rounded-lg shadow-sm overflow-hidden sticky top-6">
               <GoogleMap 
-                address={selectedProperty.address}
-                coordinates={selectedProperty.coordinates || { lat: 20.5937, lng: 78.9629 }} // Default to India center
+                address={property.address}
+                coordinates={{ lat: property.latitude || 20.5937, lng: property.longitude || 78.9629 }}
                 height="450px"
-                zoom={selectedProperty.coordinates ? 15 : 5}
+                zoom={property.latitude && property.longitude ? 15 : 5}
               />
               
               <div className="p-6 bg-white">
                 <div className="text-center mb-4">
                   <div className="text-2xl font-bold text-primary mb-2">
-                    {formatIndianPrice(selectedProperty.price, selectedProperty.listingIntent)}
+                    ₹{parseFloat(property.sale_price || property.monthly_rent || '0').toLocaleString()}
                   </div>
                   <div className="text-text-muted">
-                    {selectedProperty.listingIntent === 'rent' ? 'Monthly Rent' : selectedProperty.listingIntent === 'urgent-sale' ? 'Urgent Sale Price' : 'Sale Price'}
+                    {property.listing_type === 'rent' ? 'Monthly Rent' : property.listing_type === 'urgent-sale' ? 'Urgent Sale Price' : 'Sale Price'}
                   </div>
                 </div>
 
@@ -316,19 +361,19 @@ const PropertyDetails: React.FC = () => {
                 <div className="space-y-3">
                   <button 
                     onClick={() => {
-                      const coords = selectedProperty.coordinates;
+                      const coords = { lat: property.latitude, lng: property.longitude };
                       const url = coords 
                         ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}`
-                        : `https://www.google.com/maps/search/${encodeURIComponent(selectedProperty.address + ', ' + selectedProperty.city)}`;
+                        : `https://www.google.com/maps/search/${encodeURIComponent(property.address + ', ' + property.city)}`;
                       window.open(url, '_blank');
                     }}
                     className="w-full px-4 py-2 text-primary border border-primary rounded-lg hover:bg-primary hover:text-white transition-colors font-medium flex items-center justify-center gap-2"
                   >
                     View Location on Google Maps
                   </button>
-                  {selectedProperty.biddingEnabled && (
+                  {false && (
                     <button 
-                      onClick={() => navigate(`/bidding/${selectedProperty.id}`)}
+                      onClick={() => navigate(`/bidding/${property.id}`)}
                       className="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
                     >
                       Manage Bids
@@ -341,11 +386,11 @@ const PropertyDetails: React.FC = () => {
                   <h4 className="font-medium text-text-primary mb-3">Property Insights</h4>
                   <div className="grid grid-cols-2 gap-4 text-center">
                     <div className="p-3 bg-background-light rounded-lg">
-                      <div className="text-xl font-bold text-primary">{selectedProperty.views || 0}</div>
+                      <div className="text-xl font-bold text-primary">0</div>
                       <div className="text-xs text-text-muted">Views</div>
                     </div>
                     <div className="p-3 bg-background-light rounded-lg">
-                      <div className="text-xl font-bold text-primary">{selectedProperty.inquiries || 0}</div>
+                      <div className="text-xl font-bold text-primary">0</div>
                       <div className="text-xs text-text-muted">Inquiries</div>
                     </div>
                   </div>
@@ -355,29 +400,19 @@ const PropertyDetails: React.FC = () => {
                   <div className="text-sm text-text-muted space-y-2">
                     <div className="flex justify-between">
                       <span>Listed on:</span>
-                      <span>{new Date(selectedProperty.createdAt).toLocaleDateString()}</span>
+                      <span>{new Date(property.created_at).toLocaleDateString()}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Last updated:</span>
-                      <span>{new Date(selectedProperty.updatedAt).toLocaleDateString()}</span>
+                      <span>{new Date(property.created_at).toLocaleDateString()}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Status:</span>
-                      <span className={`font-medium capitalize ${
-                        selectedProperty.status === 'active' ? 'text-green-600' :
-                        selectedProperty.status === 'sold' ? 'text-blue-600' :
-                        selectedProperty.status === 'rented' ? 'text-purple-600' :
-                        'text-gray-600'
-                      }`}>
-                        {selectedProperty.status}
+                      <span className="font-medium capitalize text-green-600">
+                        Active
                       </span>
                     </div>
-                    {selectedProperty.biddingEnabled && (
-                      <div className="flex justify-between">
-                        <span>Bidding:</span>
-                        <span className="text-green-600 font-medium">Enabled</span>
-                      </div>
-                    )}
+
                   </div>
                 </div>
               </div>
@@ -412,7 +447,7 @@ const PropertyDetails: React.FC = () => {
                   onClick={async () => {
                     setIsDeleting(true);
                     try {
-                      deleteProperty(selectedProperty.id);
+                      deleteProperty(property.id);
                       navigate('/');
                     } catch (error) {
                       console.error('Failed to delete property:', error);

@@ -25,6 +25,7 @@ export default function Properties() {
   });
   const [selectedProperty, setSelectedProperty] = useState<any>(null);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+  const [propertyVideos, setPropertyVideos] = useState([]);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [editForm, setEditForm] = useState({
@@ -121,9 +122,27 @@ export default function Properties() {
 
   if (loading) return <div className="p-4">Loading properties…</div>;
 
-  const handleView = (property: any) => {
+  const handleView = async (property: any) => {
     setSelectedProperty(property);
     setIsViewDialogOpen(true);
+    
+    // Fetch videos for this property
+    try {
+      console.log('Fetching media for property ID:', property.id);
+      const response = await fetch(`http://localhost:8000/api/listings/${property.id}/media/`);
+      console.log('Response status:', response.status);
+      
+      if (response.ok) {
+        const media = await response.json();
+        console.log('Media response:', media);
+        setPropertyVideos(media.videos || []);
+      } else {
+        const errorText = await response.text();
+        console.error('API Error:', errorText);
+      }
+    } catch (error) {
+      console.error('Error fetching videos:', error);
+    }
   };
 
   const handleEdit = (property: any) => {
@@ -350,9 +369,29 @@ export default function Properties() {
                       {selectedProperty.location}
                     </p>
                     <p className="mt-2 font-semibold text-lg">
-                      ${parseFloat(selectedProperty.price).toLocaleString()}
+                      ₹{parseFloat(selectedProperty.price).toLocaleString()}
                     </p>
                   </div>
+                </div>
+                
+                {/* Property Video */}
+                <div className="mt-4">
+                  <h4 className="text-lg font-semibold mb-2">Property Video ({propertyVideos.length} found)</h4>
+                  {propertyVideos.length > 0 ? (
+                    <div className="aspect-video bg-gray-900 rounded-lg overflow-hidden">
+                      <video
+                        controls
+                        className="w-full h-full object-cover"
+                        src={`http://localhost:8000${propertyVideos[0].url}`}
+                      >
+                        Your browser does not support the video tag.
+                      </video>
+                    </div>
+                  ) : (
+                    <div className="aspect-video bg-gray-100 rounded-lg flex items-center justify-center">
+                      <p className="text-gray-500">No video available</p>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

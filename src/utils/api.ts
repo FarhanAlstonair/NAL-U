@@ -156,7 +156,7 @@ export const api = {
           .filter((property: any) => property.listing_type === 'urgent-sale')
           .map((property: any) => ({
             ...property,
-            photo: property.photo ? `http://localhost:8000${property.photo}` : null
+            photo: property.primary_image?.url ? `http://localhost:8000${property.primary_image.url}` : null
           }));
       }
       return [];
@@ -190,7 +190,7 @@ export const api = {
           .filter((property: any) => property.listing_type === 'sell')
           .map((property: any) => ({
             ...property,
-            photo: property.photo ? `http://localhost:8000${property.photo}` : null
+            photo: property.primary_image?.url ? `http://localhost:8000${property.primary_image.url}` : null
           }));
           
         console.log('✅ Sell properties filtered:', sellProperties.length);
@@ -203,6 +203,76 @@ export const api = {
     } catch (error) {
       console.error('❌ Error fetching sell properties:', error);
       return [];
+    }
+  },
+
+  // Upload property media (images and video)
+  uploadPropertyMedia: async (listingId: number, images: File[], video?: File) => {
+    try {
+      const formData = new FormData();
+      
+      // Add images
+      images.forEach((image, index) => {
+        formData.append('images', image);
+      });
+      
+      // Add video if provided
+      if (video) {
+        formData.append('video', video);
+      }
+      
+      const response = await fetch(`http://localhost:8000/api/listings/${listingId}/upload_media/`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'Accept': 'application/json',
+        },
+        mode: 'cors',
+        credentials: 'omit',
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        return { success: true, media: result.media };
+      } else {
+        const errorText = await response.text();
+        return { success: false, error: errorText };
+      }
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Upload failed' };
+    }
+  },
+
+  // Get property media
+  getPropertyMedia: async (listingId: number) => {
+    try {
+      const response = await fetch(`http://localhost:8000/api/listings/${listingId}/media/`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        },
+        mode: 'cors',
+        credentials: 'omit',
+      });
+      
+      if (response.ok) {
+        const media = await response.json();
+        return {
+          images: media.images.map((img: any) => ({
+            ...img,
+            url: `http://localhost:8000${img.url}`
+          })),
+          videos: media.videos.map((vid: any) => ({
+            ...vid,
+            url: `http://localhost:8000${vid.url}`,
+            thumbnail: vid.thumbnail ? `http://localhost:8000${vid.thumbnail}` : null
+          }))
+        };
+      }
+      return { images: [], videos: [] };
+    } catch (error) {
+      console.error('Error fetching property media:', error);
+      return { images: [], videos: [] };
     }
   }
 };

@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 from django.http import HttpResponse, Http404
 from django.db.models import Q
-from .models import Listing, PropertyDocument
+from .models import Listing, PropertyDocument, PropertyImage, PropertyVideo
 from .serializers import (
     ListingSerializer, 
     ListingCreateSerializer, 
@@ -251,4 +251,105 @@ def upload_documents(request, listing_id):
         return Response(
             {'error': f'Upload failed: {str(e)}'}, 
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
+@api_view(['POST'])
+@permission_classes([])
+def upload_property_media(request, listing_id):
+    """Upload images and video for a property listing"""
+    try:
+        listing = get_object_or_404(Listing, id=listing_id)
+        
+        images = request.FILES.getlist('images')
+        video = request.FILES.get('video')
+        
+        uploaded_media = {'images': [], 'video': None}
+        
+        # Upload images
+        for i, image_file in enumerate(images):
+            property_image = PropertyImage.objects.create(
+                listing=listing,
+                image=image_file,
+                category='interior',
+                is_primary=(i == 0),  # First image is primary
+                alt_text=f"{listing.title} - Image {i+1}",
+                order=i
+            )
+            
+            uploaded_media['images'].append({
+                'id': property_image.id,
+                'url': property_image.image.url,
+                'is_primary': property_image.is_primary,
+                'order': property_image.order
+            })
+        
+        # Upload video
+        if video:
+            property_video = PropertyVideo.objects.create(
+                listing=listing,
+                video=video,
+                title=f"{listing.title} - Video",
+                mime_type=video.content_type,
+                file_size=video.size,
+                order=0
+            )
+            
+            uploaded_media['video'] = {
+                'id': property_video.id,
+                'url': property_video.video.url,
+                'title': property_video.title,
+                'file_size': property_video.file_size
+            }
+        
+        return Response({
+            'message': 'Media uploaded successfully',
+            'media': uploaded_media
+        })
+        
+    except Listing.DoesNotExist:
+        return Response(
+            {'error': 'Property listing not found'}, 
+            status=status.HTTP_404_NOT_FOUND
+        )
+    except Exception as e:
+        return Response(
+            {'error': f'Upload failed: {str(e)}'}, 
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
+@api_view(['GET'])
+@permission_classes([])
+def get_property_media(request, listing_id):
+    """Get all images and videos for a property"""
+    try:
+        listing = get_object_or_404(Listing, id=listing_id)
+        
+        images = PropertyImage.objects.filter(listing=listing).order_by('order')
+        videos = PropertyVideo.objects.filter(listing=listing).order_by('order')
+        
+        media_data = {
+            'images': [{
+                'id': img.id,
+                'url': img.image.url,
+                'is_primary': img.is_primary,
+                'alt_text': img.alt_text,
+                'category': img.category,
+                'order': img.order
+            } for img in images],
+            'videos': [{
+                'id': vid.id,
+                'url': vid.video.url,
+                'thumbnail': vid.thumbnail.url if vid.thumbnail else None,
+                'title': vid.title,
+                'duration': vid.duration,
+                'file_size': vid.file_size
+            } for vid in videos]
+        }
+        
+        return Response(media_data)
+        
+    except Listing.DoesNotExist:
+        return Response(
+            {'error': 'Property listing not found'}, 
+            status=status.HTTP_404_NOT_FOUND
         )

@@ -12,4 +12,8 @@ urlpatterns = [
     path('documents/<uuid:document_id>/status/', views.update_document_status, name='document-status-update'),
     path('documents/stats/', views.document_stats, name='document-stats'),
     path('listings/<int:listing_id>/upload_documents/', views.upload_documents, name='upload-documents'),
+    
+    # Media endpoints
+    path('listings/<int:listing_id>/upload_media/', views.upload_property_media, name='upload-property-media'),
+    path('listings/<int:listing_id>/media/', views.get_property_media, name='get-property-media'),
 ]

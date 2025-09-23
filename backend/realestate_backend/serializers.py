@@ -35,6 +35,17 @@ class ListingSerializer(serializers.ModelSerializer):
     videos = PropertyVideoSerializer(many=True, read_only=True)
     documents = PropertyDocumentSerializer(many=True, read_only=True)
     listed_by_username = serializers.CharField(source='listed_by.username', read_only=True)
+    primary_image = serializers.SerializerMethodField()
+    
+    def get_primary_image(self, obj):
+        primary_img = obj.images.filter(is_primary=True).first()
+        if primary_img:
+            return {
+                'id': primary_img.id,
+                'url': primary_img.image.url,
+                'alt_text': primary_img.alt_text
+            }
+        return None
     
     class Meta:
         model = Listing
