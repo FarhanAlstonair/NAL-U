@@ -1868,6 +1868,7 @@ export const ListingForm: React.FC = () => {
           longitude: data.longitude ? parseFloat(data.longitude.toString()) : null,
           images: data.images || [],
           videos: data.videos || [],
+          requiredDocs: data.requiredDocs || [],
           virtualTourUrl: data.virtualTours && data.virtualTours.length > 0 ? data.virtualTours[0] : null
         };
         

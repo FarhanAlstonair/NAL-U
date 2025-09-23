@@ -1,3 +1,4 @@
+import uuid
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.conf import settings
@@ -10,8 +11,9 @@ class User(AbstractUser):
         ('admin', 'Admin'),
     ]
     
-    user_role = models.CharField(max_length=10, choices=USER_ROLES)
+    user_role = models.CharField(max_length=10, choices=USER_ROLES, default='seller')
     mobile = models.CharField(max_length=15, blank=True)
+    company_name = models.CharField(max_length=200, blank=True)
     
     # Agent specific fields
     has_agency = models.CharField(max_length=3, choices=[('yes', 'Yes'), ('no', 'No')], blank=True)
@@ -44,106 +46,93 @@ class Listing(models.Model):
         ('urgent-sale', 'Urgent Sale'),
         ('bidding', 'Bidding'),
     ]
-    
-    CONTACT_TYPES = [
-        ('owner', 'Owner'),
-        ('agent', 'Agent'),
+
+    FACING_CHOICES = [
+        ('north', 'North'),
+        ('south', 'South'),
+        ('east', 'East'),
+        ('west', 'West'),
+        ('north-east', 'North-East'),
+        ('north-west', 'North-West'),
+        ('south-east', 'South-East'),
+        ('south-west', 'South-West'),
     ]
 
-    # Personal Details
-    owner_name = models.CharField(max_length=255, default='Unknown Owner')
-    company_name = models.CharField(max_length=255, blank=True, null=True)
-    mobile = models.CharField(max_length=20, default='0000000000')
-    email = models.EmailField(default='unknown@example.com')
-    
-    # Property Info
-    title = models.CharField(max_length=500)
-    description = models.TextField(blank=True, null=True)
-    category = models.CharField(max_length=100, blank=True, null=True)
-    price = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
-    specifications = models.JSONField(default=list, blank=True)
-    
-    # Listing & Property Type
-    listing_type = models.CharField(max_length=20, choices=LISTING_TYPES, default='sell')
-    property_type = models.CharField(max_length=20, choices=PROPERTY_TYPES)
-    
-    # Property Details
-    built_up_area = models.IntegerField(blank=True, null=True)
-    carpet_area = models.IntegerField(blank=True, null=True)
-    plot_area = models.IntegerField(blank=True, null=True)
-    super_area = models.IntegerField(blank=True, null=True)
-    bedrooms = models.IntegerField(blank=True, null=True)
-    bathrooms = models.IntegerField(blank=True, null=True)
-    balconies = models.IntegerField(blank=True, null=True)
-    floor_number = models.CharField(max_length=50, blank=True, null=True)
-    total_floors = models.CharField(max_length=50, blank=True, null=True)
-    facing = models.CharField(max_length=50, blank=True)
-    furnishing = models.CharField(max_length=50, blank=True)
-    property_age = models.CharField(max_length=50, blank=True)
-    lease_terms = models.TextField(blank=True, null=True)
-    common_facilities = models.JSONField(default=list, blank=True)
-    
-    # Pricing
-    sale_price = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
-    price_per_sqft = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
-    monthly_rent = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
-    security_deposit = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
-    price_negotiable = models.BooleanField(default=False)
-    loan_availability = models.BooleanField(default=False)
-    possession_status = models.CharField(max_length=100, blank=True)
-    
-    # Bidding specific
-    starting_bidding_price = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
-    minimum_increment = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
-    reserve_price = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
-    auction_start_date = models.DateField(blank=True, null=True)
-    auction_start_time = models.TimeField(blank=True, null=True)
-    auction_end_date = models.DateField(blank=True, null=True)
-    auction_end_time = models.TimeField(blank=True, null=True)
-    timezone = models.CharField(max_length=50, blank=True, null=True)
-    urgent_sale_start_date = models.DateField(blank=True, null=True)
-    urgent_sale_start_time = models.TimeField(blank=True, null=True)
-    urgent_sale_end_date = models.DateField(blank=True, null=True)
-    urgent_sale_end_time = models.TimeField(blank=True, null=True)
-    actual_price = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
-    deposit_requirement = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
-    bidder_registration_fee = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
-    auction_eligibility = models.CharField(max_length=100, blank=True, null=True)
+    FURNISHING_CHOICES = [
+        ('fully-furnished', 'Fully Furnished'),
+        ('semi-furnished', 'Semi Furnished'),
+        ('unfurnished', 'Unfurnished'),
+    ]
+
+    STATUS_CHOICES = [
+        ('active', 'Active'),
+        ('inactive', 'Inactive'),
+        ('sold', 'Sold'),
+        ('rented', 'Rented'),
+        ('under_review', 'Under Review'),
+    ]
+
+    # Basic Info
+    title = models.CharField(max_length=200, db_index=True)
+    description = models.TextField(blank=True)
+    listing_type = models.CharField(max_length=20, choices=LISTING_TYPES, default='sell', db_index=True)
+    property_type = models.CharField(max_length=20, choices=PROPERTY_TYPES, db_index=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='active', db_index=True)
     
     # Location
-    city = models.CharField(max_length=100)
-    locality = models.CharField(max_length=200)
     address = models.TextField()
-    landmark = models.CharField(max_length=200, blank=True, null=True)
-    pincode = models.CharField(max_length=10, blank=True, null=True)
-    latitude = models.DecimalField(max_digits=10, decimal_places=8, blank=True, null=True)
-    longitude = models.DecimalField(max_digits=11, decimal_places=8, blank=True, null=True)
+    city = models.CharField(max_length=100, db_index=True)
+    locality = models.CharField(max_length=100, blank=True, db_index=True)
+    state = models.CharField(max_length=100, default='Karnataka')
+    pincode = models.CharField(max_length=10, db_index=True)
+    landmark = models.CharField(max_length=200, blank=True)
+    
+    # Coordinates
+    latitude = models.DecimalField(max_digits=10, decimal_places=8, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=11, decimal_places=8, null=True, blank=True)
+    
+    # Property Details
+    built_up_area = models.IntegerField(null=True, blank=True)
+    carpet_area = models.IntegerField(null=True, blank=True)
+    plot_area = models.IntegerField(null=True, blank=True)
+    super_area = models.IntegerField(null=True, blank=True)
+    bedrooms = models.IntegerField(null=True, blank=True)
+    bathrooms = models.IntegerField(null=True, blank=True)
+    balconies = models.IntegerField(null=True, blank=True)
+    floor_number = models.CharField(max_length=20, blank=True)
+    total_floors = models.CharField(max_length=20, blank=True)
+    facing = models.CharField(max_length=20, choices=FACING_CHOICES, blank=True)
+    furnishing = models.CharField(max_length=20, choices=FURNISHING_CHOICES, blank=True)
+    property_age = models.CharField(max_length=20, blank=True)
+    
+    # Pricing
+    sale_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    monthly_rent = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    security_deposit = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    price_negotiable = models.BooleanField(default=False)
+    loan_available = models.BooleanField(default=False)
+    possession_status = models.CharField(max_length=50, blank=True)
+    
+    # Bidding specific
+    starting_bid_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    reserve_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    minimum_increment = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    bidding_enabled = models.BooleanField(default=False)
+    
+    # Features & Amenities
+    amenities = models.JSONField(default=list, blank=True)
+    custom_amenities = models.JSONField(default=list, blank=True)
+    property_highlights = models.JSONField(default=list, blank=True)
     nearby_places = models.JSONField(default=list, blank=True)
     
-    # Features
-    amenities = models.JSONField(default=list, blank=True)
-    features = models.JSONField(default=list, blank=True)
-    highlights = models.JSONField(default=list, blank=True)
-    
     # Media
-    images = models.JSONField(default=list, blank=True)
-    videos = models.JSONField(default=list, blank=True)
-    house_plan = models.FileField(upload_to='house_plans/', blank=True, null=True)
-    three_d_plan = models.FileField(upload_to='3d_plans/', blank=True, null=True)
-    three_sixty_view = models.FileField(upload_to='360_views/', blank=True, null=True)
-    virtual_tours = models.JSONField(default=list, blank=True)
+    photo = models.ImageField(upload_to="listings/", blank=True, null=True)  # Keep for backward compatibility
+    primary_image = models.ImageField(upload_to="listings/images/", blank=True, null=True)
+    virtual_tour_url = models.URLField(blank=True)
     
-    # Contact & Verification
-    contact_type = models.CharField(max_length=10, choices=CONTACT_TYPES, default='owner')
-    kyc_verified = models.BooleanField(default=False)
-    phone_verified = models.BooleanField(default=False)
-    email_verified = models.BooleanField(default=False)
-    
-    # System fields
-    photo = models.ImageField(upload_to="listings/", blank=True, null=True)
-    state = models.CharField(max_length=100, default='Karnataka')
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    # Analytics
+    views = models.PositiveIntegerField(default=0)
+    inquiries = models.PositiveIntegerField(default=0)
     
     # Connect Listing with User
     listed_by = models.ForeignKey(
@@ -152,26 +141,115 @@ class Listing(models.Model):
         related_name="listings"
     )
 
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['listing_type', 'property_type']),
+            models.Index(fields=['city', 'locality']),
+            models.Index(fields=['sale_price']),
+            models.Index(fields=['monthly_rent']),
+        ]
+
+    def __str__(self):
+        return f"{self.title} - {self.city} ({self.listed_by.username})"
+
+
+class PropertyImage(models.Model):
+    CATEGORY_CHOICES = [
+        ('exterior', 'Exterior'),
+        ('interior', 'Interior'),
+        ('kitchen', 'Kitchen'),
+        ('bathroom', 'Bathroom'),
+        ('bedroom', 'Bedroom'),
+        ('living_room', 'Living Room'),
+        ('balcony', 'Balcony'),
+        ('amenities', 'Amenities'),
+        ('floor_plan', 'Floor Plan'),
+        ('other', 'Other'),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='listings/images/')
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='other')
+    is_primary = models.BooleanField(default=False)
+    alt_text = models.CharField(max_length=200, blank=True)
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'created_at']
+
+    def __str__(self):
+        return f"{self.listing.title} - {self.category}"
+
+
+class PropertyVideo(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name='videos')
+    video = models.FileField(upload_to='listings/videos/')
+    thumbnail = models.ImageField(upload_to='listings/video_thumbnails/', blank=True)
+    title = models.CharField(max_length=200, blank=True)
+    duration = models.PositiveIntegerField(null=True, blank=True)  # in seconds
+    mime_type = models.CharField(max_length=50, blank=True)
+    file_size = models.PositiveBigIntegerField(null=True, blank=True)  # in bytes
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'created_at']
+
+    def __str__(self):
+        return f"{self.listing.title} - Video {self.order + 1}"
+
 
 class PropertyDocument(models.Model):
-    property = models.ForeignKey(Listing, related_name='documents', on_delete=models.CASCADE)
-    name = models.CharField(max_length=255)
-    file_url = models.URLField(default='')
-    file_size = models.CharField(max_length=50, blank=True, null=True)
-    file_type = models.CharField(max_length=50, blank=True, null=True)
-    document_type = models.CharField(max_length=100, blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    DOCUMENT_TYPES = [
+        ('property_ownership', 'Property Ownership Documents'),
+        ('building_approvals', 'Building Approvals'),
+        ('tax_receipts', 'Property Tax Receipts'),
+        ('noc_certificates', 'NOC Certificates'),
+        ('floor_plans', 'Floor Plans'),
+        ('other', 'Other'),
+    ]
+    
+    STATUS_CHOICES = [
+        ('uploaded', 'Uploaded'),
+        ('pending_review', 'Pending Review'),
+        ('verified', 'Verified'),
+        ('rejected', 'Rejected'),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name='documents')
+    document_type = models.CharField(max_length=50, choices=DOCUMENT_TYPES)
+    custom_name = models.CharField(max_length=100, blank=True, null=True)
+    document = models.FileField(upload_to='documents/%Y/%m/')
+    original_filename = models.CharField(max_length=255, default='document.pdf')
+    file_size = models.PositiveBigIntegerField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='uploaded')
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    verified_at = models.DateTimeField(null=True, blank=True)
+    verified_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='verified_documents')
+    
+    class Meta:
+        unique_together = ['listing', 'document_type', 'custom_name']
+        ordering = ['-uploaded_at']
 
     def __str__(self):
-        return f"{self.name} - {self.property.title}"
-
-class ContactInquiry(models.Model):
-    property = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name='inquiries')
-    name = models.CharField(max_length=100)
-    email = models.EmailField()
-    phone = models.CharField(max_length=20)
-    message = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.name} - {self.property.title}"
+        display_name = self.custom_name if self.document_type == 'other' and self.custom_name else self.get_document_type_display()
+        return f"{self.listing.title} - {display_name}"
+    
+    @property
+    def display_name(self):
+        return self.custom_name if self.document_type == 'other' and self.custom_name else self.get_document_type_display()
+    
+    @property
+    def file_size_mb(self):
+        if self.file_size:
+            return round(self.file_size / (1024 * 1024), 2)
+        return 0

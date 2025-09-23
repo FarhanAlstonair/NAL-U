@@ -1,90 +1,130 @@
 from rest_framework import serializers
-from django.contrib.auth import authenticate
-from .models import User, Listing, PropertyDocument, ContactInquiry
-
-
-class UserRegistrationSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True)
-    confirm_password = serializers.CharField(write_only=True)
-    
-    class Meta:
-        model = User
-        fields = [
-            'username', 'email', 'password', 'confirm_password', 'first_name', 
-            'last_name', 'mobile', 'user_role', 'has_agency', 'agency_name', 
-            'rera_number', 'experience', 'specialization', 'office_address',
-            'areas_of_operation', 'property_types', 'website', 'profile_photo'
-        ]
-    
-    def validate(self, data):
-        if data['password'] != data['confirm_password']:
-            raise serializers.ValidationError("Passwords don't match")
-        return data
-    
-    def create(self, validated_data):
-        validated_data.pop('confirm_password')
-        password = validated_data.pop('password')
-        user = User.objects.create_user(**validated_data)
-        user.set_password(password)
-        user.save()
-        return user
-
-
-class UserLoginSerializer(serializers.Serializer):
-    email_mobile = serializers.CharField()
-    password = serializers.CharField()
-    
-    def validate(self, data):
-        email_mobile = data.get('email_mobile')
-        password = data.get('password')
-        
-        user = None
-        if '@' in email_mobile:
-            try:
-                user = User.objects.get(email=email_mobile)
-            except User.DoesNotExist:
-                pass
-        else:
-            try:
-                user = User.objects.get(mobile=email_mobile)
-            except User.DoesNotExist:
-                pass
-        
-        if user and user.check_password(password):
-            data['user'] = user
-            return data
-        
-        raise serializers.ValidationError("Invalid credentials")
-
+from .models import User, Listing, PropertyImage, PropertyVideo, PropertyDocument
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'mobile', 'user_role']
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'user_role', 'mobile', 'company_name']
+        extra_kwargs = {'password': {'write_only': True}}
 
+class PropertyImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PropertyImage
+        fields = ['id', 'image', 'category', 'is_primary', 'alt_text', 'order']
+
+class PropertyVideoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PropertyVideo
+        fields = ['id', 'video', 'thumbnail', 'title', 'duration', 'order']
 
 class PropertyDocumentSerializer(serializers.ModelSerializer):
+    display_name = serializers.ReadOnlyField()
+    file_size_mb = serializers.ReadOnlyField()
+    
     class Meta:
         model = PropertyDocument
-        fields = ['name', 'file_url', 'file_size', 'file_type', 'document_type']
-
-class ContactInquirySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ContactInquiry
-        fields = ['property', 'name', 'email', 'phone', 'message']
-
+        fields = [
+            'id', 'document_type', 'custom_name', 'document', 
+            'original_filename', 'file_size', 'file_size_mb', 
+            'status', 'uploaded_at', 'verified_at', 'display_name'
+        ]
+        read_only_fields = ['uploaded_at', 'verified_at', 'file_size']
 
 class ListingSerializer(serializers.ModelSerializer):
-    listed_by = UserSerializer(read_only=True)
+    images = PropertyImageSerializer(many=True, read_only=True)
+    videos = PropertyVideoSerializer(many=True, read_only=True)
     documents = PropertyDocumentSerializer(many=True, read_only=True)
-    photo = serializers.ImageField(required=False)
-
+    listed_by_username = serializers.CharField(source='listed_by.username', read_only=True)
+    
     class Meta:
         model = Listing
         fields = '__all__'
+        read_only_fields = ['listed_by', 'views', 'inquiries', 'created_at', 'updated_at']
+
+class ListingCreateSerializer(serializers.ModelSerializer):
+    # Document upload fields
+    property_ownership_docs = serializers.ListField(
+        child=serializers.FileField(), required=False, write_only=True
+    )
+    building_approval_docs = serializers.ListField(
+        child=serializers.FileField(), required=False, write_only=True
+    )
+    tax_receipt_docs = serializers.ListField(
+        child=serializers.FileField(), required=False, write_only=True
+    )
+    noc_certificate_docs = serializers.ListField(
+        child=serializers.FileField(), required=False, write_only=True
+    )
+    floor_plan_docs = serializers.ListField(
+        child=serializers.FileField(), required=False, write_only=True
+    )
+    other_docs = serializers.ListField(
+        child=serializers.FileField(), required=False, write_only=True
+    )
+    other_doc_names = serializers.ListField(
+        child=serializers.CharField(), required=False, write_only=True
+    )
+    
+    class Meta:
+        model = Listing
+        exclude = ['listed_by', 'views', 'inquiries']
+        
+    def validate(self, data):
+        # Add validation for required fields based on listing type
+        listing_type = data.get('listing_type')
+        
+        if listing_type == 'sell' and not data.get('sale_price'):
+            raise serializers.ValidationError({'sale_price': 'Sale price is required for sell listings'})
+            
+        if listing_type == 'rent' and not data.get('monthly_rent'):
+            raise serializers.ValidationError({'monthly_rent': 'Monthly rent is required for rent listings'})
+            
+        return data
         
     def create(self, validated_data):
-        print(f"Creating listing with data: {validated_data}")
-        if 'photo' in validated_data:
-            print(f"Photo field present: {validated_data['photo']}")
-        return super().create(validated_data)
+        # Extract document data
+        doc_fields = {
+            'property_ownership_docs': validated_data.pop('property_ownership_docs', []),
+            'building_approval_docs': validated_data.pop('building_approval_docs', []),
+            'tax_receipt_docs': validated_data.pop('tax_receipt_docs', []),
+            'noc_certificate_docs': validated_data.pop('noc_certificate_docs', []),
+            'floor_plan_docs': validated_data.pop('floor_plan_docs', []),
+            'other_docs': validated_data.pop('other_docs', []),
+        }
+        other_doc_names = validated_data.pop('other_doc_names', [])
+        
+        # Create listing
+        listing = Listing.objects.create(**validated_data)
+        
+        # Create documents
+        doc_type_mapping = {
+            'property_ownership_docs': 'property_ownership',
+            'building_approval_docs': 'building_approvals',
+            'tax_receipt_docs': 'tax_receipts',
+            'noc_certificate_docs': 'noc_certificates',
+            'floor_plan_docs': 'floor_plans',
+        }
+        
+        for field_name, doc_type in doc_type_mapping.items():
+            for doc_file in doc_fields[field_name]:
+                PropertyDocument.objects.create(
+                    listing=listing,
+                    document_type=doc_type,
+                    document=doc_file,
+                    original_filename=doc_file.name,
+                    file_size=doc_file.size
+                )
+        
+        # Handle other documents with custom names
+        for i, doc_file in enumerate(doc_fields['other_docs']):
+            custom_name = other_doc_names[i] if i < len(other_doc_names) else f"Other Document {i+1}"
+            PropertyDocument.objects.create(
+                listing=listing,
+                document_type='other',
+                custom_name=custom_name,
+                document=doc_file,
+                original_filename=doc_file.name,
+                file_size=doc_file.size
+            )
+        
+        return listing
