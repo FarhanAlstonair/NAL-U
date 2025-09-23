@@ -69,6 +69,18 @@ class ListingCreateSerializer(serializers.ModelSerializer):
         model = Listing
         exclude = ['listed_by', 'views', 'inquiries']
         
+    def validate(self, data):
+        # Add validation for required fields based on listing type
+        listing_type = data.get('listing_type')
+        
+        if listing_type == 'sell' and not data.get('sale_price'):
+            raise serializers.ValidationError({'sale_price': 'Sale price is required for sell listings'})
+            
+        if listing_type == 'rent' and not data.get('monthly_rent'):
+            raise serializers.ValidationError({'monthly_rent': 'Monthly rent is required for rent listings'})
+            
+        return data
+        
     def create(self, validated_data):
         # Extract document data
         doc_fields = {

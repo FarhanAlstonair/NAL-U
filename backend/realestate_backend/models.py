@@ -11,7 +11,7 @@ class User(AbstractUser):
         ('admin', 'Admin'),
     ]
     
-    user_role = models.CharField(max_length=10, choices=USER_ROLES)
+    user_role = models.CharField(max_length=10, choices=USER_ROLES, default='seller')
     mobile = models.CharField(max_length=15, blank=True)
     company_name = models.CharField(max_length=200, blank=True)
     
