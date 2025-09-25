@@ -33,10 +33,10 @@ ROOT_URLCONF = 'main_urls'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'realstate_db',
+        'NAME': 'realestate_db',
         'USER': 'root',
         'PASSWORD': '',  # leave blank if no password
-        'HOST': '127.0.0.1',
+        'HOST': 'localhost',
         'PORT': '3306',
     }
 }

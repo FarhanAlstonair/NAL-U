@@ -34,6 +34,24 @@ const PropertyDetailsModal: React.FC<PropertyDetailsModalProps> = ({
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
   const [isLiked, setIsLiked] = useState(false);
+  const [videos, setVideos] = useState<any[]>([]);
+
+  React.useEffect(() => {
+    if (property?.id) {
+      console.log('Fetching media for property ID:', property.id);
+      fetch(`http://localhost:8000/api/listings/${property.id}/media/`)
+        .then(res => {
+          console.log('API Response status:', res.status);
+          return res.json();
+        })
+        .then(data => {
+          console.log('Media data received:', data);
+          console.log('Videos found:', data.videos?.length || 0);
+          setVideos(data.videos || []);
+        })
+        .catch(err => console.error('Error fetching videos:', err));
+    }
+  }, [property?.id]);
 
   if (!isOpen || !property) return null;
 
@@ -251,7 +269,7 @@ const PropertyDetailsModal: React.FC<PropertyDetailsModalProps> = ({
               {activeTab === "gallery" && (
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                    Property Images
+                    Property Gallery
                   </h3>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {images.map((img, idx) => (
@@ -270,6 +288,17 @@ const PropertyDetailsModal: React.FC<PropertyDetailsModalProps> = ({
                         </div>
                       </div>
                     ))}
+                    {videos.map((video, idx) => (
+                      <div key={`video-${idx}`} className="relative group cursor-pointer rounded-lg overflow-hidden">
+                        <video className="w-full h-32 object-cover" controls>
+                          <source src={`http://localhost:8000${video.url}`} type="video/mp4" />
+                        </video>
+                        <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-medium">
+                          VIDEO
+                        </div>
+                      </div>
+                    ))}
+
                   </div>
                 </div>
               )}
