@@ -114,6 +114,8 @@ export function PropertyDetail() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
+  const [showVideoPlayer, setShowVideoPlayer] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -239,53 +241,145 @@ export function PropertyDetail() {
     return images.length > 0 ? images : ["https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&h=400&fit=crop"];
   })();
 
+  const allVideos = (() => {
+    const videos = [];
+    if (property?.videos && property.videos.length > 0) {
+      property.videos.forEach(video => {
+        const videoUrl = video.startsWith('http') ? video : `http://localhost:8000${video}`;
+        videos.push(videoUrl);
+      });
+    }
+    return videos;
+  })();
+
   return (
     <div className="bg-white min-h-screen">
-      {/* Image Gallery */}
+      {/* Media Gallery */}
       <div className="relative h-96 bg-gray-200">
-        <img 
-          src={allImages[currentImageIndex]} 
-          alt={property?.title} 
-          className="w-full h-full object-cover" 
-          onError={(e) => {
-            e.currentTarget.src = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&h=400&fit=crop";
-          }}
-        />
-        <button 
-          onClick={() => setCurrentImageIndex(prev => prev > 0 ? prev - 1 : allImages.length - 1)}
-          className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/80 p-2 rounded-full hover:bg-white"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-        <button 
-          onClick={() => setCurrentImageIndex(prev => prev < allImages.length - 1 ? prev + 1 : 0)}
-          className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/80 p-2 rounded-full hover:bg-white"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
+        {showVideoPlayer && allVideos.length > 0 ? (
+          <video 
+            src={allVideos[currentVideoIndex]} 
+            controls
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              console.error('Video failed to load:', allVideos[currentVideoIndex]);
+            }}
+          />
+        ) : (
+          <img 
+            src={allImages[currentImageIndex]} 
+            alt={property?.title} 
+            className="w-full h-full object-cover" 
+            onError={(e) => {
+              e.currentTarget.src = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&h=400&fit=crop";
+            }}
+          />
+        )}
+        
+        {/* Media Type Toggle */}
+        <div className="absolute top-4 left-4 flex space-x-2">
+          <button 
+            onClick={() => setShowVideoPlayer(false)}
+            className={`px-3 py-1 rounded-full text-sm font-medium ${
+              !showVideoPlayer ? 'bg-white text-gray-900' : 'bg-white/60 text-white'
+            }`}
+          >
+            Photos ({allImages.length})
+          </button>
+          {allVideos.length > 0 && (
+            <button 
+              onClick={() => setShowVideoPlayer(true)}
+              className={`px-3 py-1 rounded-full text-sm font-medium ${
+                showVideoPlayer ? 'bg-white text-gray-900' : 'bg-white/60 text-white'
+              }`}
+            >
+              Videos ({allVideos.length})
+            </button>
+          )}
+        </div>
+        
+        {/* Navigation Arrows */}
+        {showVideoPlayer && allVideos.length > 1 ? (
+          <>
+            <button 
+              onClick={() => setCurrentVideoIndex(prev => prev > 0 ? prev - 1 : allVideos.length - 1)}
+              className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/80 p-2 rounded-full hover:bg-white"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button 
+              onClick={() => setCurrentVideoIndex(prev => prev < allVideos.length - 1 ? prev + 1 : 0)}
+              className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/80 p-2 rounded-full hover:bg-white"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </>
+        ) : !showVideoPlayer && allImages.length > 1 ? (
+          <>
+            <button 
+              onClick={() => setCurrentImageIndex(prev => prev > 0 ? prev - 1 : allImages.length - 1)}
+              className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/80 p-2 rounded-full hover:bg-white"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button 
+              onClick={() => setCurrentImageIndex(prev => prev < allImages.length - 1 ? prev + 1 : 0)}
+              className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/80 p-2 rounded-full hover:bg-white"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </>
+        ) : null}
       </div>
 
       {/* Thumbnail Gallery */}
       <div className="px-4 py-2 bg-white border-b">
         <div className="flex space-x-2 overflow-x-auto">
-          {allImages.map((image, index) => (
-            <img
-              key={index}
-              src={image}
-              alt={`${property?.title} ${index + 1}`}
-              className={`w-20 h-16 object-cover rounded cursor-pointer border-2 ${
-                index === currentImageIndex ? 'border-blue-500' : 'border-gray-200'
-              }`}
-              onClick={() => setCurrentImageIndex(index)}
-              onError={(e) => {
-                e.currentTarget.src = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&h=400&fit=crop";
-              }}
-            />
-          ))}
+          {!showVideoPlayer ? (
+            allImages.map((image, index) => (
+              <img
+                key={`img-${index}`}
+                src={image}
+                alt={`${property?.title} ${index + 1}`}
+                className={`w-20 h-16 object-cover rounded cursor-pointer border-2 ${
+                  index === currentImageIndex ? 'border-blue-500' : 'border-gray-200'
+                }`}
+                onClick={() => setCurrentImageIndex(index)}
+                onError={(e) => {
+                  e.currentTarget.src = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&h=400&fit=crop";
+                }}
+              />
+            ))
+          ) : (
+            allVideos.map((video, index) => (
+              <div
+                key={`vid-${index}`}
+                className={`relative w-20 h-16 bg-gray-800 rounded cursor-pointer border-2 ${
+                  index === currentVideoIndex ? 'border-blue-500' : 'border-gray-200'
+                }`}
+                onClick={() => setCurrentVideoIndex(index)}
+              >
+                <video
+                  src={video}
+                  className="w-full h-full object-cover rounded"
+                  muted
+                />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
@@ -310,7 +404,7 @@ export function PropertyDetail() {
             {/* Tabs */}
             <div className="border-b border-gray-200 mb-6">
               <nav className="flex space-x-8">
-                {['overview', 'amenities', 'location', 'documents'].map((tab) => (
+                {['overview', 'media', 'amenities', 'location', 'documents'].map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
@@ -320,7 +414,7 @@ export function PropertyDetail() {
                         : 'border-transparent text-gray-500 hover:text-gray-700'
                     }`}
                   >
-                    {tab}
+                    {tab === 'media' ? `Media (${allImages.length + allVideos.length})` : tab}
                   </button>
                 ))}
               </nav>
@@ -457,6 +551,100 @@ export function PropertyDetail() {
                     )}
                   </div>
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'media' && (
+              <div>
+                <h2 className="text-xl font-bold mb-4">Property Media</h2>
+                
+                {/* Images Section */}
+                <div className="mb-8">
+                  <h3 className="text-lg font-semibold mb-4">Images ({allImages.length})</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {allImages.map((image, index) => (
+                      <div key={`gallery-img-${index}`} className="relative group">
+                        <img
+                          src={image}
+                          alt={`${property?.title} ${index + 1}`}
+                          className="w-full h-32 object-cover rounded-lg cursor-pointer transition-transform group-hover:scale-105"
+                          onClick={() => {
+                            setCurrentImageIndex(index);
+                            setShowVideoPlayer(false);
+                          }}
+                          onError={(e) => {
+                            e.currentTarget.src = "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&h=400&fit=crop";
+                          }}
+                        />
+                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity rounded-lg" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                
+                {/* Videos Section */}
+                {allVideos.length > 0 ? (
+                  <div className="mb-8">
+                    <h3 className="text-lg font-semibold mb-4">Videos ({allVideos.length})</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {allVideos.map((video, index) => (
+                        <div key={`gallery-vid-${index}`} className="relative group">
+                          <video
+                            src={video}
+                            className="w-full h-48 object-cover rounded-lg cursor-pointer"
+                            muted
+                            onClick={() => {
+                              setCurrentVideoIndex(index);
+                              setShowVideoPlayer(true);
+                            }}
+                          />
+                          <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 group-hover:bg-opacity-50 transition-opacity rounded-lg">
+                            <svg className="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" />
+                            </svg>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mb-8">
+                    <h3 className="text-lg font-semibold mb-4">Videos</h3>
+                    <div className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                      <svg className="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                      <p className="text-gray-500">No videos available for this property</p>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Virtual Tours & 3D Plans */}
+                {(property?.three_d_plan || property?.three_sixty_view || property?.virtual_tours) && (
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4">Virtual Experience</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {property?.three_d_plan && (
+                        <div className="bg-gradient-to-br from-blue-50 to-indigo-100 p-6 rounded-lg border border-blue-200">
+                          <h4 className="font-semibold text-blue-900 mb-2">3D Floor Plan</h4>
+                          <p className="text-blue-700 text-sm mb-4">Explore the property layout in 3D</p>
+                          <button className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">
+                            View 3D Plan
+                          </button>
+                        </div>
+                      )}
+                      {property?.three_sixty_view && (
+                        <div className="bg-gradient-to-br from-purple-50 to-pink-100 p-6 rounded-lg border border-purple-200">
+                          <h4 className="font-semibold text-purple-900 mb-2">360° View</h4>
+                          <p className="text-purple-700 text-sm mb-4">Immersive 360-degree experience</p>
+                          <button className="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-purple-700">
+                            Start 360° Tour
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

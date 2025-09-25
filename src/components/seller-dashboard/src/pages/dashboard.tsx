@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
-import { Building, Users, TrendingUp, DollarSign, Eye, MessageCircle, Plus, X, MapPin, BarChart3, Target } from "lucide-react";
+import { Building, Users, TrendingUp, IndianRupee, Eye, MessageCircle, Plus, X, MapPin, BarChart3, Target } from "lucide-react";
 import { ListingForm } from "@/pages/ListingForm";
 import { useState } from "react";
 
@@ -91,7 +91,7 @@ export default function Dashboard() {
                 <p className="text-xs text-gray-500 mt-1">Real Data</p>
               </div>
               <div className="p-3 bg-green-100 rounded-lg">
-                <DollarSign className="w-6 h-6 text-green-600" />
+                <IndianRupee className="w-6 h-6 text-green-600" />
               </div>
             </div>
           </CardContent>

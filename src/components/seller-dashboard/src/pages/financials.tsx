@@ -1,9 +1,7 @@
-
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DollarSign, CreditCard, Receipt, TrendingUp } from "lucide-react";
+import { IndianRupee, CreditCard, Receipt, TrendingUp } from "lucide-react";
 
 export default function Financials() {
   return (
@@ -18,11 +16,11 @@ export default function Financials() {
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center justify-between text-sm font-medium text-green-700">
                 Total Earnings
-                <DollarSign className="w-5 h-5 text-green-600" />
+                <IndianRupee className="w-5 h-5 text-green-600" />
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-green-800">$45.2K</div>
+              <div className="text-3xl font-bold text-green-800">₹0</div>
               <p className="text-xs text-green-600 mt-1">this month</p>
             </CardContent>
           </Card>
@@ -35,8 +33,8 @@ export default function Financials() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-blue-800">$8.5K</div>
-              <p className="text-xs text-blue-600 mt-1">2 transactions</p>
+              <div className="text-3xl font-bold text-blue-800">₹0</div>
+              <p className="text-xs text-blue-600 mt-1">0 transactions</p>
             </CardContent>
           </Card>
 
@@ -48,7 +46,7 @@ export default function Financials() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-purple-800">127</div>
+              <div className="text-3xl font-bold text-purple-800">0</div>
               <p className="text-xs text-purple-600 mt-1">all time</p>
             </CardContent>
           </Card>
@@ -61,7 +59,7 @@ export default function Financials() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-orange-800">+12%</div>
+              <div className="text-3xl font-bold text-orange-800">0%</div>
               <p className="text-xs text-orange-600 mt-1">vs last month</p>
             </CardContent>
           </Card>
@@ -72,8 +70,12 @@ export default function Financials() {
             <CardTitle>Recent Transactions</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-sm text-muted-foreground">
-              Your recent financial transactions will appear here
+            <div className="text-center py-8">
+              <Receipt className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No transactions yet</h3>
+              <p className="text-sm text-gray-600">
+                Your financial transactions will appear here once you start selling properties.
+              </p>
             </div>
           </CardContent>
         </Card>

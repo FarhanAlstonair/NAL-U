@@ -1,6 +1,12 @@
 export type FormStep = 'details' | 'documents' | 'intent' | 'location' | 'media' | 'review';
 
-
+export interface FormStepProps {
+  onNext?: () => void;
+  onPrev?: () => void;
+  isFirst?: boolean;
+  isLast?: boolean;
+  isEdit?: boolean;
+}
 
 export interface Property {
   id: string;

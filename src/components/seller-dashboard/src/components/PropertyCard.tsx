@@ -10,28 +10,14 @@ interface PropertyCardProps {
 
 const PropertyCard: React.FC<PropertyCardProps> = ({ property, onClick, onBidNow }) => {
 
-
-  const getIntentColor = (intent: string) => {
-    switch (intent) {
-      case 'rent': return 'bg-blue-100 text-blue-800';
-      case 'sale': return 'bg-green-100 text-green-800';
-      case 'urgent-sale': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getStatusBadgeColor = (status: string) => {
+  const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-100 text-green-800';
-      case 'sold': return 'bg-red-100 text-red-800';
-      case 'rented': return 'bg-blue-100 text-blue-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'active': return 'bg-green-500 text-white';
+      case 'sold': return 'bg-gray-600 text-white';
+      case 'rented': return 'bg-blue-500 text-white';
+      default: return 'bg-gray-500 text-white';
     }
   };
-
-
-
-
 
   const getStatusText = () => {
     if (property.biddingEnabled && property.status === 'active') {
@@ -39,146 +25,97 @@ const PropertyCard: React.FC<PropertyCardProps> = ({ property, onClick, onBidNow
     }
     switch (property.status) {
       case 'active':
-        return property.listingIntent === 'urgent-sale' ? 'Urgent Sale' : 'Active';
+        return property.listingIntent === 'urgent-sale' ? 'Urgent Sale' : 'Available';
       case 'sold': return 'Sold';
       case 'rented': return 'Rented';
       default: return 'Inactive';
     }
   };
 
-  const getStatusTextColor = () => {
-    if (property.biddingEnabled && property.status === 'active') {
-      return 'text-purple-600';
-    }
-    switch (property.status) {
-      case 'active':
-        return property.listingIntent === 'urgent-sale' ? 'text-red-600' : 'text-green-600';
-      case 'sold': return 'text-blue-600';
-      case 'rented': return 'text-indigo-600';
-      default: return 'text-gray-500';
-    }
-  };
-
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
-      {/* Property Image */}
-      <div className="relative h-48 bg-gray-200">
+    <div className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+      <div className="relative">
         {property.images.length > 0 ? (
           <img
             src={property.images[0]}
             alt={property.title}
-            className="w-full h-full object-cover"
+            className="w-full h-48 object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center">
+          <div className="w-full h-48 bg-gray-200 flex items-center justify-center">
             <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 002 2z" />
             </svg>
           </div>
         )}
-        
-
-
-        {/* Image Count */}
-        {property.images.length > 1 && (
-          <div className="absolute bottom-3 right-3 bg-black bg-opacity-60 text-white px-2 py-1 rounded text-xs">
-            +{property.images.length - 1} more
-          </div>
-        )}
+        <span className={`absolute top-3 right-3 px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(property.status)}`}>
+          {getStatusText()}
+        </span>
       </div>
-
-      {/* Property Details */}
+      
       <div className="p-4">
-        <div className="flex items-start justify-between mb-2">
-          <h3 className="font-semibold text-text-primary text-lg truncate">{property.title}</h3>
-          <span className="text-primary font-bold text-lg ml-2">
-            {formatIndianPrice(property.price, property.listingIntent)}
-          </span>
-        </div>
-
-        <div className="space-y-2">
-          {/* Location */}
-          <div className="flex items-center text-text-muted text-sm mb-2">
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">{property.title}</h3>
+        
+        <div className="space-y-2 mb-4">
+          <div className="flex items-center space-x-2 text-sm text-gray-600">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <span className="truncate">{property.address}, {property.city}</span>
+            <span>{property.address}, {property.city}</span>
           </div>
-          
-          {/* Status Tags */}
-          <div className="flex items-center gap-2 mb-2">
-            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadgeColor(property.status)}`}>
-              {getStatusText()}
-            </span>
-            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getIntentColor(property.listingIntent)}`}>
-              {property.listingIntent === 'urgent-sale' ? 'Urgent Sale' : property.listingIntent.charAt(0).toUpperCase() + property.listingIntent.slice(1)}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between text-sm">
-            <div className="flex items-center space-x-4">
-              <span className="text-text-muted">
-                <span className="font-medium text-text-primary">{property.bhk}</span>
-              </span>
-              <span className="text-text-muted">
-                <span className="font-medium text-text-primary">{property.area}</span> sq ft
-              </span>
-              <span className="text-text-muted">
-                <span className="font-medium text-text-primary capitalize">{property.type}</span>
-              </span>
+          <div className="flex items-center space-x-4 text-sm text-gray-600">
+            <div className="flex items-center space-x-1">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              <span>{property.area} sq ft</span>
+            </div>
+            <div className="flex items-center space-x-1">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" />
+              </svg>
+              <span>{property.bhk}</span>
             </div>
           </div>
-
-          {/* Amenities Preview */}
-          {property.amenities.length > 0 && (
-            <div className="mt-3">
-              <div className="flex flex-wrap gap-1">
-                {property.amenities.slice(0, 4).map((amenity, index) => (
-                  <span
-                    key={index}
-                    className="px-2 py-1 bg-primary bg-opacity-10 text-primary text-xs rounded font-medium"
-                  >
-                    {amenity}
-                  </span>
-                ))}
-                {property.amenities.length > 4 && (
-                  <span className="px-2 py-1 bg-gray-100 text-text-muted text-xs rounded">
-                    +{property.amenities.length - 4} more
-                  </span>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="flex gap-2 mt-4">
+          <div className="flex items-center space-x-2 text-lg font-bold text-[#2B256D]">
+            <span>₹</span>
+            <span>{formatIndianPrice(property.price, property.listingIntent).replace('₹', '')}</span>
+          </div>
+        </div>
+        
+        <div className="flex items-center justify-between">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onClick(property);
+            }}
+            className="flex items-center space-x-2 px-3 py-2 text-[#2B256D] hover:bg-[#2B256D]/10 rounded-lg transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span className="text-sm font-medium">View Details</span>
+          </button>
+          {property.biddingEnabled && (property.listingIntent === 'sale' || property.listingIntent === 'urgent-sale') && (
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                onClick(property);
+                if (onBidNow) {
+                  onBidNow(property);
+                } else {
+                  window.location.href = `/bidding/${property.id}`;
+                }
               }}
-              className="flex-1 px-3 py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-colors text-sm font-medium"
+              className="flex items-center space-x-2 px-3 py-2 bg-[#2B256D] text-white rounded-lg hover:bg-[#4A3F8C] transition-colors"
             >
-              View Details
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span className="text-sm font-medium">{property.status === 'active' ? 'Manage Bids' : 'View Bids'}</span>
             </button>
-            {property.biddingEnabled && (property.listingIntent === 'sale' || property.listingIntent === 'urgent-sale') && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (onBidNow) {
-                    onBidNow(property);
-                  } else {
-                    // Navigate to bidding page directly
-                    window.location.href = `/bidding/${property.id}`;
-                  }
-                }}
-                className="flex-1 px-3 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors text-sm font-medium"
-              >
-                {property.status === 'active' ? 'Manage Bids' : 'View Bids'}
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </div>

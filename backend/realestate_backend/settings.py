@@ -33,9 +33,9 @@ ROOT_URLCONF = 'main_urls'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'realestate_db',
+        'NAME': 'nal',
         'USER': 'root',
-        'PASSWORD': '',  # leave blank if no password
+        'PASSWORD': '8858',  # leave blank if no password
         'HOST': 'localhost',
         'PORT': '3306',
     }

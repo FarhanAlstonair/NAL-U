@@ -1,21 +1,22 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Property } from "../types";
 import {
   X,
   MapPin,
-  Bed,
-  Bath,
   Square,
+  Bed,
   Calendar,
-  Eye,
+  Building2,
+  Edit,
+  Trash2,
   Share2,
-  ChevronLeft,
-  ChevronRight,
-  Heart,
-  Phone,
-  Mail,
   Play,
-  Globe,
+  Bath,
+  Car,
+  Wifi,
+  Shield,
+  Zap,
+  Trees
 } from "lucide-react";
 
 interface PropertyDetailsModalProps {
@@ -23,6 +24,7 @@ interface PropertyDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
   onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
 }
 
 const PropertyDetailsModal: React.FC<PropertyDetailsModalProps> = ({
@@ -30,319 +32,540 @@ const PropertyDetailsModal: React.FC<PropertyDetailsModalProps> = ({
   isOpen,
   onClose,
   onEdit,
+  onDelete,
 }) => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [activeTab, setActiveTab] = useState("overview");
-  const [isLiked, setIsLiked] = useState(false);
   const [videos, setVideos] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState("overview");
+  const [selectedMedia, setSelectedMedia] = useState<{type: 'image' | 'video', src: string, index: number} | null>(null);
+  const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (property?.id) {
-      console.log('Fetching media for property ID:', property.id);
-      fetch(`http://localhost:8000/api/listings/${property.id}/media/`)
-        .then(res => {
-          console.log('API Response status:', res.status);
-          return res.json();
-        })
+      // Fetch videos from the main listing API
+      fetch(`http://localhost:8000/api/listings/${property.id}/`)
+        .then(res => res.json())
         .then(data => {
-          console.log('Media data received:', data);
-          console.log('Videos found:', data.videos?.length || 0);
           setVideos(data.videos || []);
+          // Initialize with first image if available
+          if (data.images && data.images.length > 0) {
+            const firstImg = data.images[0];
+            const imgSrc = typeof firstImg === 'string' ? firstImg : firstImg.url || firstImg.image;
+            setSelectedMedia({type: 'image', src: imgSrc, index: 0});
+            setCurrentMediaIndex(0);
+          }
         })
-        .catch(err => console.error('Error fetching videos:', err));
+        .catch(err => {
+          console.error('Error fetching property data:', err);
+          // Fallback: try to get videos from property object if available
+          if (property.videos) {
+            setVideos(property.videos);
+          }
+        });
     }
   }, [property?.id]);
 
+  // Initialize media display when property changes
+  useEffect(() => {
+    if (property && !selectedMedia) {
+      if (property.images && property.images.length > 0) {
+        const firstImg = property.images[0];
+        const imgSrc = typeof firstImg === 'string' ? firstImg : firstImg.url || firstImg.image;
+        setSelectedMedia({type: 'image', src: imgSrc, index: 0});
+        setCurrentMediaIndex(0);
+      }
+    }
+  }, [property, selectedMedia]);
+
   if (!isOpen || !property) return null;
 
-  const images =
-    property.images && property.images.length > 0
-      ? property.images.map((img) =>
-          typeof img === "string" ? img : img.url || img.image
-        )
-      : [
-          "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200",
-          "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200",
-          "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1200",
-        ];
+  const handleEdit = () => {
+    if (onEdit) {
+      onEdit(property.id);
+    }
+    onClose();
+  };
 
-  const nextImage = () =>
-    setCurrentImageIndex((prev) => (prev + 1) % images.length);
-  const prevImage = () =>
-    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+  const handleDelete = () => {
+    if (onDelete && window.confirm('Are you sure you want to delete this property? This action cannot be undone.')) {
+      onDelete(property.id);
+    }
+  };
+
+  const formatPrice = (price: number, intent: string) => {
+    if (!price) return "Price not specified";
+    if (intent === 'rent') {
+      return `₹${price?.toLocaleString()}/month`;
+    }
+    return `₹${(price / 100000)?.toFixed(1)} Lakhs`;
+  };
+
+  const getMapUrl = () => {
+    if (property.coordinates) {
+      return `https://www.google.com/maps/embed/v1/place?key=YOUR_API_KEY&q=${property.coordinates.lat},${property.coordinates.lng}`;
+    }
+    return `https://www.google.com/maps/embed/v1/place?key=YOUR_API_KEY&q=${encodeURIComponent(property.address + ', ' + property.city)}`;
+  };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md overflow-y-auto">
-      <div className="min-h-full flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl max-w-6xl w-full shadow-2xl overflow-hidden">
-          {/* Image Carousel */}
-          <div className="relative h-80 md:h-[480px] bg-gray-900">
-            <img
-              src={images[currentImageIndex]}
-              alt={property.title}
-              className="w-full h-full object-cover"
-            />
-
-            {images.length > 1 && (
-              <>
-                <button
-                  onClick={prevImage}
-                  className="absolute left-5 top-1/2 -translate-y-1/2 w-11 h-11 md:w-14 md:h-14 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110"
-                >
-                  <ChevronLeft className="w-6 h-6 text-gray-700" />
-                </button>
-                <button
-                  onClick={nextImage}
-                  className="absolute right-5 top-1/2 -translate-y-1/2 w-11 h-11 md:w-14 md:h-14 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110"
-                >
-                  <ChevronRight className="w-6 h-6 text-gray-700" />
-                </button>
-              </>
-            )}
-
-            {/* Top Actions */}
-            <div className="absolute top-5 left-5 right-5 flex justify-between">
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setIsLiked(!isLiked)}
-                  className="w-11 h-11 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110"
-                >
-                  <Heart
-                    className={`w-6 h-6 ${
-                      isLiked ? "fill-red-500 text-red-500" : "text-gray-700"
-                    }`}
-                  />
-                </button>
-                <button className="w-11 h-11 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110">
-                  <Share2 className="w-6 h-6 text-gray-700" />
-                </button>
+    <div className="fixed inset-0 bg-black/50 z-50 overflow-y-auto">
+      <div className="min-h-screen flex items-start justify-center p-4 pt-8">
+        <div className="bg-white rounded-2xl max-w-7xl w-full shadow-2xl overflow-hidden">
+          {/* Header */}
+          <div className="flex items-center justify-between p-6 border-b bg-gray-50">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">{property.title}</h1>
+              <div className="flex items-center text-gray-600 mt-1">
+                <MapPin className="w-4 h-4 mr-1" />
+                <span className="text-sm">{property.address}, {property.city}</span>
               </div>
+            </div>
+            <div className="flex items-center space-x-3">
+              {onEdit && (
+                <button
+                  onClick={handleEdit}
+                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  <Edit className="w-4 h-4" />
+                  <span>Edit</span>
+                </button>
+              )}
+              {onDelete && (
+                <button
+                  onClick={handleDelete}
+                  className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>Delete</span>
+                </button>
+              )}
               <button
                 onClick={onClose}
-                className="w-11 h-11 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110"
+                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
               >
-                <X className="w-6 h-6 text-gray-700" />
+                <X size={24} />
               </button>
-            </div>
-
-            {/* Image Counter */}
-            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex gap-2">
-              {images.map((_, i) => (
-                <div
-                  key={i}
-                  className={`w-2.5 h-2.5 rounded-full transition-all ${
-                    i === currentImageIndex
-                      ? "bg-white scale-125 shadow-md"
-                      : "bg-white/50"
-                  }`}
-                />
-              ))}
-            </div>
-
-            {/* Status Badge */}
-            <div
-              className={`absolute bottom-5 left-5 px-4 py-1.5 rounded-full text-sm font-semibold shadow-md ${
-                property.listingIntent === "urgent-sale"
-                  ? "bg-red-600 text-white"
-                  : property.listingIntent === "rent"
-                  ? "bg-blue-600 text-white"
-                  : "bg-green-600 text-white"
-              }`}
-            >
-              {property.listingIntent === "urgent-sale"
-                ? "Urgent Sale"
-                : property.listingIntent === "rent"
-                ? "For Rent"
-                : "For Sale"}
             </div>
           </div>
 
-          {/* Content */}
-          <div className="p-6 md:p-10">
-            {/* Header Info */}
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-6">
-              <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-                  {property.title}
-                </h1>
-                <div className="flex items-center text-gray-600 mb-3">
-                  <MapPin className="w-5 h-5 mr-2 text-blue-600" />
-                  <span className="text-sm md:text-base truncate">
-                    {property.address}, {property.city}, {property.state}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-3 text-xs md:text-sm text-gray-500">
-                  <span>Property ID: #{property.id}</span>
-                  <span className="hidden md:block">•</span>
-                  <span>
-                    Listed: {new Date(property.createdAt).toLocaleDateString()}
-                  </span>
-                  <span className="hidden md:block">•</span>
-                  <span className="flex items-center gap-1">
-                    <Eye className="w-4 h-4" /> {property.views} views
-                  </span>
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-3xl font-bold text-blue-600 mb-1">
-                  ₹{(property.price / 100000).toFixed(1)}L
-                  {property.listingIntent === "rent" && (
-                    <span className="text-base font-normal text-gray-600">
-                      {" "}
-                      /month
+          {/* Main Content */}
+          <div className="p-8">
+            {/* Top Section - Media Gallery and Map */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+              {/* Media Gallery */}
+              <div className="relative">
+                {selectedMedia?.type === 'video' ? (
+                  <video
+                    src={selectedMedia.src}
+                    controls
+                    className="w-full h-80 object-cover rounded-xl shadow-lg"
+                    onError={() => console.error('Video failed to load')}
+                  />
+                ) : (
+                  <img
+                    src={selectedMedia?.src || (property.images && property.images.length > 0 
+                      ? (typeof property.images[0] === 'string' ? property.images[0] : property.images[0].url || property.images[0].image)
+                      : "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800")
+                    }
+                    alt={property.title}
+                    className="w-full h-80 object-cover rounded-xl shadow-lg"
+                  />
+                )}
+                
+                {/* Media Type Indicator */}
+                <div className="absolute top-4 left-4 flex gap-2">
+                  {selectedMedia?.type === 'video' && (
+                    <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium shadow-lg flex items-center gap-1">
+                      <Play className="w-3 h-3" />
+                      VIDEO
                     </span>
                   )}
                 </div>
-                <div className="text-sm text-gray-500">
-                  ₹
-                  {Math.round(property.price / property.area).toLocaleString()}
-                  /sqft
+                
+                <div className="absolute top-4 right-4">
+                  <span className="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium shadow-lg">
+                    {property.status === 'active' ? 'Available' : property.status}
+                  </span>
                 </div>
-              </div>
-            </div>
-
-            {/* Highlights */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              {property.bhk && (
-                <div className="bg-gray-50 rounded-xl p-4 text-center shadow-sm hover:shadow-md transition">
-                  <Bed className="w-6 h-6 text-blue-600 mx-auto mb-2" />
-                  <div className="text-xl font-bold text-gray-900">
-                    {property.bhk.replace(" BHK", "")}
+                
+                {/* Media Counter */}
+                <div className="absolute bottom-4 left-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
+                  {property.images?.length || 0} Photos {videos.length > 0 && `• ${videos.length} Videos`}
+                </div>
+                
+                {/* Media Navigation */}
+                {((property.images?.length || 0) + videos.length) > 1 && (
+                  <div className="absolute bottom-4 right-4 flex gap-2">
+                    <button
+                      onClick={() => {
+                        const totalMedia = (property.images?.length || 0) + videos.length;
+                        const newIndex = currentMediaIndex > 0 ? currentMediaIndex - 1 : totalMedia - 1;
+                        setCurrentMediaIndex(newIndex);
+                        
+                        if (newIndex < (property.images?.length || 0)) {
+                          const img = property.images?.[newIndex];
+                          const imgSrc = typeof img === 'string' ? img : img?.url || img?.image;
+                          setSelectedMedia({type: 'image', src: imgSrc || '', index: newIndex});
+                        } else {
+                          const videoIndex = newIndex - (property.images?.length || 0);
+                          setSelectedMedia({type: 'video', src: `http://localhost:8000${videos[videoIndex]?.video || videos[videoIndex]?.url}`, index: videoIndex});
+                        }
+                      }}
+                      className="bg-white/80 hover:bg-white p-2 rounded-full transition-colors"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={() => {
+                        const totalMedia = (property.images?.length || 0) + videos.length;
+                        const newIndex = currentMediaIndex < totalMedia - 1 ? currentMediaIndex + 1 : 0;
+                        setCurrentMediaIndex(newIndex);
+                        
+                        if (newIndex < (property.images?.length || 0)) {
+                          const img = property.images?.[newIndex];
+                          const imgSrc = typeof img === 'string' ? img : img?.url || img?.image;
+                          setSelectedMedia({type: 'image', src: imgSrc || '', index: newIndex});
+                        } else {
+                          const videoIndex = newIndex - (property.images?.length || 0);
+                          setSelectedMedia({type: 'video', src: `http://localhost:8000${videos[videoIndex]?.video || videos[videoIndex]?.url}`, index: videoIndex});
+                        }
+                      }}
+                      className="bg-white/80 hover:bg-white p-2 rounded-full transition-colors"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
                   </div>
-                  <div className="text-xs text-gray-600">Bedrooms</div>
-                </div>
-              )}
-              <div className="bg-gray-50 rounded-xl p-4 text-center shadow-sm hover:shadow-md transition">
-                <Bath className="w-6 h-6 text-blue-600 mx-auto mb-2" />
-                <div className="text-xl font-bold text-gray-900">
-                  {property.bathrooms || 2}
-                </div>
-                <div className="text-xs text-gray-600">Bathrooms</div>
+                )}
               </div>
-              <div className="bg-gray-50 rounded-xl p-4 text-center shadow-sm hover:shadow-md transition">
-                <Square className="w-6 h-6 text-blue-600 mx-auto mb-2" />
-                <div className="text-xl font-bold text-gray-900">
-                  {property.area}
+
+              {/* Google Map */}
+              <div className="relative">
+                <iframe
+                  src={getMapUrl()}
+                  className="w-full h-80 rounded-xl shadow-lg"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="Property Location"
+                />
+                <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-lg">
+                  <div className="flex items-center text-sm font-medium text-gray-800">
+                    <MapPin className="w-4 h-4 mr-1 text-red-500" />
+                    View on Google Maps
+                  </div>
                 </div>
-                <div className="text-xs text-gray-600">Sq Ft</div>
-              </div>
-              <div className="bg-gray-50 rounded-xl p-4 text-center shadow-sm hover:shadow-md transition">
-                <Calendar className="w-6 h-6 text-blue-600 mx-auto mb-2" />
-                <div className="text-xl font-bold text-gray-900">2024</div>
-                <div className="text-xs text-gray-600">Built</div>
               </div>
             </div>
 
-            {/* Tabs */}
-            <div className="border-b border-gray-200 mb-6">
-              <nav className="flex space-x-8 overflow-x-auto scrollbar-hide">
-                {["overview", "details", "location", "gallery"].map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors ${
-                      activeTab === tab
-                        ? "border-blue-600 text-blue-600"
-                        : "border-transparent text-gray-500 hover:text-gray-700"
-                    }`}
-                  >
-                    {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                  </button>
-                ))}
-              </nav>
-            </div>
-
-            {/* Tab Content */}
-            <div className="mb-10">
-              {activeTab === "overview" && (
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                    Description
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed text-sm md:text-base">
-                    {property.description ||
-                      "This stunning property offers luxurious living with premium finishes and modern design. Perfect for families seeking comfort and elegance."}
-                  </p>
+            {/* Property Details Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+              {/* Left Column - Key Details */}
+              <div className="lg:col-span-2 space-y-6">
+                {/* Price and Key Stats */}
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h3 className="text-3xl font-bold text-gray-900">
+                        {formatPrice(property.price, property.listingIntent)}
+                      </h3>
+                      <p className="text-gray-600 mt-1">
+                        ₹{property.price && property.area ? Math.round(property.price / property.area).toLocaleString() : 'N/A'}/sq ft
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <span className="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                        {property.listingIntent === 'urgent-sale' ? 'Urgent Sale' : 
+                         property.listingIntent === 'rent' ? 'For Rent' : 'For Sale'}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-4 gap-4">
+                    <div className="text-center p-3 bg-white rounded-lg shadow-sm">
+                      <Bed className="w-6 h-6 text-blue-600 mx-auto mb-2" />
+                      <div className="text-lg font-bold text-gray-900">{property.bhk?.replace(' BHK', '') || 'N/A'}</div>
+                      <div className="text-xs text-gray-600">Bedrooms</div>
+                    </div>
+                    <div className="text-center p-3 bg-white rounded-lg shadow-sm">
+                      <Bath className="w-6 h-6 text-blue-600 mx-auto mb-2" />
+                      <div className="text-lg font-bold text-gray-900">{property.bathrooms || '2'}</div>
+                      <div className="text-xs text-gray-600">Bathrooms</div>
+                    </div>
+                    <div className="text-center p-3 bg-white rounded-lg shadow-sm">
+                      <Square className="w-6 h-6 text-blue-600 mx-auto mb-2" />
+                      <div className="text-lg font-bold text-gray-900">{property.area || 'N/A'}</div>
+                      <div className="text-xs text-gray-600">Sq Ft</div>
+                    </div>
+                    <div className="text-center p-3 bg-white rounded-lg shadow-sm">
+                      <Building2 className="w-6 h-6 text-blue-600 mx-auto mb-2" />
+                      <div className="text-lg font-bold text-gray-900 capitalize">{property.type || 'N/A'}</div>
+                      <div className="text-xs text-gray-600">Type</div>
+                    </div>
+                  </div>
                 </div>
-              )}
 
-              {activeTab === "gallery" && (
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                    Property Gallery
-                  </h3>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {images.map((img, idx) => (
-                      <div
-                        key={idx}
-                        onClick={() => setCurrentImageIndex(idx)}
-                        className="relative group cursor-pointer rounded-lg overflow-hidden"
+                {/* Tabs */}
+                <div className="border-b border-gray-200">
+                  <nav className="flex space-x-8">
+                    {["overview", "media", "amenities"].map((tab) => (
+                      <button
+                        key={tab}
+                        onClick={() => setActiveTab(tab)}
+                        className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors ${
+                          activeTab === tab
+                            ? "border-blue-600 text-blue-600"
+                            : "border-transparent text-gray-500 hover:text-gray-700"
+                        }`}
                       >
-                        <img
-                          src={img}
-                          alt={`Property ${idx + 1}`}
-                          className="w-full h-32 object-cover group-hover:scale-105 transition-transform"
-                        />
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition flex items-center justify-center text-white text-xs opacity-0 group-hover:opacity-100">
-                          View
-                        </div>
-                      </div>
+                        {tab === 'media' ? `Media (${(property.images?.length || 0) + videos.length})` : tab.charAt(0).toUpperCase() + tab.slice(1)}
+                      </button>
                     ))}
-                    {videos.map((video, idx) => (
-                      <div key={`video-${idx}`} className="relative group cursor-pointer rounded-lg overflow-hidden">
-                        <video className="w-full h-32 object-cover" controls>
-                          <source src={`http://localhost:8000${video.url}`} type="video/mp4" />
-                        </video>
-                        <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-medium">
-                          VIDEO
-                        </div>
-                      </div>
-                    ))}
+                  </nav>
+                </div>
 
+                {/* Tab Content */}
+                <div>
+                  {activeTab === "overview" && (
+                    <div className="space-y-6">
+                      <div>
+                        <h3 className="text-xl font-semibold text-gray-900 mb-3">Property Description</h3>
+                        <p className="text-gray-700 leading-relaxed">
+                          {property.description || "This is a beautiful property with modern amenities and excellent location connectivity. Perfect for families looking for comfort and convenience."}
+                        </p>
+                      </div>
+                      
+                      <div>
+                        <h3 className="text-xl font-semibold text-gray-900 mb-3">Property Highlights</h3>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="flex items-center space-x-2 text-gray-700">
+                            <Calendar className="w-4 h-4 text-blue-600" />
+                            <span>Listed: {new Date(property.createdAt).toLocaleDateString()}</span>
+                          </div>
+                          <div className="flex items-center space-x-2 text-gray-700">
+                            <Shield className="w-4 h-4 text-green-600" />
+                            <span>Verified Property</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === "amenities" && property.amenities && property.amenities.length > 0 && (
+                    <div>
+                      <h3 className="text-xl font-semibold text-gray-900 mb-4">Amenities & Features</h3>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {property.amenities.map((amenity, index) => (
+                          <div key={index} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                            <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                            <span className="text-gray-700 font-medium">{amenity}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === "media" && (
+                    <div className="space-y-6">
+                      {/* Images Section */}
+                      {property.images && property.images.length > 0 && (
+                        <div>
+                          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                            <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Photos ({property.images.length})
+                          </h3>
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            {property.images.map((img, idx) => {
+                              const imageUrl = typeof img === 'string' ? img : img.url || img.image;
+                              return (
+                                <div 
+                                  key={`img-${idx}`} 
+                                  className="relative group cursor-pointer rounded-lg overflow-hidden bg-gray-100"
+                                  onClick={() => {
+                                    setSelectedMedia({type: 'image', src: imageUrl, index: idx});
+                                    setCurrentMediaIndex(idx);
+                                  }}
+                                >
+                                  <img
+                                    src={imageUrl}
+                                    alt={`Property ${idx + 1}`}
+                                    className="w-full h-24 object-cover group-hover:scale-110 transition-transform duration-300"
+                                    onError={(e) => {
+                                      e.currentTarget.src = "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400";
+                                    }}
+                                  />
+                                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-center justify-center">
+                                    <svg className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Videos Section */}
+                      {videos.length > 0 ? (
+                        <div>
+                          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                            <Play className="w-5 h-5 text-red-600" />
+                            Videos ({videos.length})
+                          </h3>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {videos.map((video, idx) => {
+                              const videoSrc = `http://localhost:8000${video.video || video.url}`;
+                              return (
+                                <div 
+                                  key={`video-${idx}`} 
+                                  className="relative group cursor-pointer rounded-lg overflow-hidden bg-gray-900"
+                                  onClick={() => {
+                                    setSelectedMedia({type: 'video', src: videoSrc, index: idx});
+                                    setCurrentMediaIndex((property.images?.length || 0) + idx);
+                                  }}
+                                >
+                                  <video 
+                                    className="w-full h-40 object-cover" 
+                                    preload="metadata"
+                                    muted
+                                  >
+                                    <source src={videoSrc} type="video/mp4" />
+                                  </video>
+                                  <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors duration-300 flex items-center justify-center">
+                                    <div className="bg-white/90 rounded-full p-3 group-hover:scale-110 transition-transform duration-300">
+                                      <Play className="w-6 h-6 text-gray-900" fill="currentColor" />
+                                    </div>
+                                  </div>
+                                  <div className="absolute top-3 left-3 bg-red-500 text-white px-2 py-1 rounded text-xs font-medium flex items-center gap-1">
+                                    <Play className="w-3 h-3" />
+                                    VIDEO {idx + 1}
+                                  </div>
+                                  {video.title && (
+                                    <div className="absolute bottom-3 left-3 right-3 bg-black/70 text-white px-2 py-1 rounded text-xs truncate">
+                                      {video.title}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ) : (
+                        property.images && property.images.length === 0 && (
+                          <div className="text-center py-12 bg-gray-50 rounded-lg">
+                            <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <h3 className="text-lg font-medium text-gray-900 mb-2">No Media Available</h3>
+                            <p className="text-gray-500">No photos or videos have been uploaded for this property yet.</p>
+                          </div>
+                        )
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Right Column - Contact & Actions */}
+              <div className="space-y-6">
+                <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl p-6 text-white">
+                  <h3 className="text-lg font-semibold mb-2">Interested in this property?</h3>
+                  <p className="text-blue-100 mb-4 text-sm">
+                    Contact for more details or schedule a visit.
+                  </p>
+                  <div className="space-y-3">
+                    <button className="w-full bg-white/20 hover:bg-white/30 py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                      </svg>
+                      Call Now
+                    </button>
+                    <button className="w-full bg-white/20 hover:bg-white/30 py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                      Send Email
+                    </button>
+                    <button className="w-full bg-white text-blue-600 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.785"/>
+                      </svg>
+                      WhatsApp
+                    </button>
+                  </div>
+                  
+                  {videos.length > 0 && (
+                    <div className="mt-4 pt-4 border-t border-white/20">
+                      <button 
+                        onClick={() => {
+                          setActiveTab('media');
+                          if (videos.length > 0) {
+                            const videoSrc = `http://localhost:8000${videos[0].video || videos[0].url}`;
+                            setSelectedMedia({type: 'video', src: videoSrc, index: 0});
+                            setCurrentMediaIndex(property.images?.length || 0);
+                          }
+                        }}
+                        className="w-full bg-red-500 hover:bg-red-600 py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
+                      >
+                        <Play className="w-4 h-4" />
+                        Watch Video Tour
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-gray-50 rounded-xl p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                  <div className="space-y-3">
+                    <button
+                      onClick={async () => {
+                        const shareText = `${property.title} • ${property.address}, ${property.city}`;
+                        const shareUrl = window.location.href;
+                        try {
+                          if (navigator.share) {
+                            await navigator.share({ title: property.title, text: shareText, url: shareUrl });
+                          } else {
+                            await navigator.clipboard.writeText(`${shareText} - ${shareUrl}`);
+                            alert('Share link copied to clipboard');
+                          }
+                        } catch (e) {
+                          console.error(e);
+                        }
+                      }}
+                      className="w-full flex items-center justify-center gap-2 bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-lg font-medium transition-colors"
+                    >
+                      <Share2 className="w-4 h-4" />
+                      Share
+                    </button>
+                    {onEdit && (
+                      <button
+                        onClick={handleEdit}
+                        className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                      >
+                        Edit
+                      </button>
+                    )}
+                    {onDelete && (
+                      <button
+                        onClick={handleDelete}
+                        className="w-full bg-red-600 text-white py-3 rounded-lg font-medium hover:bg-red-700 transition-colors"
+                      >
+                        Delete
+                      </button>
+                    )}
                   </div>
                 </div>
-              )}
-            </div>
-
-            {/* Contact */}
-            <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl p-6 text-white">
-              <h3 className="text-lg font-semibold mb-2">
-                Interested in this property?
-              </h3>
-              <p className="text-blue-100 mb-4 text-sm">
-                Contact the owner for more details or to schedule a visit.
-              </p>
-              <div className="grid grid-cols-2 gap-3 mb-4">
-                <button className="bg-white/20 hover:bg-white/30 py-2.5 rounded-lg flex items-center justify-center gap-2 text-sm font-medium transition">
-                  <Phone className="w-4 h-4" />
-                  Call Now
-                </button>
-                <button className="bg-white/20 hover:bg-white/30 py-2.5 rounded-lg flex items-center justify-center gap-2 text-sm font-medium transition">
-                  <Mail className="w-4 h-4" />
-                  Send Email
-                </button>
               </div>
-              {onEdit && (
-                <button
-                  onClick={() => onEdit(property.id)}
-                  className="w-full bg-white text-blue-600 py-2.5 rounded-lg font-medium hover:bg-gray-50 transition"
-                >
-                  Edit Property Details
-                </button>
-              )}
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Sticky Quick Contact (Mobile only) */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white shadow-lg p-3 flex md:hidden gap-3">
-        <button className="flex-1 bg-blue-600 text-white py-2 rounded-lg flex items-center justify-center gap-2">
-          <Phone className="w-4 h-4" /> Call
-        </button>
-        <button className="flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg flex items-center justify-center gap-2">
-          <Mail className="w-4 h-4" /> Email
-        </button>
       </div>
     </div>
   );

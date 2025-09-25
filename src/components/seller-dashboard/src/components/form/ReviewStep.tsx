@@ -130,13 +130,14 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ onPrev, onSubmit, isFirst, isLa
           </div>
         </div>
 
-        {/* Image Preview */}
-        {formData.images && formData.images.length > 0 && (
+        {/* Media Preview */}
+        {((formData.images && formData.images.length > 0) || (formData.videos && formData.videos.length > 0)) && (
           <div className="bg-white border border-gray-200 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-text-primary mb-4">Image Preview</h3>
+            <h3 className="text-lg font-semibold text-text-primary mb-4">Media Preview</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {formData.images.slice(0, 8).map((file, index) => (
-                <div key={index} className="relative">
+              {/* Images */}
+              {formData.images && formData.images.slice(0, 6).map((file, index) => (
+                <div key={`img-${index}`} className="relative">
                   <img
                     src={URL.createObjectURL(file)}
                     alt={`Preview ${index + 1}`}
@@ -149,9 +150,31 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ onPrev, onSubmit, isFirst, isLa
                   )}
                 </div>
               ))}
-              {formData.images.length > 8 && (
+              
+              {/* Videos */}
+              {formData.videos && formData.videos.slice(0, 4).map((file, index) => (
+                <div key={`video-${index}`} className="relative">
+                  <video
+                    src={URL.createObjectURL(file)}
+                    className="w-full h-24 object-cover rounded-lg"
+                    controls={false}
+                    muted
+                  />
+                  <div className="absolute top-1 left-1 bg-red-500 text-white text-xs px-1 py-0.5 rounded flex items-center gap-1">
+                    <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    VIDEO
+                  </div>
+                </div>
+              ))}
+              
+              {/* Show more indicator */}
+              {((formData.images?.length || 0) + (formData.videos?.length || 0)) > 8 && (
                 <div className="w-full h-24 bg-gray-100 rounded-lg flex items-center justify-center">
-                  <span className="text-text-muted text-sm">+{formData.images.length - 8} more</span>
+                  <span className="text-text-muted text-sm">
+                    +{((formData.images?.length || 0) + (formData.videos?.length || 0)) - 8} more
+                  </span>
                 </div>
               )}
             </div>
