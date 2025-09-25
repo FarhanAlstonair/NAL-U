@@ -9,7 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Textarea } from "../components/ui/textarea";
-import { Eye, Edit, Pause, Trash2, Plus, MapPin, Calendar, DollarSign, Bed, Bath, Square, Play } from "lucide-react";
+import { Eye, Edit, Pause, Trash2, Plus, MapPin, Calendar, IndianRupee, Bed, Bath, Square, Play } from "lucide-react";
 import { Link } from "wouter";
 import { useState, useEffect, useMemo } from "react";
 import { api } from "../utils/api";

@@ -41,11 +41,36 @@ const PropertyDetailsModal: React.FC<PropertyDetailsModalProps> = ({
 
   useEffect(() => {
     if (property?.id) {
-      // Fetch videos from the main listing API
-      fetch(`http://localhost:8000/api/listings/${property.id}/`)
-        .then(res => res.json())
-        .then(data => {
-          setVideos(data.videos || []);
+      console.log('Fetching videos for property ID:', property.id);
+      
+      // Try multiple API endpoints to fetch videos
+      const fetchVideos = async () => {
+        try {
+          // Primary endpoint
+          let response = await fetch(`http://localhost:8000/api/listings/${property.id}/`);
+          let data = await response.json();
+          console.log('API Response:', data);
+          
+          if (data.videos && data.videos.length > 0) {
+            console.log('Videos found:', data.videos);
+            setVideos(data.videos);
+          } else {
+            // Try alternative endpoint
+            try {
+              response = await fetch(`http://localhost:8000/api/properties/${property.id}/videos/`);
+              const videoData = await response.json();
+              console.log('Alternative API Response:', videoData);
+              setVideos(videoData.results || videoData || []);
+            } catch (altErr) {
+              console.log('Alternative endpoint failed:', altErr);
+              // Fallback to property object
+              if (property.videos) {
+                console.log('Using property.videos fallback:', property.videos);
+                setVideos(property.videos);
+              }
+            }
+          }
+          
           // Initialize with first image if available
           if (data.images && data.images.length > 0) {
             const firstImg = data.images[0];
@@ -53,14 +78,17 @@ const PropertyDetailsModal: React.FC<PropertyDetailsModalProps> = ({
             setSelectedMedia({type: 'image', src: imgSrc, index: 0});
             setCurrentMediaIndex(0);
           }
-        })
-        .catch(err => {
+        } catch (err) {
           console.error('Error fetching property data:', err);
-          // Fallback: try to get videos from property object if available
+          // Final fallback: check property object
           if (property.videos) {
+            console.log('Using final fallback property.videos:', property.videos);
             setVideos(property.videos);
           }
-        });
+        }
+      };
+      
+      fetchVideos();
     }
   }, [property?.id]);
 
@@ -151,94 +179,97 @@ const PropertyDetailsModal: React.FC<PropertyDetailsModalProps> = ({
           <div className="p-8">
             {/* Top Section - Media Gallery and Map */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-              {/* Media Gallery */}
-              <div className="relative">
-                {selectedMedia?.type === 'video' ? (
-                  <video
-                    src={selectedMedia.src}
-                    controls
-                    className="w-full h-80 object-cover rounded-xl shadow-lg"
-                    onError={() => console.error('Video failed to load')}
-                  />
-                ) : (
-                  <img
-                    src={selectedMedia?.src || (property.images && property.images.length > 0 
-                      ? (typeof property.images[0] === 'string' ? property.images[0] : property.images[0].url || property.images[0].image)
-                      : "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800")
-                    }
-                    alt={property.title}
-                    className="w-full h-80 object-cover rounded-xl shadow-lg"
-                  />
-                )}
-                
-                {/* Media Type Indicator */}
-                <div className="absolute top-4 left-4 flex gap-2">
-                  {selectedMedia?.type === 'video' && (
-                    <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium shadow-lg flex items-center gap-1">
-                      <Play className="w-3 h-3" />
-                      VIDEO
-                    </span>
-                  )}
-                </div>
-                
-                <div className="absolute top-4 right-4">
-                  <span className="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium shadow-lg">
-                    {property.status === 'active' ? 'Available' : property.status}
-                  </span>
-                </div>
-                
-                {/* Media Counter */}
-                <div className="absolute bottom-4 left-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
-                  {property.images?.length || 0} Photos {videos.length > 0 && `• ${videos.length} Videos`}
-                </div>
-                
-                {/* Media Navigation */}
-                {((property.images?.length || 0) + videos.length) > 1 && (
-                  <div className="absolute bottom-4 right-4 flex gap-2">
-                    <button
-                      onClick={() => {
-                        const totalMedia = (property.images?.length || 0) + videos.length;
-                        const newIndex = currentMediaIndex > 0 ? currentMediaIndex - 1 : totalMedia - 1;
-                        setCurrentMediaIndex(newIndex);
-                        
-                        if (newIndex < (property.images?.length || 0)) {
-                          const img = property.images?.[newIndex];
-                          const imgSrc = typeof img === 'string' ? img : img?.url || img?.image;
-                          setSelectedMedia({type: 'image', src: imgSrc || '', index: newIndex});
-                        } else {
-                          const videoIndex = newIndex - (property.images?.length || 0);
-                          setSelectedMedia({type: 'video', src: `http://localhost:8000${videos[videoIndex]?.video || videos[videoIndex]?.url}`, index: videoIndex});
-                        }
+              {/* Media Gallery Carousel */}
+              <div className="relative bg-gray-100 rounded-xl overflow-hidden shadow-lg">
+                <div className="relative h-80 w-full">
+                  {/* Main Media Display - Images Only */}
+                  <div className="absolute inset-0 transition-all duration-500 ease-in-out">
+                    <img
+                      src={selectedMedia?.type === 'image' ? selectedMedia.src : 
+                        (property.images && property.images.length > 0 
+                          ? (typeof property.images[0] === 'string' ? property.images[0] : property.images[0].url || property.images[0].image)
+                          : "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800")
+                      }
+                      alt={property.title}
+                      className="w-full h-full object-cover transition-opacity duration-300"
+                      onError={(e) => {
+                        e.currentTarget.src = "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800";
                       }}
-                      className="bg-white/80 hover:bg-white p-2 rounded-full transition-colors"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                      </svg>
-                    </button>
-                    <button
-                      onClick={() => {
-                        const totalMedia = (property.images?.length || 0) + videos.length;
-                        const newIndex = currentMediaIndex < totalMedia - 1 ? currentMediaIndex + 1 : 0;
-                        setCurrentMediaIndex(newIndex);
-                        
-                        if (newIndex < (property.images?.length || 0)) {
-                          const img = property.images?.[newIndex];
-                          const imgSrc = typeof img === 'string' ? img : img?.url || img?.image;
-                          setSelectedMedia({type: 'image', src: imgSrc || '', index: newIndex});
-                        } else {
-                          const videoIndex = newIndex - (property.images?.length || 0);
-                          setSelectedMedia({type: 'video', src: `http://localhost:8000${videos[videoIndex]?.video || videos[videoIndex]?.url}`, index: videoIndex});
-                        }
-                      }}
-                      className="bg-white/80 hover:bg-white p-2 rounded-full transition-colors"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </button>
+                    />
                   </div>
-                )}
+                  
+                  {/* Navigation Arrows - Images Only */}
+                  {(property.images?.length || 0) > 1 && (
+                    <>
+                      <button
+                        onClick={() => {
+                          const totalImages = property.images?.length || 0;
+                          const newIndex = currentMediaIndex > 0 ? currentMediaIndex - 1 : totalImages - 1;
+                          setCurrentMediaIndex(newIndex);
+                          
+                          const img = property.images?.[newIndex];
+                          const imgSrc = typeof img === 'string' ? img : img?.url || img?.image;
+                          setSelectedMedia({type: 'image', src: imgSrc || '', index: newIndex});
+                        }}
+                        className="absolute left-3 top-1/2 transform -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white p-3 rounded-full transition-all duration-300 z-10 shadow-lg hover:scale-110"
+                      >
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={() => {
+                          const totalImages = property.images?.length || 0;
+                          const newIndex = currentMediaIndex < totalImages - 1 ? currentMediaIndex + 1 : 0;
+                          setCurrentMediaIndex(newIndex);
+                          
+                          const img = property.images?.[newIndex];
+                          const imgSrc = typeof img === 'string' ? img : img?.url || img?.image;
+                          setSelectedMedia({type: 'image', src: imgSrc || '', index: newIndex});
+                        }}
+                        className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white p-3 rounded-full transition-all duration-300 z-10 shadow-lg hover:scale-110"
+                      >
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </button>
+                    </>
+                  )}
+                  
+
+                  
+                  {/* Status Badge */}
+                  <div className="absolute top-4 right-4 z-10">
+                    <span className="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium shadow-lg">
+                      {property.status === 'active' ? 'Available' : property.status}
+                    </span>
+                  </div>
+                  
+                  {/* Media Counter & Dots */}
+                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between z-10">
+                    <div className="bg-black/70 text-white px-3 py-1 rounded-full text-sm">
+                      {currentMediaIndex + 1} / {property.images?.length || 0}
+                    </div>
+                    
+                    {/* Dots Indicator */}
+                    <div className="flex gap-1">
+                      {Array.from({length: property.images?.length || 0}).map((_, index) => (
+                        <button
+                          key={index}
+                          onClick={() => {
+                            setCurrentMediaIndex(index);
+                            const img = property.images?.[index];
+                            const imgSrc = typeof img === 'string' ? img : img?.url || img?.image;
+                            setSelectedMedia({type: 'image', src: imgSrc || '', index});
+                          }}
+                          className={`w-2 h-2 rounded-full transition-all duration-200 ${
+                            index === currentMediaIndex ? 'bg-white' : 'bg-white/50'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Google Map */}
@@ -369,7 +400,7 @@ const PropertyDetailsModal: React.FC<PropertyDetailsModalProps> = ({
                   )}
 
                   {activeTab === "media" && (
-                    <div className="space-y-6">
+                    <div className="space-y-8">
                       {/* Images Section */}
                       {property.images && property.images.length > 0 && (
                         <div>
@@ -415,58 +446,94 @@ const PropertyDetailsModal: React.FC<PropertyDetailsModalProps> = ({
                       {/* Videos Section */}
                       {videos.length > 0 ? (
                         <div>
-                          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                          <h3 className="text-lg font-semibold text-gray-900 mb-6 flex items-center gap-2">
                             <Play className="w-5 h-5 text-red-600" />
-                            Videos ({videos.length})
+                            Property Videos ({videos.length})
                           </h3>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-6">
                             {videos.map((video, idx) => {
-                              const videoSrc = `http://localhost:8000${video.video || video.url}`;
+                              // Handle different video URL formats
+                              let videoSrc = '';
+                              if (video.video) {
+                                videoSrc = video.video.startsWith('http') ? video.video : `http://localhost:8000${video.video}`;
+                              } else if (video.url) {
+                                videoSrc = video.url.startsWith('http') ? video.url : `http://localhost:8000${video.url}`;
+                              } else if (video.file) {
+                                videoSrc = video.file.startsWith('http') ? video.file : `http://localhost:8000${video.file}`;
+                              }
+                              
+                              console.log(`Video ${idx + 1} source:`, videoSrc);
+                              
                               return (
-                                <div 
-                                  key={`video-${idx}`} 
-                                  className="relative group cursor-pointer rounded-lg overflow-hidden bg-gray-900"
-                                  onClick={() => {
-                                    setSelectedMedia({type: 'video', src: videoSrc, index: idx});
-                                    setCurrentMediaIndex((property.images?.length || 0) + idx);
-                                  }}
-                                >
-                                  <video 
-                                    className="w-full h-40 object-cover" 
-                                    preload="metadata"
-                                    muted
-                                  >
-                                    <source src={videoSrc} type="video/mp4" />
-                                  </video>
-                                  <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors duration-300 flex items-center justify-center">
-                                    <div className="bg-white/90 rounded-full p-3 group-hover:scale-110 transition-transform duration-300">
-                                      <Play className="w-6 h-6 text-gray-900" fill="currentColor" />
+                                <div key={`video-${idx}`} className="bg-gray-50 rounded-xl p-6">
+                                  <div className="mb-4">
+                                    <h4 className="text-lg font-medium text-gray-900 mb-2">
+                                      {video.title || video.name || `Property Video ${idx + 1}`}
+                                    </h4>
+                                    {video.description && (
+                                      <p className="text-gray-600 text-sm">{video.description}</p>
+                                    )}
+                                  </div>
+                                  
+                                  {videoSrc ? (
+                                    <div className="relative bg-black rounded-lg overflow-hidden" style={{aspectRatio: '16/9'}}>
+                                      <video 
+                                        className="w-full h-full" 
+                                        controls
+                                        preload="metadata"
+                                        poster={video.thumbnail || undefined}
+                                        style={{maxHeight: '400px', minHeight: '300px'}}
+                                        onError={(e) => {
+                                          console.error(`Video ${idx + 1} failed to load:`, videoSrc);
+                                          e.currentTarget.style.display = 'none';
+                                        }}
+                                      >
+                                        <source src={videoSrc} type="video/mp4" />
+                                        <source src={videoSrc} type="video/webm" />
+                                        <source src={videoSrc} type="video/ogg" />
+                                        Your browser does not support the video tag.
+                                      </video>
                                     </div>
-                                  </div>
-                                  <div className="absolute top-3 left-3 bg-red-500 text-white px-2 py-1 rounded text-xs font-medium flex items-center gap-1">
-                                    <Play className="w-3 h-3" />
-                                    VIDEO {idx + 1}
-                                  </div>
-                                  {video.title && (
-                                    <div className="absolute bottom-3 left-3 right-3 bg-black/70 text-white px-2 py-1 rounded text-xs truncate">
-                                      {video.title}
+                                  ) : (
+                                    <div className="bg-gray-200 rounded-lg p-8 text-center">
+                                      <Play className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                                      <p className="text-gray-500">Video source not available</p>
                                     </div>
                                   )}
+                                  
+                                  <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
+                                    <span>Video {idx + 1} of {videos.length}</span>
+                                    {video.duration && <span>Duration: {video.duration}</span>}
+                                  </div>
                                 </div>
                               );
                             })}
                           </div>
                         </div>
                       ) : (
-                        property.images && property.images.length === 0 && (
-                          <div className="text-center py-12 bg-gray-50 rounded-lg">
-                            <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                            <h3 className="text-lg font-medium text-gray-900 mb-2">No Media Available</h3>
-                            <p className="text-gray-500">No photos or videos have been uploaded for this property yet.</p>
+                        <div className="bg-blue-50 rounded-xl p-6">
+                          <div className="flex items-center gap-3 mb-3">
+                            <Play className="w-6 h-6 text-blue-600" />
+                            <h3 className="text-lg font-semibold text-gray-900">Property Videos</h3>
                           </div>
-                        )
+                          <p className="text-gray-600 text-sm mb-4">
+                            No videos are currently available for this property. Videos help showcase the property better.
+                          </p>
+                          <div className="text-xs text-gray-500">
+                            Debug info: Property ID: {property.id}, Videos array length: {videos.length}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* No Media Message */}
+                      {(!property.images || property.images.length === 0) && videos.length === 0 && (
+                        <div className="text-center py-16 bg-gray-50 rounded-xl">
+                          <svg className="w-20 h-20 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                          <h3 className="text-xl font-semibold text-gray-900 mb-2">No Media Available</h3>
+                          <p className="text-gray-500 max-w-md mx-auto">No photos or videos have been uploaded for this property yet. Contact the seller for more visual information.</p>
+                        </div>
                       )}
                     </div>
                   )}

@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
-import { TrendingUp, TrendingDown, DollarSign, PieChart, BarChart3, Calendar, Target, Users } from "lucide-react";
+import { TrendingUp, TrendingDown, IndianRupee, PieChart, BarChart3, Calendar, Target, Users } from "lucide-react";
 
 export default function RevenueAnalytics() {
   const revenueData = {
@@ -34,13 +34,13 @@ export default function RevenueAnalytics() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-green-700 font-medium">Total Revenue</p>
-                <p className="text-3xl font-bold text-green-800">${(revenueData.totalRevenue / 1000000).toFixed(1)}M</p>
+                <p className="text-3xl font-bold text-green-800">₹{(revenueData.totalRevenue / 100000).toFixed(1)}L</p>
                 <div className="flex items-center mt-2">
                   <TrendingUp className="w-4 h-4 text-green-600 mr-1" />
                   <span className="text-sm text-green-600 font-medium">+{revenueData.monthlyGrowth}%</span>
                 </div>
               </div>
-              <DollarSign className="w-8 h-8 text-green-600" />
+              <IndianRupee className="w-8 h-8 text-green-600" />
             </div>
           </CardContent>
         </Card>
@@ -50,7 +50,7 @@ export default function RevenueAnalytics() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-blue-700 font-medium">Avg Deal Size</p>
-                <p className="text-3xl font-bold text-blue-800">${(revenueData.avgDealSize / 1000).toFixed(0)}K</p>
+                <p className="text-3xl font-bold text-blue-800">₹{(revenueData.avgDealSize / 100000).toFixed(1)}L</p>
                 <p className="text-sm text-blue-600 mt-2">Per transaction</p>
               </div>
               <Target className="w-8 h-8 text-blue-600" />
@@ -76,7 +76,7 @@ export default function RevenueAnalytics() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-orange-700 font-medium">Pipeline Value</p>
-                <p className="text-3xl font-bold text-orange-800">${(revenueData.pipeline / 1000000).toFixed(1)}M</p>
+                <p className="text-3xl font-bold text-orange-800">₹{(revenueData.pipeline / 100000).toFixed(0)}L</p>
                 <p className="text-sm text-orange-600 mt-2">Potential deals</p>
               </div>
               <Users className="w-8 h-8 text-orange-600" />
@@ -94,10 +94,10 @@ export default function RevenueAnalytics() {
           <CardContent>
             <div className="space-y-4">
               {[
-                { name: "Luxury Downtown Penthouse", revenue: 850000, deals: 2, growth: 15 },
-                { name: "Modern Suburban Villa", revenue: 720000, deals: 3, growth: 8 },
-                { name: "Beachfront Condo", revenue: 680000, deals: 4, growth: -2 },
-                { name: "City Center Apartment", revenue: 200000, deals: 9, growth: 22 }
+                { name: "Luxury Downtown Penthouse", revenue: 8500000, deals: 2, growth: 15 },
+                { name: "Modern Suburban Villa", revenue: 7200000, deals: 3, growth: 8 },
+                { name: "Beachfront Condo", revenue: 6800000, deals: 4, growth: -2 },
+                { name: "City Center Apartment", revenue: 2000000, deals: 9, growth: 22 }
               ].map((property, index) => (
                 <div key={index} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
                   <div className="flex-1">
@@ -105,7 +105,7 @@ export default function RevenueAnalytics() {
                     <p className="text-sm text-muted-foreground">{property.deals} deals closed</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold">${(property.revenue / 1000).toFixed(0)}K</p>
+                    <p className="font-semibold">₹{(property.revenue / 100000).toFixed(1)}L</p>
                     <div className="flex items-center">
                       {property.growth > 0 ? (
                         <TrendingUp className="w-3 h-3 text-green-600 mr-1" />
@@ -130,12 +130,12 @@ export default function RevenueAnalytics() {
           <CardContent>
             <div className="space-y-4">
               {[
-                { month: "January", revenue: 420000, deals: 3 },
-                { month: "February", revenue: 380000, deals: 2 },
-                { month: "March", revenue: 650000, deals: 4 },
-                { month: "April", revenue: 520000, deals: 3 },
-                { month: "May", revenue: 780000, deals: 5 },
-                { month: "June", revenue: 890000, deals: 6 }
+                { month: "January", revenue: 4200000, deals: 3 },
+                { month: "February", revenue: 3800000, deals: 2 },
+                { month: "March", revenue: 6500000, deals: 4 },
+                { month: "April", revenue: 5200000, deals: 3 },
+                { month: "May", revenue: 7800000, deals: 5 },
+                { month: "June", revenue: 8900000, deals: 6 }
               ].map((month, index) => (
                 <div key={index} className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -143,7 +143,7 @@ export default function RevenueAnalytics() {
                     <span className="font-medium">{month.month}</span>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold">${(month.revenue / 1000).toFixed(0)}K</p>
+                    <p className="font-semibold">₹{(month.revenue / 100000).toFixed(1)}L</p>
                     <p className="text-xs text-muted-foreground">{month.deals} deals</p>
                   </div>
                 </div>
@@ -161,16 +161,16 @@ export default function RevenueAnalytics() {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { type: "Luxury Properties", revenue: 1200000, percentage: 49, color: "bg-blue-500" },
-              { type: "Mid-Range Properties", revenue: 850000, percentage: 35, color: "bg-green-500" },
-              { type: "Budget Properties", revenue: 400000, percentage: 16, color: "bg-orange-500" }
+              { type: "Luxury Properties", revenue: 12000000, percentage: 49, color: "bg-blue-500" },
+              { type: "Mid-Range Properties", revenue: 8500000, percentage: 35, color: "bg-green-500" },
+              { type: "Budget Properties", revenue: 4000000, percentage: 16, color: "bg-orange-500" }
             ].map((category, index) => (
               <div key={index} className="text-center">
                 <div className={`w-16 h-16 ${category.color} rounded-full mx-auto mb-3 flex items-center justify-center`}>
                   <span className="text-white font-bold text-lg">{category.percentage}%</span>
                 </div>
                 <h4 className="font-medium mb-1">{category.type}</h4>
-                <p className="text-2xl font-bold">${(category.revenue / 1000000).toFixed(1)}M</p>
+                <p className="text-2xl font-bold">₹{(category.revenue / 10000000).toFixed(1)}Cr</p>
               </div>
             ))}
           </div>
