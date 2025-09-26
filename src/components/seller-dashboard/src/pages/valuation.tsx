@@ -35,27 +35,42 @@ export default function Valuation() {
   }, []);
 
   // Calculate real data based on user's properties
-  const totalPortfolioValue = properties.reduce((sum, p) => sum + (p.price || 0), 0);
+  const totalPortfolioValue = properties.reduce((sum, p) => {
+    const salePrice = parseFloat(p.sale_price) || 0;
+    const rentPrice = parseFloat(p.monthly_rent) || 0;
+    // Use sale price if available, otherwise use monthly rent * 12 * 10 as rough property value
+    const propertyValue = salePrice > 0 ? salePrice : (rentPrice > 0 ? rentPrice * 120 : 0);
+    return sum + propertyValue;
+  }, 0);
   const avgPropertyValue = properties.length > 0 ? totalPortfolioValue / properties.length : 0;
   const totalProperties = properties.length;
+  
+  // Calculate market trend based on property data
+  const marketTrend = properties.length > 0 ? 
+    ((totalPortfolioValue / properties.length / 5000000) * 100).toFixed(1) : "0.0";
 
   // Generate valuations based on real properties
   const generateValuations = () => {
-    return properties.slice(0, 3).map((property, index) => ({
-      id: `val-${property.id}`,
-      propertyId: property.id,
-      currentValue: property.price || 0,
-      previousValue: (property.price || 0) * 0.95, // 5% lower than current
-      change: 5.2 + (index * 1.5), // Varying growth rates
-      lastUpdated: new Date(property.created_at || Date.now()),
-      method: index === 0 ? "Comparative Market Analysis" : index === 1 ? "Professional Appraisal" : "Automated Valuation Model",
-      confidence: index === 0 ? "High" : index === 1 ? "Very High" : "Medium",
-      factors: [
-        ["Recent sales", "Market trends", "Property condition"],
-        ["Professional assessment", "Unique features", "Location premium"],
-        ["Automated analysis", "Market data", "Area comparison"]
-      ][index]
-    }));
+    return properties.slice(0, 3).map((property, index) => {
+      const salePrice = parseFloat(property.sale_price) || 0;
+      const rentPrice = parseFloat(property.monthly_rent) || 0;
+      const currentValue = salePrice > 0 ? salePrice : (rentPrice > 0 ? rentPrice * 120 : 0);
+      return {
+        id: `val-${property.id}`,
+        propertyId: property.id,
+        currentValue: currentValue,
+        previousValue: currentValue * 0.95, // 5% lower than current
+        change: 5.2 + (index * 1.5), // Varying growth rates
+        lastUpdated: new Date(property.created_at || Date.now()),
+        method: index === 0 ? "Comparative Market Analysis" : index === 1 ? "Professional Appraisal" : "Automated Valuation Model",
+        confidence: index === 0 ? "High" : index === 1 ? "Very High" : "Medium",
+        factors: [
+          ["Recent sales", "Market trends", "Property condition"],
+          ["Professional assessment", "Unique features", "Location premium"],
+          ["Automated analysis", "Market data", "Area comparison"]
+        ][index]
+      };
+    });
   };
 
   const valuations = generateValuations();
@@ -86,13 +101,13 @@ export default function Valuation() {
   const getConfidenceColor = (confidence: string) => {
     switch (confidence.toLowerCase()) {
       case "very high":
-        return "bg-green-100 text-green-800";
+        return "bg-orange-100 text-emerald-800 border-emerald-200";
       case "high":
-        return "bg-blue-100 text-blue-800";
+        return "bg-blue-100 text-blue-800 border-blue-200";
       case "medium":
-        return "bg-yellow-100 text-yellow-800";
+        return "bg-green-100 text-amber-800 border-amber-200";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-orange-100 text-gray-800 border-gray-200";
     }
   };
 
@@ -170,7 +185,7 @@ export default function Valuation() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-slate-500 uppercase tracking-wider">Market Trend</p>
-              <p className="mt-1 text-xl font-semibold text-green-600">+5.2%</p>
+              <p className="mt-1 text-xl font-semibold text-green-600">+{marketTrend}%</p>
               <p className="text-xs text-slate-400 mt-1">YoY growth</p>
             </div>
             <Calendar className="w-6 h-6 text-orange-600" />
@@ -178,10 +193,9 @@ export default function Valuation() {
         </CardContent></Card>
       </div>
 
-      {/* Main grid: Recent Valuations (wide) + Quick Valuation (sticky right on desktop) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent valuations - wide */}
-        <div className="lg:col-span-2 order-2 lg:order-1">
+      {/* Recent Valuations - Full Width */}
+      <div>
+        <div>
           <Card>
             <CardHeader>
               <CardTitle>Recent Valuations</CardTitle>
@@ -195,53 +209,64 @@ export default function Valuation() {
                   <p className="text-sm text-slate-500">Add properties to get automated valuations and curated market insights.</p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-6">
                   {valuations.map((valuation) => {
                     const prop = properties.find(p => p.id === valuation.propertyId);
                     if (!prop) return null;
 
                     return (
-                      <div key={valuation.id} className="border border-slate-100 rounded-lg overflow-hidden">
+                      <div key={valuation.id} className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/30 shadow-sm">
                         {/* Row: main info */}
-                        <div className="flex items-center gap-4 p-4">
+                        <div className="grid grid-cols-3 items-center gap-8 p-6">
                           {/* Left: thumbnail + title+address */}
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-12 h-12 bg-slate-100 rounded-md flex items-center justify-center shrink-0">
-                              <FileText className="w-5 h-5 text-slate-400" />
+                          <div className="flex items-center gap-4 min-w-0">
+                            <div className="w-14 h-14 bg-gradient-to-br from-slate-100 to-slate-200 rounded-lg flex items-center justify-center shrink-0">
+                              <FileText className="w-6 h-6 text-slate-500" />
                             </div>
                             <div className="min-w-0">
-                              <div className="text-sm font-semibold text-slate-900 truncate">{prop.title}</div>
-                              <div className="text-xs text-slate-500 flex items-center gap-2 mt-1 truncate">
-                                <MapPin className="w-3 h-3" />
+                              <div className="text-base font-semibold text-slate-900 truncate">{prop.title}</div>
+                              <div className="text-sm text-slate-500 flex items-center gap-2 mt-1 truncate">
+                                <MapPin className="w-4 h-4" />
                                 <span className="truncate">{prop.locality ? `${prop.locality}, ` : ""}{prop.city}</span>
                               </div>
                             </div>
                           </div>
 
-                          {/* Middle: value + change (centered) */}
-                          <div className="flex-1 flex flex-col items-center">
-                            <div className="text-sm text-slate-500">Value</div>
-                            <div className="text-lg font-semibold mt-1">{formatCurrency(valuation.currentValue)}</div>
-                            <div className={`text-sm mt-1 ${getChangeColor(valuation.change)}`}>{valuation.change > 0 ? '+' : ''}{valuation.change.toFixed(1)}%</div>
+                          {/* Middle: value + change (perfectly centered) */}
+                          <div className="flex flex-col items-center justify-center text-center">
+                            <div className="text-sm text-slate-500 mb-1">Value</div>
+                            <div className="text-xl font-bold text-slate-900">{formatCurrency(valuation.currentValue)}</div>
+                            <div className={`text-sm font-medium mt-1 ${getChangeColor(valuation.change)}`}>
+                              {valuation.change > 0 ? '+' : ''}{valuation.change.toFixed(1)}%
+                            </div>
                           </div>
 
                           {/* Right: method + updated + confidence */}
-                          <div className="w-44 flex flex-col items-end">
-                            <Badge className={`${getConfidenceColor(valuation.confidence)} px-2 py-1 text-xs mb-2`}>{valuation.confidence} Confidence</Badge>
-                            <div className="text-sm font-medium">{valuation.method}</div>
-                            <div className="text-xs text-slate-500 mt-1">Updated {formatDate(valuation.lastUpdated)}</div>
+                          <div className="flex flex-col items-end text-right">
+                            <Badge className={`${getConfidenceColor(valuation.confidence)} px-3 py-1.5 text-xs mb-3 border`}>
+                              {valuation.confidence} Confidence
+                            </Badge>
+                            <div className="text-sm font-medium text-slate-900 mb-1">{valuation.method}</div>
+                            <div className="text-xs text-slate-500">Updated {formatDate(valuation.lastUpdated)}</div>
                           </div>
                         </div>
 
                         {/* Key factors row (full width) */}
-                        <div className="px-4 pb-4">
-                          <div className="text-xs text-slate-500 mb-2">Key Factors</div>
+                        {/* Key factors row */}
+                        <div className="px-6 pb-6 border-t border-slate-100">
+                          <div className="text-sm font-medium text-slate-600 mb-3 mt-4">Key Factors</div>
                           <div className="flex flex-wrap gap-2">
                             {valuation.factors.map((f, idx) => (
-                              <Badge key={idx} className="text-xs bg-white border border-slate-100 px-2 py-1">{f}</Badge>
+                              <Badge 
+                                key={idx} 
+                                className="text-xs bg-white border border-slate-200 text-slate-700 px-3 py-1.5 rounded-md shadow-sm"
+                              >
+                                {f}
+                              </Badge>
                             ))}
                           </div>
                         </div>
+
                       </div>
                     );
                   })}
@@ -251,74 +276,7 @@ export default function Valuation() {
           </Card>
         </div>
 
-        {/* Quick Valuation - sticky right on desktop, stacked above on mobile */}
-        <aside className="order-1 lg:order-2">
-          <div className="lg:sticky lg:top-24">
-            <Card>
-              <CardHeader>
-                <CardTitle>Quick Valuation</CardTitle>
-              </CardHeader>
 
-              <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="property-select" className="text-xs text-slate-600">Choose a property</Label>
-                  <Select value={selectedProperty} onValueChange={setSelectedProperty}>
-                    <SelectTrigger className="mt-2">
-                      <SelectValue placeholder={properties.length > 0 ? "Choose a property" : "No properties available"} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {properties.map((prop) => (
-                        <SelectItem key={prop.id} value={String(prop.id)}>{prop.title}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="valuation-method" className="text-xs text-slate-600">Comparative Market Analysis</Label>
-                  <Select value={valuationMethod} onValueChange={setValuationMethod}>
-                    <SelectTrigger className="mt-2">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="comparative">Comparative Market Analysis</SelectItem>
-                      <SelectItem value="cost">Cost Approach</SelectItem>
-                      <SelectItem value="income">Income Approach</SelectItem>
-                      <SelectItem value="automated">Automated Valuation Model</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="additional-info" className="text-xs text-slate-600">Renovations, unique features...</Label>
-                  <Textarea id="additional-info" placeholder="Renovations, unique features..." rows={3} className="mt-2" />
-                </div>
-
-                <Button className="w-full" disabled={properties.length === 0}>
-                  <Calculator className="mr-2 h-4 w-4" />
-                  Generate Valuation
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* compact insights under the quick valuation card */}
-            <div className="mt-4 space-y-3">
-              <Card>
-                <CardContent>
-                  <div className="text-xs text-slate-600 font-medium mb-2">Market Snapshot</div>
-                  <div className="text-sm text-slate-700">Avg. price: {avgPropertyValue > 0 ? formatCurrency(avgPropertyValue) : "₹0"}</div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent>
-                  <div className="text-xs text-slate-600 font-medium mb-2">Tip</div>
-                  <div className="text-sm text-slate-700">Consider pricing 2–3% above market for premium listings.</div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </aside>
       </div>
 
       {/* Market Insights */}

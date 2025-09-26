@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from bidding_views import enable_bidding, bidding_sessions, bidding_session_detail
 
 urlpatterns = [
     # Listing endpoints
@@ -16,4 +17,9 @@ urlpatterns = [
     # Media endpoints
     path('listings/<int:listing_id>/upload_media/', views.upload_property_media, name='upload-property-media'),
     path('listings/<int:listing_id>/media/', views.get_property_media, name='get-property-media'),
+    
+    # Bidding endpoints
+    path('properties/<int:listing_id>/enable-bidding/', enable_bidding, name='enable-bidding'),
+    path('bidding-sessions/', bidding_sessions, name='bidding-sessions'),
+    path('bidding-sessions/<int:session_id>/', bidding_session_detail, name='bidding-session-detail'),
 ]

@@ -43,6 +43,7 @@ export default function Properties() {
       try {
         setLoading(true);
         const list = await api.fetchProperties();
+        console.log('Loaded properties:', list);
         setProperties(list);
       } catch (error) {
         console.error('Failed to load properties:', error);
@@ -272,27 +273,42 @@ export default function Properties() {
                     <span className="text-xl font-bold text-green-600">₹{property.price.toLocaleString()}</span>
                     <span className="text-sm text-gray-500">{property.views} views</span>
                   </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => handleView(property)} className="flex-1">
-                      <Eye className="h-4 w-4 mr-1" />
-                      View Details
-                    </Button>
-                    {property.biddingEnabled && (
-                      <Link href={`/seller/dashboard/bidding/${property.id}`}>
-                        <Button variant="outline" size="sm" className="flex-1">
-                          Manage Bidding
-                        </Button>
-                      </Link>
-                    )}
-                    <Button variant="outline" size="sm" onClick={() => handleEdit(property)}>
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => handlePause(property)}>
-                      {property.status === "inactive" ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => handleDelete(property)}>
-                      <Trash2 className="h-4 w-4 text-red-500" />
-                    </Button>
+                  <div className="space-y-2">
+                    {/* Primary Action Row */}
+                    <div className="flex gap-2">
+                      {property.biddingEnabled ? (
+                        <Link href={`/seller/dashboard/auction-session/${property.id}/1`} className="flex-1">
+                          <Button size="sm" className="w-full bg-green-600 hover:bg-green-700">
+                            <Calendar className="h-4 w-4 mr-1" />
+                            View Bids
+                          </Button>
+                        </Link>
+                      ) : (
+                        <Link href={`/seller/dashboard/enable-bidding/${property.id}`} className="flex-1">
+                          <Button variant="outline" size="sm" className="w-full border-blue-600 text-blue-600 hover:bg-blue-50">
+                            <Calendar className="h-4 w-4 mr-1" />
+                            Enable Bidding
+                          </Button>
+                        </Link>
+                      )}
+                      <Button variant="outline" size="sm" onClick={() => handleView(property)}>
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    
+                    {/* Secondary Action Row */}
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm" onClick={() => handleEdit(property)} className="flex-1">
+                        <Edit className="h-4 w-4 mr-1" />
+                        Edit
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => handlePause(property)}>
+                        {property.status === "inactive" ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDelete(property)}>
+                        <Trash2 className="h-4 w-4 text-red-500" />
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>

@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 from django.http import HttpResponse, Http404
 from django.db.models import Q
-from .models import Listing, PropertyDocument, PropertyImage, PropertyVideo
+from .models import Listing, PropertyDocument, PropertyImage, PropertyVideo, BiddingSession, Bid
 from .serializers import (
     ListingSerializer, 
     ListingCreateSerializer, 

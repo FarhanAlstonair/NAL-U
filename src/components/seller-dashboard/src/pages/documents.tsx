@@ -190,12 +190,17 @@ export default function Documents() {
                        
 
 
-<button 
-  className="px-3 py-1 text-xs font-medium bg-white text-blue-600" 
-  onClick={() => window.open(doc.document, '_blank')}
+<button
+  className="px-3 py-1 text-xs font-medium text-blue-600 border border-blue-600 bg-white 
+             hover:bg-blue-50 hover:text-blue-800 hover:border-blue-800 
+             rounded transition-colors"
+  onClick={() => doc.document && window.open(doc.document, "_blank")}
 >
   View Document
 </button>
+
+
+
 
 
                       </td>
