@@ -104,6 +104,15 @@ export const api = {
       if (response.ok) {
         const result = await response.json();
         console.log('✅ Listing created successfully:', result);
+        
+        // Upload documents if any
+        if (data.requiredDocs && data.requiredDocs.length > 0) {
+          const docUploadResult = await api.uploadPropertyDocuments(result.id, data.requiredDocs);
+          if (!docUploadResult.success) {
+            console.warn('Document upload failed:', docUploadResult.error);
+          }
+        }
+        
         return { success: true, id: result.id?.toString() };
       } else {
         const errorText = await response.text();
@@ -273,6 +282,53 @@ export const api = {
     } catch (error) {
       console.error('Error fetching property media:', error);
       return { images: [], videos: [] };
+    }
+  },
+
+  // Upload property documents
+  uploadPropertyDocuments: async (listingId: number, documents: Array<{file: File, type: string}>) => {
+    try {
+      // Map frontend document types to backend values
+      const mapDocumentType = (frontendType: string): string => {
+        const typeMap: {[key: string]: string} = {
+          'Property Ownership Documents': 'property_ownership',
+          'Building Approvals': 'building_approvals', 
+          'Property Tax Receipts': 'tax_receipts',
+          'NOC Certificates': 'noc_certificates',
+          'Floor Plans': 'floor_plans',
+          'Other': 'other'
+        };
+        return typeMap[frontendType] || 'other';
+      };
+      
+      const formData = new FormData();
+      
+      // Add documents and their mapped types
+      documents.forEach((doc, index) => {
+        const mappedType = mapDocumentType(doc.type);
+        formData.append('documents', doc.file);
+        formData.append('document_types', mappedType);
+      });
+      
+      const response = await fetch(`http://localhost:8000/api/listings/${listingId}/upload_documents/`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'Accept': 'application/json',
+        },
+        mode: 'cors',
+        credentials: 'omit',
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        return { success: true, documents: result.documents };
+      } else {
+        const errorText = await response.text();
+        return { success: false, error: errorText };
+      }
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Upload failed' };
     }
   }
 };

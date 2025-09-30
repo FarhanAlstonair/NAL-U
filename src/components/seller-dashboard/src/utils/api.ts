@@ -63,8 +63,11 @@ function mapRowToProperty(row: any): Property {
       url: img.image || img.url || img,
       category: img.category || 'interior'
     }));
-  } else if (row.primary_image) {
-    images = [row.primary_image];
+  } else if (row.primary_image && row.primary_image.url) {
+    images = [row.primary_image.url];
+  } else {
+    // Default image for properties without uploaded images
+    images = ['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250'];
   }
   
   // Handle videos
@@ -277,9 +280,13 @@ export const api = {
 
   // Upload documents for a property
   uploadDocuments: async (propertyId: string | number, documents: { file: File; type: string }[]): Promise<void> => {
+    console.log('API: Uploading documents for property ID:', propertyId);
+    console.log('API: Documents to upload:', documents.length);
+    
     const formData = new FormData();
     
     documents.forEach((doc, index) => {
+      console.log(`API: Processing document ${index + 1}:`, doc.file.name, 'Type:', doc.type);
       formData.append('documents', doc.file);
       
       // Map frontend document types to backend types
@@ -304,6 +311,7 @@ export const api = {
           documentType = 'other';
       }
       
+      console.log(`API: Mapped document type: ${doc.type} -> ${documentType}`);
       formData.append('document_types', documentType);
       
       // For 'Other' type, include custom name
@@ -314,23 +322,32 @@ export const api = {
       }
     });
 
+    console.log('API: Sending document upload request to:', `${API_BASE}/listings/${propertyId}/upload_documents/`);
+    
     const res = await fetch(`${API_BASE}/listings/${propertyId}/upload_documents/`, {
       method: 'POST',
       body: formData
     });
 
+    console.log('API: Document upload response status:', res.status);
+    
     if (!res.ok) {
       const errorText = await res.text();
       console.error('Document upload error:', errorText);
       throw new Error('Failed to upload documents');
     }
+    
+    const result = await res.json();
+    console.log('API: Document upload successful:', result);
   },
 
   // Fetch documents for a specific property
   fetchDocuments: async (propertyId: string | number): Promise<any[]> => {
+    console.log('API: Fetching documents for property ID:', propertyId);
     const res = await fetch(`${API_BASE}/documents/?listing=${propertyId}`);
     if (!res.ok) throw new Error('Failed to fetch documents');
     const data = await res.json();
+    console.log('API: Fetched documents:', data);
     return Array.isArray(data) ? data : [];
   },
 

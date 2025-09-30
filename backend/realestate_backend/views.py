@@ -245,8 +245,7 @@ def upload_documents(request, listing_id):
         listing = get_object_or_404(Listing, id=listing_id)
         
         documents = request.FILES.getlist('documents')
-        document_types = request.POST.getlist('document_types')
-        custom_names = request.POST.getlist('custom_names')
+        document_types = request.POST.getlist('document_types', [])
         
         if not documents:
             return Response(
@@ -254,150 +253,98 @@ def upload_documents(request, listing_id):
                 status=status.HTTP_400_BAD_REQUEST
             )
         
-        if len(documents) != len(document_types):
-            return Response(
-                {'error': 'Document types count mismatch'}, 
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
         uploaded_documents = []
         
-        for i, document_file in enumerate(documents):
+        for i, document in enumerate(documents):
+            # Get document type for this file
             doc_type = document_types[i] if i < len(document_types) else 'other'
-            custom_name = custom_names[i] if i < len(custom_names) and custom_names[i] else None
             
             # Create PropertyDocument instance
-            property_document = PropertyDocument.objects.create(
+            property_doc = PropertyDocument.objects.create(
                 listing=listing,
+                document=document,
+                original_filename=document.name,
                 document_type=doc_type,
-                custom_name=custom_name,
-                document=document_file,
-                original_filename=document_file.name,
-                file_size=document_file.size,
+                file_size=document.size,
                 status='uploaded'
             )
             
             uploaded_documents.append({
-                'id': str(property_document.id),
-                'filename': property_document.original_filename,
-                'type': property_document.document_type,
-                'custom_name': property_document.custom_name,
-                'status': property_document.status
+                'id': property_doc.id,
+                'filename': property_doc.original_filename,
+                'type': property_doc.document_type,
+                'size': property_doc.file_size,
+                'status': property_doc.status
             })
         
         return Response({
+            'success': True,
             'message': f'Successfully uploaded {len(uploaded_documents)} documents',
             'documents': uploaded_documents
-        })
+        }, status=status.HTTP_201_CREATED)
         
-    except Listing.DoesNotExist:
-        return Response(
-            {'error': 'Property listing not found'}, 
-            status=status.HTTP_404_NOT_FOUND
-        )
     except Exception as e:
         return Response(
-            {'error': f'Upload failed: {str(e)}'}, 
+            {'error': f'Failed to upload documents: {str(e)}'}, 
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
 @api_view(['POST'])
 @permission_classes([])
-def upload_property_media(request, listing_id):
-    """Upload images and video for a property listing"""
+def upload_media(request, listing_id):
+    """Upload images and videos for a property listing"""
     try:
         listing = get_object_or_404(Listing, id=listing_id)
         
         images = request.FILES.getlist('images')
-        video = request.FILES.get('video')
+        videos = request.FILES.getlist('videos')
         
-        uploaded_media = {'images': [], 'video': None}
+        uploaded_images = []
+        uploaded_videos = []
         
         # Upload images
-        for i, image_file in enumerate(images):
+        for image in images:
             property_image = PropertyImage.objects.create(
                 listing=listing,
-                image=image_file,
-                category='interior',
-                is_primary=(i == 0),  # First image is primary
-                alt_text=f"{listing.title} - Image {i+1}",
-                order=i
+                image=image,
+                alt_text=f"Image for {listing.title}"
             )
-            
-            uploaded_media['images'].append({
+            uploaded_images.append({
                 'id': property_image.id,
-                'url': property_image.image.url,
-                'is_primary': property_image.is_primary,
-                'order': property_image.order
+                'url': property_image.image.url if property_image.image else None
             })
         
-        # Upload video
-        if video:
+        # Upload videos
+        for video in videos:
             property_video = PropertyVideo.objects.create(
                 listing=listing,
                 video=video,
-                title=f"{listing.title} - Video",
-                mime_type=video.content_type,
-                file_size=video.size,
-                order=0
+                title=f"Video for {listing.title}"
             )
-            
-            uploaded_media['video'] = {
+            uploaded_videos.append({
                 'id': property_video.id,
-                'url': property_video.video.url,
-                'title': property_video.title,
-                'file_size': property_video.file_size
-            }
+                'url': property_video.video.url if property_video.video else None
+            })
         
         return Response({
-            'message': 'Media uploaded successfully',
-            'media': uploaded_media
-        })
+            'success': True,
+            'images': uploaded_images,
+            'videos': uploaded_videos
+        }, status=status.HTTP_201_CREATED)
         
-    except Listing.DoesNotExist:
-        return Response(
-            {'error': 'Property listing not found'}, 
-            status=status.HTTP_404_NOT_FOUND
-        )
     except Exception as e:
         return Response(
-            {'error': f'Upload failed: {str(e)}'}, 
+            {'error': f'Failed to upload media: {str(e)}'}, 
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
 @api_view(['GET'])
 @permission_classes([])
-def get_property_media(request, listing_id):
-    """Get all images and videos for a property"""
-    try:
-        listing = get_object_or_404(Listing, id=listing_id)
-        
-        images = PropertyImage.objects.filter(listing=listing).order_by('order')
-        videos = PropertyVideo.objects.filter(listing=listing).order_by('order')
-        
-        media_data = {
-            'images': [{
-                'id': img.id,
-                'url': img.image.url,
-                'is_primary': img.is_primary,
-                'alt_text': img.alt_text,
-                'category': img.category,
-                'order': img.order
-            } for img in images],
-            'videos': [{
-                'id': vid.id,
-                'url': vid.video.url,
-                'thumbnail': vid.thumbnail.url if vid.thumbnail else None,
-                'title': vid.title,
-                'duration': vid.duration,
-                'file_size': vid.file_size
-            } for vid in videos]
-        }
-        
-        return Response(media_data)
-        
-    except Listing.DoesNotExist:
-        return Response(
-            {'error': 'Property listing not found'}, 
-            status=status.HTTP_404_NOT_FOUND
-        )
+def get_user_profile(request):
+    """Get user profile information"""
+    from .models import User
+    user = User.objects.first()  # For demo purposes
+    if user:
+        serializer = UserSerializer(user)
+        return Response(serializer.data)
+    return Response({'error': 'No user found'}, status=404)

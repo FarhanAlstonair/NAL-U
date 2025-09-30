@@ -15,8 +15,7 @@ urlpatterns = [
     path('listings/<int:listing_id>/upload_documents/', views.upload_documents, name='upload-documents'),
     
     # Media endpoints
-    path('listings/<int:listing_id>/upload_media/', views.upload_property_media, name='upload-property-media'),
-    path('listings/<int:listing_id>/media/', views.get_property_media, name='get-property-media'),
+    path('listings/<int:listing_id>/upload_media/', views.upload_media, name='upload-property-media'),
     
     # Bidding endpoints
     path('properties/<int:listing_id>/enable-bidding/', enable_bidding, name='enable-bidding'),

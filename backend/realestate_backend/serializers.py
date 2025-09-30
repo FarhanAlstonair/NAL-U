@@ -45,7 +45,20 @@ class ListingSerializer(serializers.ModelSerializer):
                 'url': primary_img.image.url,
                 'alt_text': primary_img.alt_text
             }
-        return None
+        # If no primary image, try to get any image
+        any_img = obj.images.first()
+        if any_img:
+            return {
+                'id': any_img.id,
+                'url': any_img.image.url,
+                'alt_text': any_img.alt_text
+            }
+        # Return default image URL for properties without images
+        return {
+            'id': None,
+            'url': 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=250',
+            'alt_text': obj.title
+        }
     
     class Meta:
         model = Listing
