@@ -119,6 +119,16 @@ function mapRowToProperty(row: any): Property {
   };
 }
 
+// Safe API call wrapper
+const safeApiCall = async <T>(apiCall: () => Promise<T>): Promise<T> => {
+  try {
+    return await apiCall();
+  } catch (error) {
+    console.error('API Error:', error);
+    throw error;
+  }
+};
+
 export const api = {
   // Create property with files
   createProperty: async (data: any): Promise<{ id: number }> => {
@@ -380,12 +390,32 @@ export const api = {
 
   // Delete property
   deleteProperty: async (id: string): Promise<void> => {
+    console.log('API: Deleting property with ID:', id);
+    
     const res = await fetch(`${API_BASE}/listings/${id}/`, {
-      method: 'DELETE'
+      method: 'DELETE',
+      headers: {
+        'Accept': 'application/json',
+      }
     });
 
+    console.log('Delete response status:', res.status);
+    
     if (!res.ok) {
-      throw new Error('Failed to delete property');
+      const errorText = await res.text();
+      console.error('Delete API Error Response:', errorText);
+      console.error('Status:', res.status, res.statusText);
+      
+      let error;
+      try {
+        error = JSON.parse(errorText);
+      } catch {
+        error = { detail: errorText || 'Failed to delete property' };
+      }
+      
+      throw new Error(error.detail || error.message || `HTTP ${res.status}: ${res.statusText}`);
     }
+    
+    console.log('Property deleted successfully from backend');
   }
 };

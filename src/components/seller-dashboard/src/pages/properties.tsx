@@ -178,16 +178,25 @@ export default function Properties() {
     setIsDeleteDialogOpen(true);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (selectedProperty) {
-      // Update the properties state to remove the property
-      setProperties(prevProperties =>
-        prevProperties.filter(p => p.id !== selectedProperty.id)
-      );
-
-      // In real app, delete property from backend here
-      setIsDeleteDialogOpen(false);
-      setSelectedProperty(null);
+      try {
+        console.log('Deleting property with ID:', selectedProperty.id);
+        await api.deleteProperty(selectedProperty.id);
+        
+        // Update the properties state to remove the property
+        setProperties(prevProperties =>
+          prevProperties.filter(p => p.id !== selectedProperty.id)
+        );
+        
+        console.log('Property and all related media deleted successfully');
+      } catch (error) {
+        console.error('Failed to delete property:', error);
+        alert('Failed to delete property: ' + error.message);
+      } finally {
+        setIsDeleteDialogOpen(false);
+        setSelectedProperty(null);
+      }
     }
   };
 

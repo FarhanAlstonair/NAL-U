@@ -39,6 +39,54 @@ class ListingDetailView(generics.RetrieveUpdateDestroyAPIView):
     
     def get_queryset(self):
         return Listing.objects.all()
+    
+    def destroy(self, request, *args, **kwargs):
+        """Custom delete method that bypasses model relationships"""
+        try:
+            from django.db import connection
+            listing_id = kwargs.get('pk')
+            
+            with connection.cursor() as cursor:
+                # Delete related images first
+                cursor.execute(
+                    "DELETE FROM realestate_backend_propertyimage WHERE listing_id = %s", 
+                    [listing_id]
+                )
+                
+                # Delete related videos
+                cursor.execute(
+                    "DELETE FROM realestate_backend_propertyvideo WHERE listing_id = %s", 
+                    [listing_id]
+                )
+                
+                # Delete related documents
+                cursor.execute(
+                    "DELETE FROM realestate_backend_propertydocument WHERE listing_id = %s", 
+                    [listing_id]
+                )
+                
+                # Delete the main listing
+                cursor.execute(
+                    "DELETE FROM realestate_backend_listing WHERE id = %s", 
+                    [listing_id]
+                )
+                
+                if cursor.rowcount == 0:
+                    return Response(
+                        {'error': 'Property not found'}, 
+                        status=status.HTTP_404_NOT_FOUND
+                    )
+            
+            return Response(
+                {'success': True, 'message': f'Property {listing_id} deleted successfully'}, 
+                status=status.HTTP_200_OK
+            )
+            
+        except Exception as e:
+            return Response(
+                {'error': f'Failed to delete property: {str(e)}'}, 
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 class DocumentListView(generics.ListAPIView):
     serializer_class = PropertyDocumentSerializer
