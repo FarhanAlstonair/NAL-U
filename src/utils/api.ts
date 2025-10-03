@@ -162,7 +162,11 @@ export const api = {
       if (response.ok) {
         const allProperties = await response.json();
         return allProperties
-          .filter((property: any) => property.listing_type === 'urgent-sale')
+          .filter((property: any) => 
+            property.listing_type?.toLowerCase() === 'urgent-sale' || 
+            property.listing_type?.toLowerCase() === 'urgent_sale' ||
+            property.listing_type?.toLowerCase() === 'urgent sale'
+          )
           .map((property: any) => ({
             ...property,
             photo: property.primary_image?.url ? `http://localhost:8000${property.primary_image.url}` : null
@@ -194,9 +198,12 @@ export const api = {
         const allProperties = await response.json();
         console.log('📊 Total properties received:', allProperties.length);
         
-        // Filter only sell properties
+        // Filter only sell properties (check both 'sell', 'sale', and 'Sell')
         const sellProperties = allProperties
-          .filter((property: any) => property.listing_type === 'sell')
+          .filter((property: any) => 
+            property.listing_type?.toLowerCase() === 'sell' || 
+            property.listing_type?.toLowerCase() === 'sale'
+          )
           .map((property: any) => ({
             ...property,
             photo: property.primary_image?.url ? `http://localhost:8000${property.primary_image.url}` : null

@@ -108,7 +108,16 @@ export function BiddingProperties() {
             <div className="p-4 flex-1 flex flex-col">
               <div className="flex justify-between items-start mb-1">
                 <h3 className="text-xl font-bold text-gray-900">{property.title}</h3>
-                <div className="text-xl font-bold text-orange-600">₹{(property.sale_price / 10000000).toFixed(1)} Cr</div>
+                <div className="text-xl font-bold text-orange-600">
+                  {property.sale_price >= 10000000 
+                    ? `₹${(property.sale_price / 10000000).toFixed(1)} Cr`
+                    : property.sale_price >= 100000
+                    ? `₹${(property.sale_price / 100000).toFixed(0)} L`
+                    : property.sale_price >= 1000
+                    ? `₹${Math.round(property.sale_price / 1000)}K`
+                    : `₹${property.sale_price.toLocaleString()}`
+                  }
+                </div>
               </div>
               <p className="text-gray-500 text-sm mb-3 flex items-center">
                 <svg className="w-4 h-4 mr-1.5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">

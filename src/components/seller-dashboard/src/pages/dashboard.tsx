@@ -3,20 +3,61 @@ import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Building, Users, TrendingUp, IndianRupee, Eye, MessageCircle, Plus, X, MapPin, BarChart3, Target } from "lucide-react";
 import { ListingForm } from "@/pages/ListingForm";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useApp } from "../context/AppContext";
 
 export default function Dashboard() {
   const [showAddProperty, setShowAddProperty] = useState(false);
+  const { properties, loading } = useApp();
   
-  // Real data structure - currently empty, will be populated from API
-  const realData = {
+  // Calculate real data from properties
+  const [realData, setRealData] = useState({
     activeProperties: 0,
     totalViews: 0,
     totalLeads: 0,
     totalRevenue: 0,
     conversionRate: 0,
-    avgResponseTime: 0
-  };
+    avgResponseTime: 0,
+    portfolioValue: 0
+  });
+
+  useEffect(() => {
+    if (properties.length === 0) return;
+    
+    // Calculate analytics from real property data
+    const activeProps = properties.filter(p => p.status === 'active').length;
+    const totalViews = properties.reduce((sum, p) => sum + (p.views || 0), 0);
+    const totalLeads = properties.reduce((sum, p) => sum + (p.inquiries || 0), 0);
+    const soldProperties = properties.filter(p => p.status === 'sold');
+    const rentedProperties = properties.filter(p => p.status === 'rented');
+    
+    // Calculate revenue from sold properties + annual rent from rented properties
+    const soldRevenue = soldProperties.reduce((sum, p) => sum + (p.price || 0), 0);
+    const rentRevenue = rentedProperties.reduce((sum, p) => sum + ((p.price || 0) * 12), 0);
+    const totalRevenue = soldRevenue + rentRevenue;
+    
+    console.log('Revenue calculation:', {
+      soldProperties: soldProperties.length,
+      rentedProperties: rentedProperties.length,
+      soldRevenue,
+      rentRevenue,
+      totalRevenue
+    });
+    
+    const totalSales = soldProperties.length + rentedProperties.length;
+    const conversionRate = totalLeads > 0 ? ((totalSales / totalLeads) * 100) : 0;
+    const portfolioValue = properties.reduce((sum, p) => sum + (p.price || 0), 0);
+    
+    setRealData({
+      activeProperties: activeProps,
+      totalViews,
+      totalLeads,
+      totalRevenue,
+      conversionRate: Math.round(conversionRate * 10) / 10,
+      avgResponseTime: 2,
+      portfolioValue
+    });
+  }, [properties]);
 
   // Bangalore market data (mock for UI demonstration)
   const bangaloreMarketData = {
@@ -41,6 +82,19 @@ export default function Dashboard() {
           </Button>
         </div>
         <ListingForm />
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-gray-50">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+            <p className="mt-4 text-gray-600">Loading dashboard data...</p>
+          </div>
+        </div>
       </div>
     );
   }
@@ -87,7 +141,7 @@ export default function Dashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-                <p className="text-3xl font-bold text-gray-900">₹{realData.totalRevenue}</p>
+                <p className="text-3xl font-bold text-gray-900">₹{realData.totalRevenue.toLocaleString('en-IN')}</p>
                 <p className="text-xs text-gray-500 mt-1">Real Data</p>
               </div>
               <div className="p-3 bg-green-100 rounded-lg">
@@ -176,11 +230,11 @@ export default function Dashboard() {
             </div>
             <div className="flex justify-between items-center">
               <span className="text-sm text-gray-600">Lead Quality Score</span>
-              <span className="font-semibold">0/10</span>
+              <span className="font-semibold">{Math.min(Math.round(realData.conversionRate), 10)}/10</span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-sm text-gray-600">Portfolio Value</span>
-              <span className="font-semibold">₹0</span>
+              <span className="font-semibold">₹{realData.portfolioValue.toLocaleString('en-IN')}</span>
             </div>
             <p className="text-xs text-gray-500 mt-2">Real Data</p>
           </CardContent>

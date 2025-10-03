@@ -195,7 +195,7 @@ export default function Analytics() {
             </CardContent>
           </Card>
           
-          <Card data-testid="analytics-total-views" className="border-l-4 border-l-green-500">
+          <Card data-testid="analytics-total-views" className="border-l-4 border-l-green-500 relative z-10">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>

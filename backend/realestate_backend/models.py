@@ -126,11 +126,11 @@ class Listing(models.Model):
     auction_end_time = models.TimeField(null=True, blank=True)
     auction_timezone = models.CharField(max_length=50, blank=True)
     
-    # Bidding Parameters
+    # Bidding Parameters (mapped from both bidding and urgent-sale)
     starting_bid_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     bid_increment_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     bidder_registration_fee = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    auction_eligibility = models.CharField(max_length=50, blank=True)
+    auction_eligibility = models.CharField(max_length=100, blank=True)  # Increased length
     
     # Features & Amenities
     amenities = models.JSONField(default=list, blank=True)
@@ -171,6 +171,7 @@ class Listing(models.Model):
         return f"{self.title} - {self.city} ({self.listed_by.username})"
 
 
+
 class PropertyImage(models.Model):
     CATEGORY_CHOICES = [
         ('exterior', 'Exterior'),
@@ -182,6 +183,8 @@ class PropertyImage(models.Model):
         ('balcony', 'Balcony'),
         ('amenities', 'Amenities'),
         ('floor_plan', 'Floor Plan'),
+        ('three_d_plan', '3D Plan'),
+        ('three_sixty_view', '360° View'),
         ('other', 'Other'),
     ]
 
@@ -285,7 +288,7 @@ class PropertyDocument(models.Model):
     listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name='documents')
     document_type = models.CharField(max_length=50, choices=DOCUMENT_TYPES)
     custom_name = models.CharField(max_length=100, blank=True, null=True)
-    document = models.FileField(upload_to='documents/%Y/%m/')
+    document = models.FileField(upload_to='documents/%Y/%m/', default='documents/default.pdf')
     original_filename = models.CharField(max_length=255, default='document.pdf')
     file_size = models.PositiveBigIntegerField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='uploaded')
@@ -310,3 +313,19 @@ class PropertyDocument(models.Model):
         if self.file_size:
             return round(self.file_size / (1024 * 1024), 2)
         return 0
+
+
+class ContactInquiry(models.Model):
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name='contact_inquiries', null=True, blank=True)
+    name = models.CharField(max_length=100)
+    email = models.EmailField()
+    phone = models.CharField(max_length=15)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        listing_title = self.listing.title if self.listing else "Unknown Property"
+        return f"Inquiry from {self.name} for {listing_title}"

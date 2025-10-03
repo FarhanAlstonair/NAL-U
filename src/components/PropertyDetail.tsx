@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useToast } from "../hooks/useToast";
 
 interface Property {
   id: number;
@@ -110,6 +111,7 @@ interface Property {
 export function PropertyDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const toast = useToast();
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
@@ -154,7 +156,8 @@ export function PropertyDetail() {
   const formatPrice = (price: string) => {
     const numPrice = parseFloat(price);
     if (numPrice >= 10000000) return `₹${(numPrice / 10000000).toFixed(1)} Cr`;
-    if (numPrice >= 100000) return `₹${(numPrice / 100000).toFixed(0)} L`;
+    if (numPrice >= 100000) return `₹${Math.round(numPrice / 100000)} L`;
+    if (numPrice >= 1000) return `₹${Math.round(numPrice / 1000)}K`;
     return `₹${numPrice.toLocaleString()}`;
   };
 
@@ -180,14 +183,14 @@ export function PropertyDetail() {
       });
       
       if (response.ok) {
-        alert('Contact inquiry submitted successfully!');
+        toast.success('Contact inquiry submitted successfully!');
         setFormData({ name: '', email: '', phone: '', message: "I'm interested in this property..." });
       } else {
-        alert('Failed to submit inquiry. Please try again.');
+        toast.error('Failed to submit inquiry. Please try again.');
       }
     } catch (error) {
       console.error('Error submitting contact inquiry:', error);
-      alert('Error submitting inquiry. Please try again.');
+      toast.error('Error submitting inquiry. Please try again.');
     }
   };
 

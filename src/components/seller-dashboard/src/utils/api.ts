@@ -92,7 +92,9 @@ function mapRowToProperty(row: any): Property {
     landmark: row.landmark || row.locality || '',
     area: Number(row.built_up_area || row.carpet_area || row.super_area || 0),
     price: Number(row.sale_price || row.monthly_rent || 0),
-    listingIntent: row.listing_type,
+    listingIntent: row.listing_type, // This maps database 'listing_type' to frontend 'listingIntent'
+    // Debug: Log the mapping
+    ...(console.log('API Debug - Database listing_type:', row.listing_type, 'Mapped to listingIntent:', row.listing_type) || {}),
     status: row.status || 'active',
     amenities: Array.isArray(row.amenities) ? row.amenities : [],
     customAmenities: [],
@@ -168,6 +170,23 @@ export const api = {
       latitude: data.latitude ? parseFloat(data.latitude) : null,
       longitude: data.longitude ? parseFloat(data.longitude) : null,
       virtual_tour_url: data.virtualTourUrl || data.virtualTour || '',
+      // Bidding fields - include for both bidding and urgent-sale
+      bidding_enabled: Boolean(data.listingType === 'bidding' || data.listingType === 'urgent-sale' || data.biddingEnabled),
+      starting_bid_amount: data.startingBiddingPrice ? parseFloat(data.startingBiddingPrice) : 
+                          (data.listingType === 'urgent-sale' && data.urgentSale?.urgentPrice ? parseFloat(data.urgentSale.urgentPrice) : null),
+      bid_increment_amount: data.minimumIncrement ? parseFloat(data.minimumIncrement) : 
+                           (data.listingType === 'urgent-sale' ? 10000 : null), // Default increment for urgent sale
+      reserve_price: data.reservePrice ? parseFloat(data.reservePrice) : 
+                    (data.listingType === 'urgent-sale' && data.urgentSale?.urgentPrice ? parseFloat(data.urgentSale.urgentPrice) : null),
+      bidder_registration_fee: data.bidderRegistrationFee ? parseFloat(data.bidderRegistrationFee) : null,
+      auction_eligibility: data.auctionEligibility || (data.listingType === 'urgent-sale' ? 'open-to-all' : ''),
+      auction_start_date: data.auctionStartDate || (data.urgentSale?.startDate || null),
+      auction_start_time: data.auctionStartTime || (data.urgentSale?.startTime || null),
+      auction_end_date: data.auctionEndDate || (data.urgentSale?.endDate || null),
+      auction_end_time: data.auctionEndTime || (data.urgentSale?.endTime || null),
+      auction_timezone: data.timezone || 'Asia/Kolkata',
+      
+
       status: 'active'
     };
     
@@ -201,21 +220,25 @@ export const api = {
     console.log('Property created with ID:', result.id);
     console.log('Form data received:', data);
     
-    // Upload images if any
-    if (data.images && data.images.length > 0) {
-      try {
-        await api.uploadImages(result.id, data.images);
-      } catch (error) {
-        console.error('Image upload failed:', error);
-      }
-    }
+    // Upload all media files using combined endpoint - Industry Best Practice
+    const hasMedia = (data.images && data.images.length > 0) || 
+                    (data.videos && data.videos.length > 0) || 
+                    data.housePlan || data.threeDPlan || data.threeSixtyView;
     
-    // Upload videos if any
-    if (data.videos && data.videos.length > 0) {
+    if (hasMedia) {
       try {
-        await api.uploadVideos(result.id, data.videos);
+        await api.uploadMedia(
+          result.id, 
+          data.images || [], 
+          data.videos || [],
+          data.housePlan,
+          data.threeDPlan, 
+          data.threeSixtyView
+        );
+        console.log('All media files uploaded successfully');
       } catch (error) {
-        console.error('Video upload failed:', error);
+        console.error('Media upload error:', error);
+        console.warn('Property created but media files failed to upload:', error.message);
       }
     }
     
@@ -234,48 +257,186 @@ export const api = {
         console.log('Verified uploaded documents:', uploadedDocs);
       } catch (error) {
         console.error('Document upload failed:', error);
-        alert('Document upload failed: ' + error.message);
+        throw new Error('Document upload failed: ' + (error as Error).message);
       }
     } else {
       console.log('No documents to upload');
     }
     
+    // Map urgent-sale to bidding functionality
+    if (data.listingIntent === 'urgent-sale' && data.urgentSale) {
+      console.log('Urgent sale mapped to bidding functionality - no separate table needed');
+    }
+    
     return result;
   },
 
-  // Upload images for a property
-  uploadImages: async (propertyId: string | number, images: File[]): Promise<void> => {
-    const formData = new FormData();
-    images.forEach((image, index) => {
-      formData.append('images', image);
-      formData.append('categories', 'interior'); // Default category
-    });
-
-    const res = await fetch(`${API_BASE}/listings/${propertyId}/upload_images/`, {
-      method: 'POST',
-      body: formData
-    });
-
+  // Fetch urgent sale data for a property (now mapped to bidding)
+  fetchUrgentSale: async (propertyId: string | number): Promise<any | null> => {
+    const res = await fetch(`${API_BASE}/urgent-sales/?listing_id=${propertyId}`);
     if (!res.ok) {
-      throw new Error('Failed to upload images');
+      if (res.status === 404) return null;
+      throw new Error('Failed to fetch urgent sale data');
+    }
+    
+    const data = await res.json();
+    const results = Array.isArray(data) ? data : (data.results || []);
+    return results.length > 0 ? results[0] : null;
+  },
+
+  // Update urgent sale data
+  updateUrgentSale: async (propertyId: string | number, urgentSaleData: any): Promise<void> => {
+    // First try to get existing urgent sale record
+    const existing = await api.fetchUrgentSale(propertyId);
+    
+    const payload = {
+      listing_id: propertyId,
+      sale_start_date: urgentSaleData.startDate,
+      sale_start_time: urgentSaleData.startTime,
+      sale_end_date: urgentSaleData.endDate,
+      sale_end_time: urgentSaleData.endTime,
+      market_value_price: urgentSaleData.marketPrice ? parseFloat(urgentSaleData.marketPrice) : null,
+      urgent_sale_price: urgentSaleData.urgentPrice ? parseFloat(urgentSaleData.urgentPrice) : null,
+      is_active: true
+    };
+
+    if (existing) {
+      // Update existing record
+      const res = await fetch(`${API_BASE}/urgent-sales/${existing.id}/`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        throw new Error('Failed to update urgent sale data');
+      }
+    } else {
+      // Create new record
+      await api.createUrgentSale(propertyId, urgentSaleData);
     }
   },
 
-  // Upload videos for a property
-  uploadVideos: async (propertyId: string | number, videos: File[]): Promise<void> => {
+  // Delete urgent sale data
+  deleteUrgentSale: async (propertyId: string | number): Promise<void> => {
+    const existing = await api.fetchUrgentSale(propertyId);
+    
+    if (existing) {
+      const res = await fetch(`${API_BASE}/urgent-sales/${existing.id}/`, {
+        method: 'DELETE',
+      });
+
+      if (!res.ok) {
+        throw new Error('Failed to delete urgent sale data');
+      }
+    }
+  },
+
+  // Upload all media types for a property - Industry Best Practice
+  uploadMedia: async (
+    propertyId: string | number, 
+    images: File[] = [], 
+    videos: File[] = [],
+    housePlan?: File | null,
+    threeDPlan?: File | null, 
+    threeSixtyView?: File | null
+  ): Promise<void> => {
+    const hasFiles = images.length > 0 || videos.length > 0 || housePlan || threeDPlan || threeSixtyView;
+    
+    if (!hasFiles) {
+      console.log('No media files to upload');
+      return;
+    }
+
+    console.log(`Uploading media for property ${propertyId}: ${images.length} images, ${videos.length} videos, ${housePlan ? '1 floor plan' : '0 floor plans'}, ${threeDPlan ? '1 3D plan' : '0 3D plans'}, ${threeSixtyView ? '1 360° view' : '0 360° views'}`);
+    
     const formData = new FormData();
-    videos.forEach(video => {
+    
+    // Add images with validation
+    images.forEach((image) => {
+      if (!image.type.startsWith('image/')) {
+        throw new Error(`File ${image.name} is not a valid image`);
+      }
+      if (image.size > 10 * 1024 * 1024) { // 10MB limit
+        throw new Error(`Image ${image.name} is too large (max 10MB)`);
+      }
+      formData.append('images', image);
+    });
+    
+    // Add videos with validation
+    videos.forEach((video) => {
+      if (!video.type.startsWith('video/')) {
+        throw new Error(`File ${video.name} is not a valid video`);
+      }
+      if (video.size > 100 * 1024 * 1024) { // 100MB limit
+        throw new Error(`Video ${video.name} is too large (max 100MB)`);
+      }
       formData.append('videos', video);
     });
+    
+    // Add floor plan with validation
+    if (housePlan) {
+      const validTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+      if (!validTypes.includes(housePlan.type)) {
+        throw new Error(`Floor plan ${housePlan.name} must be PDF, JPG, or PNG`);
+      }
+      if (housePlan.size > 10 * 1024 * 1024) { // 10MB limit
+        throw new Error(`Floor plan ${housePlan.name} is too large (max 10MB)`);
+      }
+      formData.append('floor_plan', housePlan);
+    }
+    
+    // Add 3D plan with validation
+    if (threeDPlan) {
+      const validTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'application/dwg', 'application/octet-stream'];
+      if (!validTypes.includes(threeDPlan.type)) {
+        throw new Error(`3D plan ${threeDPlan.name} must be PDF, JPG, PNG, or DWG`);
+      }
+      if (threeDPlan.size > 15 * 1024 * 1024) { // 15MB limit
+        throw new Error(`3D plan ${threeDPlan.name} is too large (max 15MB)`);
+      }
+      formData.append('three_d_plan', threeDPlan);
+    }
+    
+    // Add 360° view with validation
+    if (threeSixtyView) {
+      const validTypes = threeSixtyView.type.startsWith('image/') || threeSixtyView.type.startsWith('video/');
+      if (!validTypes) {
+        throw new Error(`360° view ${threeSixtyView.name} must be an image or video`);
+      }
+      if (threeSixtyView.size > 25 * 1024 * 1024) { // 25MB limit
+        throw new Error(`360° view ${threeSixtyView.name} is too large (max 25MB)`);
+      }
+      formData.append('three_sixty_view', threeSixtyView);
+    }
 
-    const res = await fetch(`${API_BASE}/listings/${propertyId}/upload_videos/`, {
+    const res = await fetch(`${API_BASE}/listings/${propertyId}/upload_media/`, {
       method: 'POST',
-      body: formData
+      body: formData,
+      headers: {
+        'Accept': 'application/json',
+      }
     });
 
     if (!res.ok) {
-      throw new Error('Failed to upload videos');
+      const errorText = await res.text();
+      console.error('Media upload error:', errorText);
+      throw new Error(`Failed to upload media: ${errorText}`);
     }
+    
+    const result = await res.json();
+    console.log('Media uploaded successfully:', result);
+  },
+
+  // Legacy methods for backward compatibility
+  uploadImages: async (propertyId: string | number, images: File[]): Promise<void> => {
+    return api.uploadMedia(propertyId, images, []);
+  },
+
+  uploadVideos: async (propertyId: string | number, videos: File[]): Promise<void> => {
+    return api.uploadMedia(propertyId, [], videos);
   },
 
   // Upload documents for a property
@@ -408,6 +569,14 @@ export const api = {
   // Delete property
   deleteProperty: async (id: string): Promise<void> => {
     console.log('API: Deleting property with ID:', id);
+    
+    // First delete associated urgent sale data if exists
+    try {
+      await api.deleteUrgentSale(id);
+      console.log('Associated urgent sale data deleted');
+    } catch (error) {
+      console.log('No urgent sale data to delete or deletion failed:', error.message);
+    }
     
     const res = await fetch(`${API_BASE}/listings/${id}/`, {
       method: 'DELETE',

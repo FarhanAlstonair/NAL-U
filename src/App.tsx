@@ -35,6 +35,7 @@ import { BuyerDashboard } from "./pages/BuyerDashboard";
 import { ListingProvider } from "./context/ListingContext";
 import { ScrollToTop } from "./components/ScrollToTop";
 import Chatbot from "./components/chatbot.jsx";
+import { ToastProvider } from "./components/toast/ToastProvider";
 
 function HomePage() {
   return (
@@ -96,8 +97,10 @@ function AppContent() {
 export default function App() {
   return (
     <Router>
-      <ScrollToTop />
-      <AppContent />
+      <ToastProvider>
+        <ScrollToTop />
+        <AppContent />
+      </ToastProvider>
     </Router>
   );
 }

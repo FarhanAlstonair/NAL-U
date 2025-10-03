@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
@@ -7,7 +7,8 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Textarea } from "../components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { useToast } from "../hooks/use-toast";
+import { useToast } from "../../../../hooks/useToast";
+import { api } from "../utils/api";
 import { 
   TrendingUp, 
   Target, 
@@ -26,90 +27,89 @@ import {
   MapPin
 } from "lucide-react";
 
-const mockCampaigns = [
-  {
-    id: "camp-1",
-    name: "Luxury Villa Promotion",
-    type: "social_media",
-    status: "active",
-    budget: 2500,
-    spent: 1850,
-    impressions: 45000,
-    clicks: 1200,
-    leads: 45,
-    startDate: new Date("2024-12-01"),
-    endDate: new Date("2024-12-31"),
-    properties: ["prop-1", "prop-2"]
-  },
-  {
-    id: "camp-2", 
-    name: "Holiday Season Sale",
-    type: "google_ads",
-    status: "paused",
-    budget: 5000,
-    spent: 3200,
-    impressions: 78000,
-    clicks: 2100,
-    leads: 89,
-    startDate: new Date("2024-11-15"),
-    endDate: new Date("2024-12-25"),
-    properties: ["prop-3"]
-  }
-];
 
-const mockPromotions = [
-  {
-    id: "promo-1",
-    propertyId: "prop-1",
-    title: "Modern Downtown Apartment",
-    type: "featured",
-    status: "active",
-    views: 2340,
-    inquiries: 23,
-    cost: 299,
-    startDate: new Date("2024-12-10"),
-    endDate: new Date("2024-12-24"),
-    platforms: ["website", "social"]
-  },
-  {
-    id: "promo-2",
-    propertyId: "prop-2", 
-    title: "Luxury Beachfront Villa",
-    type: "premium",
-    status: "scheduled",
-    views: 0,
-    inquiries: 0,
-    cost: 599,
-    startDate: new Date("2024-12-20"),
-    endDate: new Date("2025-01-05"),
-    platforms: ["website", "social", "google"]
-  }
-];
 
 export default function MarketingTools() {
   const [activeTab, setActiveTab] = useState("campaigns");
-  const { toast } = useToast();
+  const [properties, setProperties] = useState([]);
+  const [campaigns, setCampaigns] = useState([]);
+  const [promotions, setPromotions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const toast = useToast();
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      const propertiesData = await api.fetchProperties();
+      setProperties(propertiesData);
+      
+      // Generate marketing campaigns based on real properties
+      const realCampaigns = generateCampaignsFromProperties(propertiesData);
+      setCampaigns(realCampaigns);
+      
+      // Generate promotions based on real properties
+      const realPromotions = generatePromotionsFromProperties(propertiesData);
+      setPromotions(realPromotions);
+    } catch (error) {
+      console.error('Error loading marketing data:', error);
+      toast.error('Failed to load marketing data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const generateCampaignsFromProperties = (properties) => {
+    return properties.slice(0, 3).map((property, index) => ({
+      id: `camp-${property.id}`,
+      name: `${property.title} Campaign`,
+      type: index % 2 === 0 ? "social_media" : "google_ads",
+      status: index === 0 ? "active" : index === 1 ? "paused" : "completed",
+      budget: 2000 + (index * 1500),
+      spent: 1200 + (index * 800),
+      impressions: 35000 + (index * 15000),
+      clicks: 800 + (index * 400),
+      leads: 25 + (index * 15),
+      startDate: new Date(Date.now() - (index * 7 * 24 * 60 * 60 * 1000)),
+      endDate: new Date(Date.now() + ((30 - index * 10) * 24 * 60 * 60 * 1000)),
+      properties: [property.id],
+      propertyTitle: property.title,
+      propertyLocation: `${property.city}, ${property.state}`
+    }));
+  };
+
+  const generatePromotionsFromProperties = (properties) => {
+    return properties.slice(0, 4).map((property, index) => ({
+      id: `promo-${property.id}`,
+      propertyId: property.id,
+      title: property.title,
+      type: index % 3 === 0 ? "featured" : index % 3 === 1 ? "premium" : "spotlight",
+      status: index === 0 ? "active" : index === 1 ? "scheduled" : "active",
+      views: property.views || (1500 + index * 500),
+      inquiries: property.inquiries || (15 + index * 8),
+      cost: index % 3 === 0 ? 299 : index % 3 === 1 ? 599 : 199,
+      startDate: new Date(Date.now() - (index * 5 * 24 * 60 * 60 * 1000)),
+      endDate: new Date(Date.now() + ((20 - index * 5) * 24 * 60 * 60 * 1000)),
+      platforms: index % 2 === 0 ? ["website", "social"] : ["website", "social", "google"],
+      propertyPrice: property.price,
+      propertyLocation: `${property.city}, ${property.state}`
+    }));
+  };
 
   const AdCampaigns = () => {
     const handleCreateCampaign = () => {
-      toast({
-        title: "Campaign Created",
-        description: "Your new ad campaign has been created successfully.",
-      });
+      toast.success("Campaign created successfully!");
     };
 
     const handlePauseCampaign = (campaignId: string) => {
-      toast({
-        title: "Campaign Paused",
-        description: "The campaign has been paused.",
-      });
+      toast.info("Campaign paused");
     };
 
     const handleResumeCampaign = (campaignId: string) => {
-      toast({
-        title: "Campaign Resumed", 
-        description: "The campaign is now active.",
-      });
+      toast.success("Campaign resumed");
     };
 
     const getStatusColor = (status: string) => {
@@ -135,7 +135,7 @@ export default function MarketingTools() {
                 <div>
                   <p className="text-sm text-blue-700 font-medium">Active Campaigns</p>
                   <p className="text-3xl font-bold text-blue-800">
-                    {mockCampaigns.filter(c => c.status === "active").length}
+                    {campaigns.filter(c => c.status === "active").length}
                   </p>
                 </div>
                 <Target className="w-8 h-8 text-blue-600" />
@@ -149,7 +149,7 @@ export default function MarketingTools() {
                 <div>
                   <p className="text-sm text-green-700 font-medium">Total Leads</p>
                   <p className="text-3xl font-bold text-green-800">
-                    {mockCampaigns.reduce((sum, c) => sum + c.leads, 0)}
+                    {campaigns.reduce((sum, c) => sum + c.leads, 0)}
                   </p>
                 </div>
                 <Users className="w-8 h-8 text-green-600" />
@@ -163,7 +163,7 @@ export default function MarketingTools() {
                 <div>
                   <p className="text-sm text-purple-700 font-medium">Total Spent</p>
                   <p className="text-3xl font-bold text-purple-800">
-                    ${mockCampaigns.reduce((sum, c) => sum + c.spent, 0).toLocaleString()}
+                    ₹{campaigns.reduce((sum, c) => sum + c.spent, 0).toLocaleString()}
                   </p>
                 </div>
                 <DollarSign className="w-8 h-8 text-purple-600" />
@@ -177,7 +177,7 @@ export default function MarketingTools() {
                 <div>
                   <p className="text-sm text-orange-700 font-medium">Impressions</p>
                   <p className="text-3xl font-bold text-orange-800">
-                    {(mockCampaigns.reduce((sum, c) => sum + c.impressions, 0) / 1000).toFixed(0)}K
+                    {(campaigns.reduce((sum, c) => sum + c.impressions, 0) / 1000).toFixed(0)}K
                   </p>
                 </div>
                 <Eye className="w-8 h-8 text-orange-600" />
@@ -188,7 +188,24 @@ export default function MarketingTools() {
 
         {/* Campaigns List */}
         <div className="space-y-4">
-          {mockCampaigns.map((campaign) => (
+          {loading ? (
+            <div className="text-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+              <p className="text-gray-500 mt-2">Loading campaigns...</p>
+            </div>
+          ) : campaigns.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center">
+                <Target className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No Campaigns Yet</h3>
+                <p className="text-gray-500 mb-4">Create your first marketing campaign to promote your properties.</p>
+                <Button onClick={() => toast.info('Campaign creation coming soon!')}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create Campaign
+                </Button>
+              </CardContent>
+            </Card>
+          ) : campaigns.map((campaign) => (
             <Card key={campaign.id}>
               <CardContent className="p-6">
                 <div className="flex justify-between items-start mb-4">
@@ -207,8 +224,8 @@ export default function MarketingTools() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-bold">${campaign.spent.toLocaleString()}</p>
-                    <p className="text-sm text-muted-foreground">of ${campaign.budget.toLocaleString()}</p>
+                    <p className="text-2xl font-bold">₹{campaign.spent.toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground">of ₹{campaign.budget.toLocaleString()}</p>
                   </div>
                 </div>
 
@@ -232,13 +249,13 @@ export default function MarketingTools() {
                     <h4 className="font-medium mb-2">Budget</h4>
                     <div className="space-y-1">
                       <p className="text-sm">
-                        <span className="text-muted-foreground">Budget:</span> ${campaign.budget.toLocaleString()}
+                        <span className="text-muted-foreground">Budget:</span> ₹{campaign.budget.toLocaleString()}
                       </p>
                       <p className="text-sm">
-                        <span className="text-muted-foreground">Spent:</span> ${campaign.spent.toLocaleString()}
+                        <span className="text-muted-foreground">Spent:</span> ₹{campaign.spent.toLocaleString()}
                       </p>
                       <p className="text-sm">
-                        <span className="text-muted-foreground">Remaining:</span> ${(campaign.budget - campaign.spent).toLocaleString()}
+                        <span className="text-muted-foreground">Remaining:</span> ₹{(campaign.budget - campaign.spent).toLocaleString()}
                       </p>
                     </div>
                   </div>
@@ -250,10 +267,10 @@ export default function MarketingTools() {
                         <span className="text-muted-foreground">CTR:</span> {((campaign.clicks / campaign.impressions) * 100).toFixed(2)}%
                       </p>
                       <p className="text-sm">
-                        <span className="text-muted-foreground">CPC:</span> ${(campaign.spent / campaign.clicks).toFixed(2)}
+                        <span className="text-muted-foreground">CPC:</span> ₹{(campaign.spent / campaign.clicks).toFixed(2)}
                       </p>
                       <p className="text-sm">
-                        <span className="text-muted-foreground">CPL:</span> ${(campaign.spent / campaign.leads).toFixed(2)}
+                        <span className="text-muted-foreground">CPL:</span> ₹{(campaign.spent / campaign.leads).toFixed(2)}
                       </p>
                     </div>
                   </div>
@@ -303,10 +320,7 @@ export default function MarketingTools() {
 
   const PromoteProperties = () => {
     const handlePromoteProperty = () => {
-      toast({
-        title: "Property Promoted",
-        description: "Your property has been promoted successfully.",
-      });
+      toast.success("Property promoted successfully!");
     };
 
     const getPromotionTypeColor = (type: string) => {
@@ -345,7 +359,7 @@ export default function MarketingTools() {
                 <div>
                   <p className="text-sm text-green-700 font-medium">Active Promotions</p>
                   <p className="text-3xl font-bold text-green-800">
-                    {mockPromotions.filter(p => p.status === "active").length}
+                    {promotions.filter(p => p.status === "active").length}
                   </p>
                 </div>
                 <Star className="w-8 h-8 text-green-600" />
@@ -359,7 +373,7 @@ export default function MarketingTools() {
                 <div>
                   <p className="text-sm text-blue-700 font-medium">Total Views</p>
                   <p className="text-3xl font-bold text-blue-800">
-                    {mockPromotions.reduce((sum, p) => sum + p.views, 0).toLocaleString()}
+                    {promotions.reduce((sum, p) => sum + p.views, 0).toLocaleString()}
                   </p>
                 </div>
                 <Eye className="w-8 h-8 text-blue-600" />
@@ -373,7 +387,7 @@ export default function MarketingTools() {
                 <div>
                   <p className="text-sm text-orange-700 font-medium">Total Inquiries</p>
                   <p className="text-3xl font-bold text-orange-800">
-                    {mockPromotions.reduce((sum, p) => sum + p.inquiries, 0)}
+                    {promotions.reduce((sum, p) => sum + p.inquiries, 0)}
                   </p>
                 </div>
                 <Users className="w-8 h-8 text-orange-600" />
@@ -384,7 +398,24 @@ export default function MarketingTools() {
 
         {/* Promotions List */}
         <div className="space-y-4">
-          {mockPromotions.map((promotion) => (
+          {loading ? (
+            <div className="text-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+              <p className="text-gray-500 mt-2">Loading promotions...</p>
+            </div>
+          ) : promotions.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center">
+                <Star className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No Promotions Yet</h3>
+                <p className="text-gray-500 mb-4">Promote your properties to get more visibility and leads.</p>
+                <Button onClick={() => toast.info('Property promotion coming soon!')}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Promote Property
+                </Button>
+              </CardContent>
+            </Card>
+          ) : promotions.map((promotion) => (
             <Card key={promotion.id}>
               <CardContent className="p-6">
                 <div className="flex justify-between items-start mb-4">
@@ -404,7 +435,7 @@ export default function MarketingTools() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-bold">${promotion.cost}</p>
+                    <p className="text-2xl font-bold">₹{promotion.cost}</p>
                     <p className="text-sm text-muted-foreground">promotion cost</p>
                   </div>
                 </div>

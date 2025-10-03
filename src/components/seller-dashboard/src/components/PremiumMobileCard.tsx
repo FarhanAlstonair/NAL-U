@@ -46,7 +46,14 @@ const PremiumMobileCard: React.FC<PremiumMobileCardProps> = ({
         {/* Price Badge */}
         <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm rounded-lg px-3 py-2">
           <div className="text-lg font-bold text-gray-900">
-            ₹{(property.price / 100000).toFixed(1)}L
+            {property.price >= 10000000 
+              ? `₹${(property.price / 10000000).toFixed(1)}Cr`
+              : property.price >= 100000
+              ? `₹${Math.round(property.price / 100000)}L`
+              : property.price >= 1000
+              ? `₹${Math.round(property.price / 1000)}K`
+              : `₹${property.price.toLocaleString()}`
+            }
             {property.listingIntent === 'rent' && <span className="text-xs text-gray-600"> /mo</span>}
           </div>
         </div>

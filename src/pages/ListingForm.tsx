@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, Edit, FileText, Image as ImageIcon, Video, Globe, Maximize2 } from 'lucide-react';
-import { api } from '../utils/api';
+import { api } from '../components/seller-dashboard/src/utils/api';
+import { useToast } from '../hooks/useToast';
 
 // Types
 interface ListingFormData {
@@ -132,6 +133,7 @@ const validation = {
 export const ListingForm: React.FC = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const toast = useToast();
   
   const methods = useForm<ListingFormData>({
     defaultValues: {
@@ -1869,34 +1871,29 @@ export const ListingForm: React.FC = () => {
           images: data.images || [],
           videos: data.videos || [],
           requiredDocs: data.requiredDocs || [],
-          virtualTourUrl: data.virtualTours && data.virtualTours.length > 0 ? data.virtualTours[0] : null
+          virtualTourUrl: data.virtualTours && data.virtualTours.length > 0 ? data.virtualTours[0] : null,
+          // Bidding fields
+          startingBiddingPrice: data.startingBiddingPrice ? parseFloat(data.startingBiddingPrice.toString()) : null,
+          minimumIncrement: data.minimumIncrement ? parseFloat(data.minimumIncrement.toString()) : null,
+          reservePrice: data.reservePrice ? parseFloat(data.reservePrice.toString()) : null,
+          bidderRegistrationFee: data.bidderRegistrationFee ? parseFloat(data.bidderRegistrationFee.toString()) : null,
+          auctionEligibility: data.auctionEligibility || '',
+          auctionStartDate: data.auctionStartDate || null,
+          auctionStartTime: data.auctionStartTime || null,
+          auctionEndDate: data.auctionEndDate || null,
+          auctionEndTime: data.auctionEndTime || null,
+          timezone: data.timezone || ''
         };
         
         console.log('Mapped listing data:', listingData);
 
         // Use the existing API method
-        const result = await api.submitListing(listingData);
+        const result = await api.createProperty(listingData);
         console.log('Property created successfully:', result);
         
-        if (result.success && result.id) {
-          // Upload media if available
-          if (data.images?.length > 0 || data.videos?.length > 0) {
-            console.log('Uploading media for property:', result.id);
-            const mediaResult = await api.uploadPropertyMedia(
-              parseInt(result.id),
-              data.images || [],
-              data.videos?.[0] // Single video
-            );
-            
-            if (mediaResult.success) {
-              console.log('Media uploaded successfully:', mediaResult.media);
-            } else {
-              console.warn('Media upload failed:', mediaResult.error);
-            }
-          }
-          
+        if (result && result.id) {
           // Show success message
-          alert('Property listed successfully!');
+          toast.success('Property listed successfully!');
           
           // Dispatch event to refresh property list
           window.dispatchEvent(new CustomEvent('propertyAdded', { detail: result }));
@@ -1906,12 +1903,12 @@ export const ListingForm: React.FC = () => {
             window.location.href = '/seller/dashboard/properties';
           }, 1000);
         } else {
-          throw new Error(result.error || 'Failed to create property');
+          throw new Error('Failed to create property');
         }
       } catch (error: any) {
         console.error('Submission error:', error);
         const errorMessage = error.message || 'Failed to submit listing. Please try again.';
-        alert(errorMessage);
+        toast.error(errorMessage);
       } finally {
         setIsSubmitting(false);
       }

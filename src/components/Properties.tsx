@@ -52,7 +52,8 @@ export function Properties() {
 
   const formatPrice = (price: number) => {
     if (price >= 10000000) return `₹${(price / 10000000).toFixed(1)} Cr`;
-    if (price >= 100000) return `₹${(price / 100000).toFixed(0)} L`;
+    if (price >= 100000) return `₹${Math.round(price / 100000)} L`;
+    if (price >= 1000) return `₹${Math.round(price / 1000)}K`;
     return `₹${price.toLocaleString()}`;
   };
 

@@ -15,6 +15,7 @@ import { useState, useEffect, useMemo } from "react";
 import { api } from "../utils/api";
 import type { Property as PropertyRow } from "../types";
 import { mockProperties } from "../lib/mock-data";
+import { useToast } from "../../../../hooks/useToast";
 
 export default function Properties() {
   const [filters, setFilters] = useState({
@@ -37,6 +38,7 @@ export default function Properties() {
   });
   const [properties, setProperties] = useState<PropertyRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const toast = useToast();
 
   useEffect(() => {
     (async () => {
@@ -190,9 +192,10 @@ export default function Properties() {
         );
         
         console.log('Property and all related media deleted successfully');
+        toast.success('Property deleted successfully');
       } catch (error) {
         console.error('Failed to delete property:', error);
-        alert('Failed to delete property: ' + error.message);
+        toast.error('Failed to delete property: ' + (error as Error).message);
       } finally {
         setIsDeleteDialogOpen(false);
         setSelectedProperty(null);
@@ -279,7 +282,16 @@ export default function Properties() {
                   <p className="text-gray-600 text-sm mb-2">{property.city}, {property.state}</p>
                   <p className="text-xs text-gray-500 mb-3">{property.bhk || property.type} • {property.area} sq ft</p>
                   <div className="flex justify-between items-center mb-3">
-                    <span className="text-xl font-bold text-green-600">₹{property.price.toLocaleString()}</span>
+                    <span className="text-xl font-bold text-green-600">
+                      {property.price >= 10000000 
+                        ? `₹${(property.price / 10000000).toFixed(1)} Cr`
+                        : property.price >= 100000
+                        ? `₹${Math.round(property.price / 100000)} L`
+                        : property.price >= 1000
+                        ? `₹${Math.round(property.price / 1000)}K`
+                        : `₹${property.price.toLocaleString()}`
+                      }
+                    </span>
                     <span className="text-sm text-gray-500">{property.views} views</span>
                   </div>
                   <div className="space-y-2">

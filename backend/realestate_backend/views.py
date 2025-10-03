@@ -292,26 +292,32 @@ def upload_documents(request, listing_id):
 @api_view(['POST'])
 @permission_classes([])
 def upload_media(request, listing_id):
-    """Upload images and videos for a property listing"""
+    """Upload all media types for a property listing"""
     try:
         listing = get_object_or_404(Listing, id=listing_id)
         
         images = request.FILES.getlist('images')
         videos = request.FILES.getlist('videos')
+        floor_plan = request.FILES.get('floor_plan')
+        three_d_plan = request.FILES.get('three_d_plan')
+        three_sixty_view = request.FILES.get('three_sixty_view')
         
         uploaded_images = []
         uploaded_videos = []
+        uploaded_plans = {}
         
         # Upload images
         for image in images:
             property_image = PropertyImage.objects.create(
                 listing=listing,
                 image=image,
+                category='interior',
                 alt_text=f"Image for {listing.title}"
             )
             uploaded_images.append({
                 'id': property_image.id,
-                'url': property_image.image.url if property_image.image else None
+                'url': property_image.image.url if property_image.image else None,
+                'category': property_image.category
             })
         
         # Upload videos
@@ -326,10 +332,66 @@ def upload_media(request, listing_id):
                 'url': property_video.video.url if property_video.video else None
             })
         
+        # Upload floor plan
+        if floor_plan:
+            floor_plan_image = PropertyImage.objects.create(
+                listing=listing,
+                image=floor_plan,
+                category='floor_plan',
+                alt_text=f"Floor plan for {listing.title}"
+            )
+            uploaded_plans['floor_plan'] = {
+                'id': floor_plan_image.id,
+                'url': floor_plan_image.image.url if floor_plan_image.image else None
+            }
+        
+        # Upload 3D plan
+        if three_d_plan:
+            three_d_image = PropertyImage.objects.create(
+                listing=listing,
+                image=three_d_plan,
+                category='three_d_plan',
+                alt_text=f"3D plan for {listing.title}"
+            )
+            uploaded_plans['three_d_plan'] = {
+                'id': three_d_image.id,
+                'url': three_d_image.image.url if three_d_image.image else None
+            }
+        
+        # Upload 360° view
+        if three_sixty_view:
+            if three_sixty_view.content_type.startswith('image/'):
+                # Store as image
+                three_sixty_image = PropertyImage.objects.create(
+                    listing=listing,
+                    image=three_sixty_view,
+                    category='three_sixty_view',
+                    alt_text=f"360° view for {listing.title}"
+                )
+                uploaded_plans['three_sixty_view'] = {
+                    'id': three_sixty_image.id,
+                    'url': three_sixty_image.image.url if three_sixty_image.image else None,
+                    'type': 'image'
+                }
+            else:
+                # Store as video
+                three_sixty_video = PropertyVideo.objects.create(
+                    listing=listing,
+                    video=three_sixty_view,
+                    title=f"360° view for {listing.title}"
+                )
+                uploaded_plans['three_sixty_view'] = {
+                    'id': three_sixty_video.id,
+                    'url': three_sixty_video.video.url if three_sixty_video.video else None,
+                    'type': 'video'
+                }
+        
         return Response({
             'success': True,
             'images': uploaded_images,
-            'videos': uploaded_videos
+            'videos': uploaded_videos,
+            'plans': uploaded_plans,
+            'message': f'Uploaded {len(uploaded_images)} images, {len(uploaded_videos)} videos, and {len(uploaded_plans)} plans'
         }, status=status.HTTP_201_CREATED)
         
     except Exception as e:
