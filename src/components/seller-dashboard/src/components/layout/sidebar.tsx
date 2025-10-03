@@ -133,7 +133,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
       isCollapsed ? 'w-20' : 'w-64'
     }`}>
       <div className="p-4">
-        <div className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity cursor-pointer">
           {!isCollapsed ? (
             <>
               <img src={nalLogo} alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover" />
@@ -145,7 +145,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed }: SidebarProps) {
           ) : (
             <img src={nalLogo} alt="NAL Logo" className="w-12 h-12 rounded-lg object-cover mx-auto" />
           )}
-        </div>
+        </Link>
       </div>
       
       <nav className="px-2 space-y-1 pb-6 overflow-y-auto" style={{maxHeight: 'calc(100vh - 80px)', scrollbarWidth: 'none', msOverflowStyle: 'none'}}>

@@ -40,13 +40,13 @@ const AgentStylePropertyCard: React.FC<AgentStylePropertyCardProps> = ({
 
   const getStatusText = (listingIntent: string, biddingEnabled?: boolean) => {
     console.log('Tag Debug - listingIntent:', listingIntent, 'biddingEnabled:', biddingEnabled);
-    if (biddingEnabled || listingIntent === 'bidding') return '🔥 LIVE AUCTION';
+    if (biddingEnabled || listingIntent === 'bidding') return 'LIVE AUCTION';
     switch (listingIntent) {
-      case 'urgent-sale': return '⚡ URGENT SALE';
-      case 'rent': return '🏠 FOR RENT';
+      case 'urgent-sale': return 'URGENT SALE';
+      case 'rent': return 'FOR RENT';
       case 'sale':
-      case 'sell': return '💰 FOR SALE';
-      default: return '💰 FOR SALE';
+      case 'sell': return 'FOR SALE';
+      default: return 'FOR SALE';
     }
   };
 
@@ -105,13 +105,13 @@ const AgentStylePropertyCard: React.FC<AgentStylePropertyCardProps> = ({
           {property.bhk && (
             <div className="flex items-center gap-1 text-sm text-gray-700">
               <Bed className="w-4 h-4 text-indigo-600" />
-              <span>{property.bhk} BHK</span>
+              <span>{property.bhk} </span>
             </div>
           )}
-          <div className="flex items-center gap-1 text-sm text-gray-700">
+          {/* <div className="flex items-center gap-1 text-sm text-gray-700">
             <Bath className="w-4 h-4 text-blue-600" />
             <span>2</span>
-          </div>
+          </div> */}
           <div className="flex items-center gap-1 text-sm text-gray-700">
             <Square className="w-4 h-4 text-green-600" />
             <span>{property.area} sqft</span>
